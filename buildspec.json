@@ -37,8 +37,8 @@
         }
     },
     "name": "obs-vk-music",
-    "displayName": "VK Music Now Playing",
-    "version": "0.1.0",
+    "displayName": "Music Now Playing (VK / Yandex / Spotify)",
+    "version": "0.2.0",
     "author": "Artem",
     "website": "https://github.com/iTemik/obs-vk-music",
     "email": "noreply@example.com"

@@ -11,6 +11,7 @@
      ?align=right     — прижать к правому краю
      ?source=tuna     — брать данные из tuna (http://127.0.0.1:1608) вместо relay
      ?accent=ff3b5c   — цвет акцента (hex без #)
+     ?service=0       — не показывать название сервиса (VK / Яндекс / Spotify)
      ?relay=http://127.0.0.1:8765 — адрес relay, если страница открыта как файл */
   :root { --accent: #2787f5; --bg: rgba(14, 16, 22, 0.78); --fg: #fff; --muted: rgba(255,255,255,0.68); }
   html, body { margin: 0; background: transparent; overflow: hidden; }
@@ -47,7 +48,7 @@
   <div class="card" id="card">
     <img class="cover" id="cover" alt="">
     <div class="meta">
-      <div class="label">Сейчас играет</div>
+      <div class="label" id="label">Сейчас играет</div>
       <div class="line title" id="title"><span></span></div>
       <div class="line artist" id="artist"><span></span></div>
       <div class="bar"><i id="bar"></i></div>
@@ -57,6 +58,7 @@
 (function () {
   const q = new URLSearchParams(location.search);
   const hideOnPause = q.get('hideOnPause') !== '0';
+  const showService = q.get('service') !== '0';
   const source = q.get('source') || 'relay';
   const relay = q.get('relay') || (location.protocol === 'file:' ? 'http://127.0.0.1:8765' : '');
   const tuna = q.get('tuna') || 'http://127.0.0.1:1608/';
@@ -89,9 +91,10 @@
     const visible = t && t.title && (t.status === 'playing' || (!hideOnPause && t.status !== 'unknown'));
     card.classList.toggle('show', !!visible);
     if (!t || !t.title) return;
-    const key = t.title + '|' + t.artist + '|' + t.cover;
+    const key = t.title + '|' + t.artist + '|' + t.cover + '|' + (t.serviceName || '');
     if (key !== shownKey) {
       shownKey = key;
+      $('label').textContent = 'Сейчас играет' + (showService && t.serviceName ? ' · ' + t.serviceName : '');
       setLine($('title'), t.title);
       setLine($('artist'), t.artist || '');
       cover.src = t.cover || BLANK;

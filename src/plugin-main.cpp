@@ -18,7 +18,7 @@ OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
 
 MODULE_EXPORT const char *obs_module_description(void)
 {
-	return "Shows the track playing in VK Music (browser tab) as an OBS source and adds a control dock.";
+	return "Shows the track playing in VK Music, Yandex Music or Spotify (browser tab) as an OBS source and adds a control dock.";
 }
 
 bool obs_module_load(void)

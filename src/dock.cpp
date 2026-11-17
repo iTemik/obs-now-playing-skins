@@ -110,6 +110,8 @@ private:
 			return;
 		title->setText(QString::fromStdString(t.title));
 		QString a = QString::fromStdString(t.artist);
+		if (!t.service_name.empty())
+			a += " · " + QString::fromStdString(t.service_name);
 		if (t.status == "paused")
 			a += " · " + T("Dock.Paused");
 		artist->setText(a);

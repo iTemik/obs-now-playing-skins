@@ -30,10 +30,16 @@ static bool valid_json(const std::string &json)
 
 bool State::set_track_json(const std::string &json)
 {
-	if (!valid_json(json))
+	if (json.empty() || json[0] != '{')
 		return false;
+	obs_data_t *d = obs_data_create_from_json(json.c_str());
+	if (!d)
+		return false;
+	std::string tab = obs_data_get_string(d, "tabId");
+	obs_data_release(d);
 	std::lock_guard<std::mutex> lock(mtx);
 	track_json = json;
+	active_tab = tab;
 	received_at = now_ms();
 	return true;
 }
@@ -68,6 +74,7 @@ TrackInfo State::track(int64_t *age_ms, bool *tab_connected)
 	t.album = obs_data_get_string(d, "album");
 	t.cover = obs_data_get_string(d, "cover");
 	t.status = obs_data_get_string(d, "status");
+	t.service_name = obs_data_get_string(d, "serviceName");
 	t.position = obs_data_get_double(d, "position");
 	t.duration = obs_data_get_double(d, "duration");
 	obs_data_release(d);
@@ -96,10 +103,12 @@ bool State::push_command_json(const std::string &json)
 	return true;
 }
 
-std::string State::pop_commands_json()
+std::string State::pop_commands_json(const std::string &tab)
 {
 	std::lock_guard<std::mutex> lock(mtx);
 	agent_seen = now_ms();
+	if (!tab.empty() && !active_tab.empty() && tab != active_tab)
+		return "{\"commands\":[]}";
 	std::string out = "{\"commands\":[";
 	for (size_t i = 0; i < queue.size(); i++) {
 		if (i)

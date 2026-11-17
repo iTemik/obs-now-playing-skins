@@ -1,10 +1,15 @@
 // ==UserScript==
 // @name         VK Музыка → OBS (now playing)
 // @namespace    vk-obs-music
-// @version      0.1.0
-// @description  Отправляет текущий трек VK Музыки в локальный OBS-оверлей (и в tuna) и принимает команды play/pause/next/prev/search из панели OBS.
+// @version      0.2.0
+// @description  Отправляет текущий трек (VK Музыка, Яндекс Музыка, Spotify) в плагин OBS и принимает команды play/pause/next/prev/search из панели OBS.
 // @match        https://vk.ru/*
 // @match        https://vk.com/*
+// @match        https://music.yandex.ru/*
+// @match        https://music.yandex.com/*
+// @match        https://music.yandex.by/*
+// @match        https://music.yandex.kz/*
+// @match        https://open.spotify.com/*
 // @run-at       document-start
 // @noframes
 // @sandbox      JavaScript
@@ -19,18 +24,68 @@
   'use strict';
 
   // ---------------- Настройки ----------------
-  const RELAY = 'http://127.0.0.1:8765';   // локальный сервер из start.bat
+  const RELAY = 'http://127.0.0.1:8765';   // плагин OBS (или start.bat)
   const SEND_TO_RELAY = true;              // оверлей + панель управления
-  const SEND_TO_TUNA = true;               // дублировать трек в tuna (источник "Web/Browser")
+  const SEND_TO_TUNA = true;               // дублировать трек в tuna (источник "Веб-браузер")
   const TUNA = 'http://127.0.0.1:1608/';   // порт веб-сервера tuna (по умолчанию 1608)
   // -------------------------------------------
 
-  const W = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow : window;
-  const log = (...a) => console.debug('[vk-obs]', ...a);
+  // ---- Что умеет каждый сервис ----
+  // Трек и кнопки везде берутся одинаково (Media Session API, см. ниже).
+  // Здесь только то, что у сервисов отличается: адрес поиска и запасные
+  // селекторы кнопок на случай, если сайт не зарегистрировал медиа-обработчики.
+  const SERVICES = [
+    {
+      id: 'vk', name: 'VK Музыка',
+      host: /(^|\.)vk\.(ru|com)$/,
+      mediaTags: ['AUDIO'],
+      searchUrl: (q) => location.origin + '/audio?q=' + encodeURIComponent(q) + '&section=search',
+      firstResult: ['.audio_row .audio_row__play_btn', '.audio_row .audio_row__cover', '.audio_row',
+        '[data-testid*="audio_row"]', '[data-testid*="track"] button', '[class*="AudioRow"]'],
+      next: ['[aria-label*="Следующ"]', '[aria-label*="Next"]', '.audio_page_player_next', '.top_audio_player_next'],
+      prev: ['[aria-label*="Предыдущ"]', '[aria-label*="Previous"]', '.audio_page_player_prev', '.top_audio_player_prev'],
+      toggle: [],
+    },
+    {
+      id: 'yandex', name: 'Яндекс Музыка',
+      host: /^music\.yandex\./,
+      mediaTags: ['AUDIO'],
+      searchUrl: (q) => location.origin + '/search?text=' + encodeURIComponent(q),
+      firstResult: ['[data-test-id="TRACK"] button[aria-label*="Воспроизв"]', '[data-test-id="TRACK"]',
+        '.d-track .button-play', '.d-track', '[class*="Track_root"] button'],
+      next: ['[data-test-id="NEXT_TRACK_BUTTON"]', '[aria-label*="Следующ"]', '.player-controls__btn_next'],
+      prev: ['[data-test-id="PREVIOUS_TRACK_BUTTON"]', '[aria-label*="Предыдущ"]', '.player-controls__btn_prev'],
+      toggle: ['[data-test-id="PAUSE_BUTTON"]', '[data-test-id="PLAY_BUTTON"]', '.player-controls__btn_play'],
+    },
+    {
+      id: 'spotify', name: 'Spotify',
+      host: /^open\.spotify\.com$/,
+      mediaTags: ['AUDIO', 'VIDEO'],   // веб-плеер Spotify играет через скрытый <video>
+      searchUrl: (q) => location.origin + '/search/' + encodeURIComponent(q),
+      firstResult: ['[data-testid="top-result-card"] [data-testid="play-button"]',
+        '[data-testid="tracklist-row"] button', '[data-testid="play-button"]'],
+      next: ['[data-testid="control-button-skip-forward"]'],
+      prev: ['[data-testid="control-button-skip-back"]'],
+      toggle: ['[data-testid="control-button-playpause"]'],
+    },
+  ];
+  const SERVICE = SERVICES.find((s) => s.host.test(location.hostname));
+  if (!SERVICE) return;
 
-  // ---- Перехват плеера VK (работает, когда скрипт исполняется в контексте страницы) ----
-  const handlers = {};      // обработчики mediaSession, которые ставит сам VK
-  let media = null;         // <audio>, которым играет VK
+  const W = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow : window;
+  const log = (...a) => console.debug('[obs-music]', ...a);
+
+  // Id вкладки: переживает переход на страницу поиска в той же вкладке.
+  let TAB_ID = '';
+  try { TAB_ID = sessionStorage.getItem('obsmusic_tab') || ''; } catch (e) {}
+  if (!TAB_ID) {
+    TAB_ID = SERVICE.id + '-' + Math.random().toString(36).slice(2, 10);
+    try { sessionStorage.setItem('obsmusic_tab', TAB_ID); } catch (e) {}
+  }
+
+  // ---- Перехват плеера (скрипт стартует до кода сайта и исполняется в контексте страницы) ----
+  const handlers = {};      // обработчики медиаклавиш, которые ставит сам сайт
+  let media = null;         // <audio>/<video>, которым играет сайт
   try {
     const MSP = W.MediaSession && W.MediaSession.prototype;
     if (MSP && MSP.setActionHandler) {
@@ -45,10 +100,10 @@
     const HP = W.HTMLMediaElement.prototype;
     const origPlay = HP.play;
     HP.play = function () {
-      if (this && this.tagName === 'AUDIO') media = this;
+      if (this && SERVICE.mediaTags.includes(this.tagName)) media = this;
       return origPlay.apply(this, arguments);
     };
-  } catch (e) { log('audio hook failed', e); }
+  } catch (e) { log('media hook failed', e); }
 
   // ---- HTTP ----
   function req(method, url, body) {
@@ -69,7 +124,7 @@
 
   // ---- Чтение текущего трека ----
   const nav = W.navigator || navigator;
-  function getAP() {
+  function getAP() {   // старый плеер vk.com
     try { return typeof W.getAudioPlayer === 'function' ? W.getAudioPlayer() : (W.ap || null); } catch (e) { return null; }
   }
   function decode(s) {
@@ -89,7 +144,11 @@
   }
   function getMedia() {
     if (media) return media;
-    return document.querySelector('audio');
+    for (const tag of SERVICE.mediaTags) {
+      const el = document.querySelector(tag.toLowerCase());
+      if (el) return el;
+    }
+    return null;
   }
   function readState() {
     const ms = nav.mediaSession;
@@ -97,8 +156,7 @@
     let title = '', artist = '', album = '', cover = '';
     if (md && md.title) {
       title = md.title; artist = md.artist || ''; album = md.album || ''; cover = pickArtwork(md.artwork);
-    } else {
-      // запасной вариант для старого плеера vk.com
+    } else if (SERVICE.id === 'vk') {
       const ap = getAP();
       const a = ap && typeof ap.getCurrentAudio === 'function' ? ap.getCurrentAudio() : null;
       if (Array.isArray(a)) {
@@ -108,11 +166,14 @@
     }
     const m = getMedia();
     let status = 'unknown';
-    if (m) status = m.paused ? 'paused' : 'playing';
-    else if (ms && ms.playbackState && ms.playbackState !== 'none') status = ms.playbackState;
+    if (ms && (ms.playbackState === 'playing' || ms.playbackState === 'paused')) status = ms.playbackState;
+    if (m && (status === 'unknown' || SERVICE.id !== 'spotify')) status = m.paused ? 'paused' : 'playing';
     const position = m && isFinite(m.currentTime) ? m.currentTime : 0;
     const duration = m && isFinite(m.duration) ? m.duration : 0;
-    return { title, artist, album, cover, status, position, duration };
+    return {
+      title, artist, album, cover, status, position, duration,
+      service: SERVICE.id, serviceName: SERVICE.name, tabId: TAB_ID,
+    };
   }
 
   // ---- Команды из панели OBS ----
@@ -132,11 +193,13 @@
     play() {
       if (callHandler('play')) return;
       const m = getMedia(); if (m) { m.play(); return; }
+      if (clickFirst(SERVICE.toggle)) return;
       const ap = getAP(); if (ap && ap.play) ap.play();
     },
     pause() {
       if (callHandler('pause')) return;
       const m = getMedia(); if (m) { m.pause(); return; }
+      if (clickFirst(SERVICE.toggle)) return;
       const ap = getAP(); if (ap && ap.pause) ap.pause();
     },
     toggle() {
@@ -144,40 +207,33 @@
     },
     next() {
       if (callHandler('nexttrack')) return;
-      const ap = getAP(); if (ap && ap.playNext) { ap.playNext(); return; }
-      clickFirst(['[aria-label*="Следующ"]', '[aria-label*="Next"]', '.audio_page_player_next', '.top_audio_player_next']);
+      if (clickFirst(SERVICE.next)) return;
+      const ap = getAP(); if (ap && ap.playNext) ap.playNext();
     },
     prev() {
       if (callHandler('previoustrack')) return;
-      const ap = getAP(); if (ap && ap.playPrev) { ap.playPrev(); return; }
-      clickFirst(['[aria-label*="Предыдущ"]', '[aria-label*="Previous"]', '.audio_page_player_prev', '.top_audio_player_prev']);
+      if (clickFirst(SERVICE.prev)) return;
+      const ap = getAP(); if (ap && ap.playPrev) ap.playPrev();
     },
     search(query) {
       if (!query) return;
-      try { sessionStorage.setItem('vkobs_autoplay', String(Date.now())); } catch (e) {}
-      location.href = location.origin + '/audio?q=' + encodeURIComponent(query) + '&section=search';
+      try { sessionStorage.setItem('obsmusic_autoplay', String(Date.now())); } catch (e) {}
+      location.href = SERVICE.searchUrl(query);
     },
   };
 
   // после поиска — запустить первый найденный трек
   function autoplayAfterSearch() {
     let t = 0;
-    try { t = +sessionStorage.getItem('vkobs_autoplay') || 0; } catch (e) {}
+    try { t = +sessionStorage.getItem('obsmusic_autoplay') || 0; } catch (e) {}
     if (!t || Date.now() - t > 60000) return;
     let tries = 0;
     const iv = setInterval(() => {
       tries++;
-      const ok = clickFirst([
-        '.audio_row .audio_row__play_btn',
-        '.audio_row .audio_row__cover',
-        '.audio_row',
-        '[data-testid*="audio_row"]',
-        '[data-testid*="track"] button',
-        '[class*="AudioRow"]',
-      ]);
+      const ok = clickFirst(SERVICE.firstResult);
       if (ok || tries > 40) {
         clearInterval(iv);
-        try { sessionStorage.removeItem('vkobs_autoplay'); } catch (e) {}
+        try { sessionStorage.removeItem('obsmusic_autoplay'); } catch (e) {}
         log(ok ? 'autoplay: clicked first result' : 'autoplay: track row not found');
       }
     }, 500);
@@ -215,14 +271,15 @@
   async function pollCommands() {
     try {
       if (SEND_TO_RELAY && readState().title) {
-        const txt = await req('GET', RELAY + '/api/cmd');
+        // плагин отдаёт команды только той вкладке, которая последней прислала трек
+        const txt = await req('GET', RELAY + '/api/cmd?tab=' + encodeURIComponent(TAB_ID));
         const list = (JSON.parse(txt || '{}').commands) || [];
         for (const c of list) {
           const fn = commands[c && c.action];
           if (fn) { log('command', c); fn(c.query); }
         }
       }
-    } catch (e) { /* сервер не запущен — тихо ждём */ }
+    } catch (e) { /* OBS не запущен — тихо ждём */ }
     setTimeout(pollCommands, 700);
   }
 
@@ -230,7 +287,7 @@
     autoplayAfterSearch();
     setInterval(pushState, 1000);
     pollCommands();
-    log('started');
+    log('started on', SERVICE.name, TAB_ID);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -93,9 +93,10 @@ bool start_server()
 		}
 		res.set_content("{\"ok\":true}", "application/json");
 	});
-	srv.Get("/api/cmd", [](const httplib::Request &, httplib::Response &res) {
+	srv.Get("/api/cmd", [](const httplib::Request &req, httplib::Response &res) {
 		cors(res);
-		res.set_content(State::get().pop_commands_json(), "application/json; charset=utf-8");
+		res.set_content(State::get().pop_commands_json(req.get_param_value("tab")),
+				"application/json; charset=utf-8");
 	});
 	serve_file(srv, "/overlay", "web/overlay.html", "text/html; charset=utf-8");
 	serve_file(srv, "/dock", "web/dock.html", "text/html; charset=utf-8");

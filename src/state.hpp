@@ -16,6 +16,7 @@ struct TrackInfo {
 	std::string album;
 	std::string cover;
 	std::string status; // playing | paused | unknown
+	std::string service_name; // VK Музыка | Яндекс Музыка | Spotify
 	double position = 0;
 	double duration = 0;
 };
@@ -34,7 +35,9 @@ public:
 	// Commands for the VK tab.
 	void push_command(const std::string &action, const std::string &query = "");
 	bool push_command_json(const std::string &json);
-	std::string pop_commands_json(); // marks the VK tab as seen
+	// Commands go only to the tab that sent the current track (tabId);
+	// polls from other tabs get an empty list. Any poll marks a tab as seen.
+	std::string pop_commands_json(const std::string &tab = "");
 
 	static int64_t now_ms();
 
@@ -43,6 +46,7 @@ private:
 	std::string track_json = "null";
 	int64_t received_at = 0;
 	int64_t agent_seen = 0;
+	std::string active_tab;
 	std::vector<std::string> queue;
 };
 

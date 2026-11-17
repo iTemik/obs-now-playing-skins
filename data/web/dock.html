@@ -49,10 +49,10 @@
     <input id="q" placeholder="Найти и включить трек…" autocomplete="off">
     <button type="submit">Найти</button>
   </form>
-  <div class="hint">Поиск открывает результаты во вкладке VK и включает первый трек.</div>
+  <div class="hint">Поиск открывает результаты во вкладке с музыкой и включает первый трек.</div>
   <div class="status">
     <div><span class="dot" id="dRelay"></span><span id="sRelay">Сервер не отвечает — запустите start.bat</span></div>
-    <div><span class="dot" id="dTab"></span><span id="sTab">Вкладка VK не подключена</span></div>
+    <div><span class="dot" id="dTab"></span><span id="sTab">Вкладка с музыкой не подключена</span></div>
   </div>
 <script>
 (function () {
@@ -82,11 +82,11 @@
       $('dRelay').classList.add('ok'); $('sRelay').textContent = 'Сервер работает';
       const tabOk = s.now - s.agentSeen < 5000;
       $('dTab').classList.toggle('ok', tabOk);
-      $('sTab').textContent = tabOk ? 'Вкладка VK подключена' : 'Вкладка VK не подключена (включите трек в VK)';
+      $('sTab').textContent = tabOk ? 'Вкладка с музыкой подключена' : 'Вкладка с музыкой не подключена';
       const t = s.track;
       if (t && t.title) {
         $('title').textContent = t.title;
-        $('artist').textContent = (t.artist || '') + (t.status === 'paused' ? ' · пауза' : '');
+        $('artist').textContent = (t.artist || '') + (t.serviceName ? ' · ' + t.serviceName : '') + (t.status === 'paused' ? ' · пауза' : '');
         $('toggle').textContent = t.status === 'playing' ? '⏸' : '▶';
         if (t.cover !== lastCover) { lastCover = t.cover; $('cover').src = t.cover || BLANK; }
       }
