@@ -1,0 +1,104 @@
+// Shared state between the Windows media poller, the HTTP server (overlay), and the dock.
+// No libobs / Qt / WinRT here, so it is unit tested on any OS (tests/).
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace vkmusic {
+
+constexpr int kPort = 8765;
+
+struct TrackInfo {
+	std::string title;
+	std::string artist;
+	std::string album;
+	std::string cover;        // same-origin URL "/cover?tab=...&v=N", or empty
+	std::string status;       // playing | paused | stopped
+	std::string service_name; // shown to viewers: "Spotify", "Яндекс Музыка"; empty for browsers
+	std::string app;          // player app: "Google Chrome", "Spotify", ...
+	double position = 0;
+	double duration = 0;
+};
+
+enum class Command { Play, Pause, Toggle, Next, Prev };
+
+// Players seen in Windows media sessions (id "sys:<AppUserModelId>").
+// Which one is shown and receives the dock buttons:
+//   mode "auto" - a playing player wins over paused ones; among playing ones the one
+//                 started most recently; if nothing plays, the last one that changed.
+//   mode "<player id>" - only that player (pinned in the dock).
+class State {
+public:
+	using Clock = std::function<int64_t()>;
+
+	explicit State(Clock clock = &State::now_ms);
+	static State &get();
+
+	// From the media poller. An empty id or title is ignored.
+	void set_track(const std::string &id, const TrackInfo &t);
+	void remove_player(const std::string &id);
+
+	// For HTTP GET /api/state (overlay): {"now":..,"receivedAt":..,"track":{..}|null}
+	std::string state_json();
+	// Snapshot of the selected player (dock). Empty title when nothing is selected.
+	TrackInfo track();
+	// Players currently known: (id, app name), for the dock's source list.
+	std::vector<std::pair<std::string, std::string>> players();
+
+	// Dock buttons -> queue -> the media poller executes them on the selected player.
+	// Commands expire after kCommandTtlMs, so a click is not replayed minutes later when a
+	// pinned player starts.
+	void push_command(Command c);
+	std::vector<Command> pop_commands(const std::string &id);
+
+	// Stores the cover if the bytes are a known image format; returns false otherwise.
+	bool set_cover(const std::string &id, std::string bytes);
+	bool get_cover(const std::string &id, std::string &bytes, std::string &type);
+
+	std::string mode();
+	// "auto" or a player id; anything else becomes "auto". Returns true if it changed.
+	bool set_mode(const std::string &mode);
+	static std::string normalize_mode(const std::string &mode);
+
+	static int64_t now_ms();
+
+	static constexpr int64_t kPlayingStaleMs = 10000;
+	static constexpr int64_t kCommandTtlMs = 3000;
+	static constexpr size_t kMaxQueue = 20;
+	static constexpr size_t kMaxPlayers = 64;
+
+private:
+	struct Player {
+		TrackInfo track;
+		int64_t received_at = 0;
+		int64_t play_started_at = 0;
+	};
+	struct Cover {
+		std::string bytes;
+		std::string type;
+	};
+	struct Queued {
+		Command cmd;
+		int64_t at;
+	};
+
+	// Caller holds mtx. Returns nullptr if no player matches.
+	const Player *selected_locked(int64_t now, std::string *id = nullptr) const;
+
+	Clock clock_;
+	std::mutex mtx;
+	std::map<std::string, Player> players_;
+	std::map<std::string, Cover> covers_;
+	std::string mode_ = "auto";
+	std::vector<Queued> queue_;
+};
+
+const char *command_name(Command c);
+
+} // namespace vkmusic

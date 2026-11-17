@@ -1,0 +1,60 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please **do not open a public issue**. Report privately through GitHub:
+**Security → Report a vulnerability** (https://github.com/iTemik/obs-vk-music/security/advisories/new).
+
+Include the plugin version, what an attacker can do, and steps to reproduce.
+You should get a reply within 7 days. Fixes for confirmed issues are released as a new
+version with a GitHub Security Advisory; you are credited unless you ask not to be.
+
+## Supported versions
+
+Only the latest release gets security fixes. Please update before reporting.
+
+## What the plugin does (security model)
+
+The plugin runs inside OBS on the streamer's PC (Windows). It:
+
+- **reads** what Windows media controls show (title, artist, album, cover, play state) from
+  browsers and player apps, and sends play / pause / next / previous **only when the streamer
+  clicks the OBS dock buttons**;
+- runs a small **read-only HTTP server on `127.0.0.1:8765`** so the OBS browser source can show
+  the overlay page (`/overlay`, `/api/state`, `/cover`);
+- stores one setting (the selected player) in the OBS plugin config folder.
+
+It does not make outgoing network connections, does not read browser data, cookies or files
+outside its own folders, and has no telemetry.
+
+### Protections of the local server
+
+| Threat | Protection |
+| --- | --- |
+| Other computers on the network | Bound to `127.0.0.1` only. |
+| A website you visit reads what you listen to | No CORS headers; requests with a foreign `Origin` or `Sec-Fetch-Site: cross-site/same-site` get 403; `Cross-Origin-Resource-Policy: same-origin`. |
+| DNS rebinding (`evil.example` resolving to 127.0.0.1) | `Host` must be `127.0.0.1:8765` or `localhost:8765`, otherwise 421. |
+| A website controls the player | There are no state-changing routes; only GET/HEAD are accepted. |
+| Script injection through track titles | JSON is escaped (incl. `<`, `>`, `&`, U+2028/9, invalid UTF-8); the overlay writes text with `textContent` only; strict Content-Security-Policy. |
+| A malicious "cover" served as HTML/SVG | Cover type is detected from the bytes (PNG/JPEG/GIF/WebP/BMP only), `nosniff`, `CSP: sandbox`; the overlay loads covers only from `/cover`. |
+| Another program takes over port 8765 | Exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows). If the port is already taken, the plugin logs an error and the overlay stays empty. |
+| Slow or huge requests | 5 s timeouts, 1 KB body limit, bounded player / command / cover storage. |
+
+### Out of scope
+
+- Programs already running on the same PC under your account. They can read the same media
+  information from Windows directly, so the plugin cannot protect it from them.
+- Anything a browser or player app chooses to publish to Windows media controls.
+- Vulnerabilities in OBS, CEF (OBS browser source) or Windows.
+
+## Verifying downloads
+
+Release builds are made only by GitHub Actions from a version tag. Each release has
+`SHA256SUMS.txt` and a signed build provenance attestation:
+
+```
+gh attestation verify obs-vk-music-<version>-windows-x64.zip --repo iTemik/obs-vk-music
+```
+
+(`certutil -hashfile <file> SHA256` on Windows prints the hash to compare with `SHA256SUMS.txt`.)
+Download the plugin only from this repository's Releases page.

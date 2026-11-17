@@ -1,12 +1,10 @@
 // "VK Music: now playing" source. Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
-#include "state.hpp"
+#include "core/overlay-url.hpp"
+#include "plugin.hpp"
 
 #include <obs-module.h>
 #include <plugin-support.h>
-#include <util/dstr.h>
-
-#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -19,22 +17,13 @@ struct OverlaySource {
 
 static std::string build_url(obs_data_t *s)
 {
-	std::string url = "http://127.0.0.1:" + std::to_string(kPort) + "/overlay?x=1";
-	if (!obs_data_get_bool(s, "hide_on_pause"))
-		url += "&hideOnPause=0";
-	if (!obs_data_get_bool(s, "show_progress"))
-		url += "&progress=0";
-	if (strcmp(obs_data_get_string(s, "align"), "right") == 0)
-		url += "&align=right";
-	if (obs_data_get_bool(s, "demo"))
-		url += "&demo=1";
-	// OBS color property is 0xAABBGGRR
-	uint32_t c = (uint32_t)obs_data_get_int(s, "accent");
-	char hex[8];
-	snprintf(hex, sizeof(hex), "%02x%02x%02x", c & 0xff, (c >> 8) & 0xff, (c >> 16) & 0xff);
-	url += "&accent=";
-	url += hex;
-	return url;
+	OverlayOptions o;
+	o.hide_on_pause = obs_data_get_bool(s, "hide_on_pause");
+	o.show_progress = obs_data_get_bool(s, "show_progress");
+	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
+	o.demo = obs_data_get_bool(s, "demo");
+	o.accent_abgr = (uint32_t)obs_data_get_int(s, "accent");
+	return overlay_url(o, kPort);
 }
 
 static void fill_browser_settings(obs_data_t *bs, obs_data_t *s)

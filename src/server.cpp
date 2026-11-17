@@ -1,37 +1,16 @@
-// Local HTTP server on 127.0.0.1:8765, read-only: the overlay page and the track/cover it shows.
-// No POST routes, so web pages cannot control the player through it.
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#endif
-#include <httplib.h>
+// Starts the local read-only HTTP server (src/core/http-server.cpp) on 127.0.0.1:8765.
+#include "core/http-server.hpp"
+#include "plugin.hpp"
 
-#include "state.hpp"
 #include <obs-module.h>
 #include <plugin-support.h>
-
 #include <util/platform.h>
 
 #include <memory>
-#include <thread>
 
 namespace vkmusic {
 
-static std::unique_ptr<httplib::Server> server;
-static std::thread server_thread;
-
-static void cors(httplib::Response &res)
-{
-	res.set_header("Access-Control-Allow-Origin", "*");
-	res.set_header("Access-Control-Allow-Headers", "*");
-	res.set_header("Access-Control-Allow-Methods", "GET, OPTIONS");
-	res.set_header("Access-Control-Allow-Private-Network", "true");
-	res.set_header("Cache-Control", "no-store");
-}
+static std::unique_ptr<HttpServer> server;
 
 static bool read_module_file(const char *rel, std::string &out)
 {
@@ -48,60 +27,22 @@ static bool read_module_file(const char *rel, std::string &out)
 	return true;
 }
 
-static void serve_file(httplib::Server &srv, const char *route, const char *rel, const char *type)
-{
-	srv.Get(route, [rel, type](const httplib::Request &, httplib::Response &res) {
-		cors(res);
-		std::string body;
-		if (read_module_file(rel, body)) {
-			res.set_content(body, type);
-		} else {
-			res.status = 500;
-			res.set_content(std::string("cannot read ") + rel, "text/plain");
-		}
-	});
-}
-
 bool start_server()
 {
-	server = std::make_unique<httplib::Server>();
-	auto &srv = *server;
-
-	srv.Options(R"(.*)", [](const httplib::Request &, httplib::Response &res) {
-		cors(res);
-		res.status = 204;
+	server = std::make_unique<HttpServer>(State::get(), [](std::string &out) {
+		return read_module_file("web/overlay.html", out);
 	});
-	srv.Get("/api/state", [](const httplib::Request &, httplib::Response &res) {
-		cors(res);
-		res.set_content(State::get().state_json(), "application/json; charset=utf-8");
-	});
-	srv.Get("/cover", [](const httplib::Request &req, httplib::Response &res) {
-		cors(res);
-		std::string bytes, type;
-		if (!State::get().get_cover(req.get_param_value("tab"), bytes, type)) {
-			res.status = 404;
-			return;
-		}
-		res.set_content(bytes, type);
-	});
-	serve_file(srv, "/overlay", "web/overlay.html", "text/html; charset=utf-8");
-
-	if (!srv.bind_to_port("127.0.0.1", kPort)) {
-		obs_log(LOG_ERROR, "cannot listen on 127.0.0.1:%d (port busy? close the old start.bat relay)", kPort);
+	if (!server->start(kPort)) {
+		obs_log(LOG_ERROR, "cannot listen on 127.0.0.1:%d: the port is used by another program", kPort);
 		server.reset();
 		return false;
 	}
-	server_thread = std::thread([] { server->listen_after_bind(); });
 	obs_log(LOG_INFO, "listening on http://127.0.0.1:%d", kPort);
 	return true;
 }
 
 void stop_server()
 {
-	if (server)
-		server->stop();
-	if (server_thread.joinable())
-		server_thread.join();
 	server.reset();
 }
 

@@ -5,14 +5,14 @@
 <title>Now playing overlay</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  /* Параметры URL:
+  /* Страницу отдаёт плагин: http://127.0.0.1:8765/overlay. Данные берутся только с того же адреса.
+     Параметры URL:
      ?hideOnPause=0   — не прятать карточку на паузе (по умолчанию прячет)
      ?progress=0      — без полоски прогресса
      ?align=right     — прижать к правому краю
-     ?source=tuna     — брать данные из tuna (http://127.0.0.1:1608) вместо relay
-     ?accent=ff3b5c   — цвет акцента (hex без #)
-     ?service=0       — не показывать название сервиса (VK / Яндекс / Spotify)
-     ?relay=http://127.0.0.1:8765 — адрес relay, если страница открыта как файл */
+     ?accent=ff3b5c   — цвет акцента (6 hex-цифр без #)
+     ?service=0       — не показывать название сервиса (Spotify / Яндекс Музыка)
+     ?demo=1          — пример карточки для настройки положения */
   :root { --accent: #2787f5; --bg: rgba(14, 16, 22, 0.78); --fg: #fff; --muted: rgba(255,255,255,0.68); }
   html, body { margin: 0; background: transparent; overflow: hidden; }
   body { font-family: "Segoe UI", "Inter", system-ui, sans-serif; color: var(--fg); padding: 16px; }
@@ -59,16 +59,18 @@
   const q = new URLSearchParams(location.search);
   const hideOnPause = q.get('hideOnPause') !== '0';
   const showService = q.get('service') !== '0';
-  const source = q.get('source') || 'relay';
-  const relay = q.get('relay') || (location.protocol === 'file:' ? 'http://127.0.0.1:8765' : '');
-  const tuna = q.get('tuna') || 'http://127.0.0.1:1608/';
   if (q.get('progress') === '0') document.body.classList.add('noprogress');
   if (q.get('align') === 'right') document.body.classList.add('right');
-  if (q.get('accent')) document.documentElement.style.setProperty('--accent', '#' + q.get('accent').replace('#', ''));
+  const accent = (q.get('accent') || '').replace(/^#/, '');
+  if (/^[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty('--accent', '#' + accent);
 
   const $ = (id) => document.getElementById(id);
   const card = $('card'), cover = $('cover'), bar = $('bar');
   let cur = null;          // {title, artist, cover, status, position, duration, at}
+  const str = (v) => (typeof v === 'string' ? v : '');
+  const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+  // Only the plugin's own cover endpoint: never load images from other hosts.
+  const safeCover = (v) => (/^\/cover\?[A-Za-z0-9%._~&=-]*$/.test(str(v)) ? v : '');
   let shownKey = '';
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
@@ -97,33 +99,30 @@
       $('label').textContent = 'Сейчас играет' + (showService && t.serviceName ? ' · ' + t.serviceName : '');
       setLine($('title'), t.title);
       setLine($('artist'), t.artist || '');
-      cover.src = t.cover || BLANK;
+      cover.src = safeCover(t.cover) || BLANK;
     }
   }
   cover.onerror = () => { if (cover.src !== BLANK) cover.src = BLANK; };
 
-  async function fetchRelay() {
-    const r = await fetch(relay + '/api/state', { cache: 'no-store' });
+  async function fetchState() {
+    const r = await fetch('/api/state', { cache: 'no-store', credentials: 'omit' });
+    if (!r.ok) return null;
     const s = await r.json();
-    const t = s.track;
-    if (!t) return null;
-    // вкладка закрылась / скрипт перестал слать во время воспроизведения
-    if (t.status === 'playing' && s.now - s.receivedAt > 15000) t.status = 'unknown';
-    t.at = performance.now() - Math.max(0, s.now - s.receivedAt);
-    return t;
-  }
-  async function fetchTuna() {
-    const r = await fetch(tuna, { cache: 'no-store' });
-    const s = await r.json();
-    return {
-      title: s.title || '', artist: (s.artists || []).join(', '),
-      cover: s.cover || s.cover_url || '', status: s.status || 'unknown',
-      position: (s.progress || 0) / 1000, duration: (s.duration || 0) / 1000, at: performance.now(),
+    const raw = s && s.track;
+    if (!raw || typeof raw !== 'object') return null;
+    const t = {
+      title: str(raw.title), artist: str(raw.artist), cover: str(raw.cover), status: str(raw.status),
+      serviceName: str(raw.serviceName), position: num(raw.position), duration: num(raw.duration),
     };
+    const age = Math.max(0, num(s.now) - num(s.receivedAt));
+    // плеер закрылся / перестал отвечать во время воспроизведения
+    if (t.status === 'playing' && age > 15000) t.status = 'unknown';
+    t.at = performance.now() - age;
+    return t;
   }
 
   async function poll() {
-    try { cur = await (source === 'tuna' ? fetchTuna() : fetchRelay()); }
+    try { cur = await fetchState(); }
     catch (e) { cur = null; }
     render(cur);
     setTimeout(poll, 1000);

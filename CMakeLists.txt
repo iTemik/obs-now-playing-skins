@@ -38,10 +38,27 @@ if(ENABLE_QT)
   )
 endif()
 
+# src/core: OBS-independent logic, also built by the unit tests (tests/CMakeLists.txt).
+set(
+  VKM_CORE_SOURCES
+  src/core/http-server.cpp
+  src/core/json.cpp
+  src/core/media-util.cpp
+  src/core/overlay-url.cpp
+  src/core/state.cpp
+)
 target_sources(
   ${CMAKE_PROJECT_NAME}
-  PRIVATE src/plugin-main.cpp src/state.cpp src/server.cpp src/overlay-source.cpp src/dock.cpp src/smtc.cpp
+  PRIVATE
+    ${VKM_CORE_SOURCES}
+    src/dock.cpp
+    src/overlay-source.cpp
+    src/plugin-main.cpp
+    src/server.cpp
+    src/settings.cpp
+    src/smtc.cpp
 )
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(${CMAKE_PROJECT_NAME} SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/deps/httplib")
 if(WIN32)
   target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE _WIN32_WINNT=0x0A00)

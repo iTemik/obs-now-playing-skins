@@ -15,7 +15,8 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
 ```
 
 Плагин поднимает маленький локальный сервер внутри OBS только для чтения (страница оверлея,
-трек, обложка). Он слушает `127.0.0.1`, снаружи недоступен и команд не принимает.
+трек, обложка). Он слушает `127.0.0.1`, снаружи недоступен, команд не принимает, а сайты в браузере
+не могут читать его данные. Подробно — в [SECURITY.md](SECURITY.md).
 
 ## Установка
 
@@ -59,13 +60,29 @@ cmake --build --preset windows-x64-package
 cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs-studio"
 ```
 
+### Тесты
+
+Логика без OBS (`src/core`: состояние плееров, JSON, HTTP-сервер) и страница оверлея покрыты тестами.
+Нужны только CMake и компилятор C++17 (Node.js — для тестов страницы):
+
+```
+cmake -S tests -B build-tests
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Итоги ревью перед публикацией —
+[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
+
 ### CI
 
 Проект основан на [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate).
-Сборка для Windows / macOS / Ubuntu идёт в GitHub Actions при каждом push в `main`;
-тег вида `0.1.0` создаёт черновик релиза.
+Сборка для Windows / macOS / Ubuntu, тесты (Linux с ASan/UBSan, Windows MSVC), проверка
+форматирования и CodeQL идут в GitHub Actions на каждый pull request и push в `main`;
+тег вида `0.1.0` создаёт черновик релиза с `SHA256SUMS.txt` и аттестацией происхождения.
 
 Локально на Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, затем
 `cmake -S . -B build && cmake --build build`.
 
-HTTP-сервер: [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), лежит в `deps/httplib`.
+HTTP-сервер: [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), лежит в `deps/httplib`
+(версия и SHA-256 — в `deps/httplib/README.md`).

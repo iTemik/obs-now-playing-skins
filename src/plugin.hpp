@@ -1,0 +1,18 @@
+// Entry points of the plugin parts that need libobs / Qt / WinRT.
+// The OBS-independent logic lives in src/core (unit tested in tests/).
+#pragma once
+
+#include "core/state.hpp"
+
+namespace vkmusic {
+
+bool start_server();
+void stop_server();
+void register_overlay_source();
+void register_dock();
+void start_system_media(); // Windows: polls GlobalSystemMediaTransportControlsSessionManager
+void stop_system_media();
+void load_settings(); // the dock's "Source" choice, from <OBS config>/plugin_config/.../settings.json
+void save_settings();
+
+} // namespace vkmusic

@@ -1,6 +1,6 @@
 // Native Qt dock: source picker, current track, prev / play-pause / next.
 // Only the streamer sees it; viewers see the overlay source.
-#include "state.hpp"
+#include "plugin.hpp"
 
 #include <obs-frontend-api.h>
 #include <obs-module.h>
@@ -33,7 +33,8 @@ public:
 		srcRow->addWidget(source, 1);
 		root->addLayout(srcRow);
 		connect(source, &QComboBox::activated, [this](int i) {
-			State::get().set_mode(source->itemData(i).toString().toStdString());
+			if (State::get().set_mode(source->itemData(i).toString().toStdString()))
+				save_settings();
 		});
 
 		title = new QLabel("—", this);
@@ -59,9 +60,9 @@ public:
 			buttons->addWidget(b);
 		}
 		root->addLayout(buttons);
-		connect(prev, &QPushButton::clicked, [] { State::get().push_command("prev"); });
-		connect(toggle, &QPushButton::clicked, [] { State::get().push_command("toggle"); });
-		connect(next, &QPushButton::clicked, [] { State::get().push_command("next"); });
+		connect(prev, &QPushButton::clicked, [] { State::get().push_command(Command::Prev); });
+		connect(toggle, &QPushButton::clicked, [] { State::get().push_command(Command::Toggle); });
+		connect(next, &QPushButton::clicked, [] { State::get().push_command(Command::Next); });
 		root->addStretch(1);
 
 		auto *timer = new QTimer(this);

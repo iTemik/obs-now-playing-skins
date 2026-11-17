@@ -11,19 +11,19 @@ the Free Software Foundation; either version 2 of the License, or
 #include <obs-module.h>
 #include <plugin-support.h>
 
-#include "state.hpp"
+#include "plugin.hpp"
 
 OBS_DECLARE_MODULE()
 OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
 
 MODULE_EXPORT const char *obs_module_description(void)
 {
-	return "Shows the track playing in VK Music, Yandex Music or Spotify (browser tab) as an OBS source and adds a control dock.";
+	return "Shows the track playing in Windows media controls (browsers, Spotify, Yandex Music) as an OBS source and adds a control dock.";
 }
 
 bool obs_module_load(void)
 {
-	vkmusic::State::get().load_settings();
+	vkmusic::load_settings();
 	vkmusic::start_server();
 	vkmusic::start_system_media();
 	vkmusic::register_overlay_source();

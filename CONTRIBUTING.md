@@ -1,0 +1,78 @@
+# Contributing
+
+Thanks for helping! This plugin runs inside OBS on streamers' PCs while they are live, so
+stability and safety come first. The rules below keep it that way.
+
+## Before you start
+
+- **Bugs and features:** open an issue first for anything bigger than a small fix, so we can agree
+  on the approach before you spend time on it.
+- **Security problems:** never in a public issue or pull request; see [SECURITY.md](SECURITY.md).
+- Docs and UI texts are in Russian for now; code, comments and commit messages are in English.
+
+## Project layout
+
+| Path | What |
+| --- | --- |
+| `src/core/` | OBS-independent logic: player state, JSON, HTTP server, helpers. **Unit tested.** |
+| `src/*.cpp` | Glue to OBS (source, dock, settings), Qt, and Windows media sessions (`smtc.cpp`). |
+| `data/web/overlay.html` | The overlay page viewers see. **Tested with Node.** |
+| `tests/` | Standalone test project (no OBS/Qt needed). |
+| `deps/httplib/` | Vendored cpp-httplib, pinned by hash (see its README). |
+
+Put new logic in `src/core/` whenever it does not need libobs, Qt or WinRT, and test it there.
+
+## Build and test
+
+Tests need only CMake ≥ 3.16, a C++17 compiler and (optionally) Node.js ≥ 20:
+
+```
+cmake -S tests -B build-tests
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+On Linux/macOS add `-DVKM_SANITIZE=ON` to the first command to run with AddressSanitizer and
+UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test tests/web/overlay.test.mjs`.
+
+The plugin itself (Windows, Visual Studio 2022 + CMake): see "Сборка" in [README.md](README.md).
+
+## Pull request rules
+
+1. **One topic per pull request.** Keep it small; no drive-by reformatting.
+2. **Tests:** new logic comes with tests; a bug fix comes with a test that fails without it.
+3. **CI must be green:** formatting (clang-format 19, gersemi), tests (Linux with sanitizers and
+   Windows MSVC), plugin builds, CodeQL.
+4. **Version:** bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and add a
+   `CHANGELOG.md` entry. One bump per pull request.
+5. **Commits:** clear messages in English, signed off (`git commit -s`, the
+   [DCO](https://developercertificate.org/)): you confirm you have the right to contribute the code
+   under the project license (GPL-2.0-or-later).
+6. **Review:** every pull request needs an approving review from a code owner. Changes to
+   `src/core/`, `data/web/`, `.github/`, `cmake/` or `deps/` get a security review.
+
+### Changes that need extra care
+
+Explain these in the "Security notes" part of the pull request template:
+
+- anything in the HTTP server: new routes, headers, CORS, binding address or port;
+  **state-changing routes (POST etc.) are not accepted**: player control stays in the OBS dock;
+- anything that makes the plugin connect to the network, start processes, or read files outside
+  its own data and config folders;
+- the overlay page: no `innerHTML`, `eval`, or loading scripts, styles or images from other hosts;
+- new third-party code. Prefer none. If needed: a well-known project, permissive license compatible
+  with GPL-2.0, vendored at a release tag with its hash recorded, like `deps/httplib`;
+- GitHub workflows: least-privilege `permissions:`, no `pull_request_target`, no secrets in pull
+  request jobs, third-party actions pinned by commit SHA.
+
+## Code style
+
+- C/C++: `.clang-format` (run `build-aux/run-clang-format`, needs clang-format 19); CMake: `gersemi`.
+- No exceptions escaping into OBS callbacks; WinRT calls are wrapped in `try/catch`.
+- Anything shared between threads goes through `State`, which locks internally.
+- Keep strings shown to users in `data/locale/*.ini` (en-US and ru-RU).
+
+## License
+
+By contributing you agree that your contribution is licensed under GPL-2.0-or-later, like the
+rest of the project.

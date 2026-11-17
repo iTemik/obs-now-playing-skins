@@ -9,6 +9,8 @@
 !/src
 !/deps
 !/packaging
+!/tests
+!/docs
 !.clang-format
 !.gersemirc
 !.gitignore
@@ -19,6 +21,9 @@
 !README.md
 !CHANGELOG.md
 !CLAUDE.md
+!CONTRIBUTING.md
+!SECURITY.md
+!CODE_OF_CONDUCT.md
 
 # Exclude lock files
 *.lock.json
@@ -28,3 +33,7 @@
 
 # Exclude CMake build number cache
 /cmake/.CMakeBuildNumber
+
+# Local build folders (also covered by the rule above; explicit for tools that read .gitignore)
+/build*/
+/release/
