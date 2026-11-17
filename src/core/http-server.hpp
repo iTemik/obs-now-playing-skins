@@ -1,4 +1,4 @@
-// Local read-only HTTP server for the overlay: GET /overlay, /api/state, /cover.
+// Local read-only HTTP server for the overlay: GET /overlay, /api/state, /cover, /background.
 //
 // Security model (see SECURITY.md):
 // - binds 127.0.0.1 only;

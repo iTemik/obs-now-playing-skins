@@ -200,6 +200,37 @@ bool State::get_cover(const std::string &id, std::string &bytes, std::string &ty
 	return true;
 }
 
+bool State::set_background(const std::string &id, std::string bytes)
+{
+	const char *type = sniff_image_type(bytes);
+	std::lock_guard<std::mutex> lock(mtx);
+	if (!*type) {
+		backgrounds_.erase(id);
+		return false;
+	}
+	if (!backgrounds_.count(id) && backgrounds_.size() >= kMaxPlayers)
+		return false;
+	backgrounds_[id] = Cover{std::move(bytes), type};
+	return true;
+}
+
+bool State::get_background(const std::string &id, std::string &bytes, std::string &type)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	auto it = backgrounds_.find(id);
+	if (it == backgrounds_.end())
+		return false;
+	bytes = it->second.bytes;
+	type = it->second.type;
+	return true;
+}
+
+void State::remove_background(const std::string &id)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	backgrounds_.erase(id);
+}
+
 std::string State::mode()
 {
 	std::lock_guard<std::mutex> lock(mtx);

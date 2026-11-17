@@ -5,13 +5,32 @@
 
 namespace vkmusic {
 
+// Built-in skins of the overlay card (CSS in data/web/overlay.html).
+constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate"};
+
+// Returns `skin` if it is one of kSkins, otherwise "classic".
+std::string normalize_skin(const std::string &skin);
+
 struct OverlayOptions {
 	bool hide_on_pause = true;
 	bool show_progress = true;
 	bool align_right = false;
 	bool demo = false;
-	uint32_t accent_abgr = 0xFFF58727; // OBS color property format 0xAABBGGRR
+	std::string skin = "classic";
+	// Own colors instead of the skin's (OBS color property format 0xAABBGGRR).
+	bool custom_colors = false;
+	uint32_t accent_abgr = 0xFFF58727;     // #2787f5
+	uint32_t background_abgr = 0xFF16100E; // #0e1016
+	uint32_t text_abgr = 0xFFFFFFFF;
+	int opacity = 80; // card background opacity, percent 0..100
+	// Background image registered in State under this id (0 = none); `background_version`
+	// changes the URL so the browser source reloads it.
+	int background_id = 0;
+	int background_version = 0;
 };
+
+// "rrggbb" from an OBS color (alpha ignored).
+std::string abgr_hex(uint32_t abgr);
 
 // URL of the overlay page the browser source shows.
 std::string overlay_url(const OverlayOptions &o, int port);

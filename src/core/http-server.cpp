@@ -117,6 +117,16 @@ bool HttpServer::start(int port)
 		res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
 		res.set_content(std::move(bytes), type);
 	});
+	srv.Get("/background", [this](const httplib::Request &req, httplib::Response &res) {
+		std::string bytes, type;
+		std::string id = req.get_param_value("id");
+		if (id.size() > 64 || !state_.get_background(id, bytes, type)) {
+			res.status = 404;
+			return;
+		}
+		res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
+		res.set_content(std::move(bytes), type);
+	});
 	srv.Get("/overlay", [this](const httplib::Request &, httplib::Response &res) {
 		std::string body;
 		if (!overlay_ || !overlay_(body)) {

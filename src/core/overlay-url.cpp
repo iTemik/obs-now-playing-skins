@@ -1,8 +1,25 @@
 #include "overlay-url.hpp"
 
+#include <algorithm>
 #include <cstdio>
 
 namespace vkmusic {
+
+std::string normalize_skin(const std::string &skin)
+{
+	for (const char *s : kSkins)
+		if (skin == s)
+			return skin;
+	return "classic";
+}
+
+std::string abgr_hex(uint32_t c)
+{
+	char hex[8];
+	snprintf(hex, sizeof(hex), "%02x%02x%02x", (unsigned)(c & 0xff), (unsigned)((c >> 8) & 0xff),
+		 (unsigned)((c >> 16) & 0xff));
+	return hex;
+}
 
 std::string overlay_url(const OverlayOptions &o, int port)
 {
@@ -15,12 +32,15 @@ std::string overlay_url(const OverlayOptions &o, int port)
 		url += "&align=right";
 	if (o.demo)
 		url += "&demo=1";
-	uint32_t c = o.accent_abgr;
-	char hex[8];
-	snprintf(hex, sizeof(hex), "%02x%02x%02x", (unsigned)(c & 0xff), (unsigned)((c >> 8) & 0xff),
-		 (unsigned)((c >> 16) & 0xff));
-	url += "&accent=";
-	url += hex;
+	url += "&skin=" + normalize_skin(o.skin);
+	if (o.custom_colors) {
+		url += "&accent=" + abgr_hex(o.accent_abgr);
+		url += "&bg=" + abgr_hex(o.background_abgr);
+		url += "&fg=" + abgr_hex(o.text_abgr);
+	}
+	url += "&opacity=" + std::to_string(std::clamp(o.opacity, 0, 100));
+	if (o.background_id > 0)
+		url += "&bgimg=" + std::to_string(o.background_id) + "&bgv=" + std::to_string(o.background_version);
 	return url;
 }
 

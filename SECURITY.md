@@ -37,6 +37,7 @@ outside its own folders, and has no telemetry.
 | A website controls the player | There are no state-changing routes; only GET/HEAD are accepted. |
 | Script injection through track titles | JSON is escaped (incl. `<`, `>`, `&`, U+2028/9, invalid UTF-8); the overlay writes text with `textContent` only; strict Content-Security-Policy. |
 | A malicious "cover" served as HTML/SVG | Cover type is detected from the bytes (PNG/JPEG/GIF/WebP/BMP only), `nosniff`, `CSP: sandbox`; the overlay loads covers only from `/cover`. |
+| Reading files through the background image | The server never takes a path. The plugin reads only the file the streamer picked in the source properties, checks it is an image (≤ 10 MB) and serves it from memory under a numeric id, with `nosniff` and `CSP: sandbox`. |
 | Another program takes over port 8765 | Exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows). If the port is already taken, the plugin logs an error and the overlay stays empty. |
 | Slow or huge requests | 5 s timeouts, 1 KB body limit, bounded player / command / cover storage. |
 

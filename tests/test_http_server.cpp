@@ -160,6 +160,26 @@ TEST(cover_is_served_as_sniffed_image)
 	CHECK(huge && huge->status == 404);
 }
 
+TEST(background_is_served_only_from_state)
+{
+	Fixture f;
+	f.state.set_background("2", kPng);
+	auto r = f.get("/background?id=2&v=1");
+	CHECK(r && r->status == 200);
+	if (r) {
+		CHECK_EQ(r->get_header_value("Content-Type"), std::string("image/png"));
+		CHECK(r->get_header_value("Content-Security-Policy").find("sandbox") != std::string::npos);
+	}
+	// ids are not paths: nothing is read from disk
+	for (const char *bad : {"/background?id=C:%5CWindows%5Cwin.ini", "/background?id=..%2F..%2Fetc%2Fpasswd",
+				"/background?path=/etc/passwd", "/background"}) {
+		auto b = f.get(bad);
+		CHECK(b && b->status == 404);
+	}
+	auto x = f.get("/background?id=2", {{"Sec-Fetch-Site", "cross-site"}});
+	CHECK(x && x->status == 403);
+}
+
 TEST(overlay_missing_is_500_without_details)
 {
 	State s;

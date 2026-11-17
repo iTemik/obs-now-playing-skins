@@ -3,8 +3,14 @@
 #include "core/overlay-url.hpp"
 #include "plugin.hpp"
 
+#include "core/media-util.hpp"
+
 #include <obs-module.h>
 #include <plugin-support.h>
+#include <util/platform.h>
+
+#include <atomic>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -13,23 +19,83 @@ namespace vkmusic {
 struct OverlaySource {
 	obs_source_t *self = nullptr;
 	obs_source_t *browser = nullptr;
+	int bg_id = 0;      // key of this source's background image in State
+	int bg_version = 0; // bumped on every reload, so the page fetches the new image
+	bool has_bg = false;
 };
 
-static std::string build_url(obs_data_t *s)
+static std::atomic<int> next_bg_id{1};
+
+// Reads the background image the user picked in the properties. Only this path (chosen in the
+// OBS file dialog) is ever read; the HTTP server serves the bytes from memory, by id.
+static bool read_image_file(const char *path, std::string &out)
+{
+	FILE *f = os_fopen(path, "rb");
+	if (!f)
+		return false;
+	out.clear();
+	char buf[64 * 1024];
+	size_t n;
+	bool ok = true;
+	while ((n = fread(buf, 1, sizeof(buf), f)) > 0) {
+		if (out.size() + n > kMaxCoverBytes) {
+			ok = false;
+			break;
+		}
+		out.append(buf, n);
+	}
+	fclose(f);
+	return ok && !out.empty();
+}
+
+static void update_background(OverlaySource *ctx, obs_data_t *s)
+{
+	const char *path = obs_data_get_string(s, "bg_image");
+	ctx->has_bg = false;
+	if (!path || !*path) {
+		State::get().remove_background(std::to_string(ctx->bg_id));
+		return;
+	}
+	std::string bytes;
+	if (!read_image_file(path, bytes)) {
+		obs_log(LOG_WARNING, "background image cannot be read or is larger than 10 MB");
+		State::get().remove_background(std::to_string(ctx->bg_id));
+		return;
+	}
+	if (!State::get().set_background(std::to_string(ctx->bg_id), std::move(bytes))) {
+		obs_log(LOG_WARNING, "background image is not PNG, JPEG, GIF, WebP or BMP");
+		return;
+	}
+	ctx->has_bg = true;
+	ctx->bg_version++;
+}
+
+static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 {
 	OverlayOptions o;
 	o.hide_on_pause = obs_data_get_bool(s, "hide_on_pause");
 	o.show_progress = obs_data_get_bool(s, "show_progress");
 	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
+	o.skin = obs_data_get_string(s, "skin");
+	// Up to 0.7 only the accent color existed: keep a changed accent working after the update.
+	o.custom_colors = obs_data_get_bool(s, "custom_colors") ||
+			  (!obs_data_has_user_value(s, "custom_colors") && obs_data_has_user_value(s, "accent"));
 	o.accent_abgr = (uint32_t)obs_data_get_int(s, "accent");
+	o.background_abgr = (uint32_t)obs_data_get_int(s, "bg_color");
+	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
+	o.opacity = (int)obs_data_get_int(s, "opacity");
+	if (ctx->has_bg) {
+		o.background_id = ctx->bg_id;
+		o.background_version = ctx->bg_version;
+	}
 	return overlay_url(o, kPort);
 }
 
-static void fill_browser_settings(obs_data_t *bs, obs_data_t *s)
+static void fill_browser_settings(OverlaySource *ctx, obs_data_t *bs, obs_data_t *s)
 {
 	obs_data_set_bool(bs, "is_local_file", false);
-	obs_data_set_string(bs, "url", build_url(s).c_str());
+	obs_data_set_string(bs, "url", build_url(ctx, s).c_str());
 	obs_data_set_int(bs, "width", obs_data_get_int(s, "width"));
 	obs_data_set_int(bs, "height", obs_data_get_int(s, "height"));
 	obs_data_set_bool(bs, "reroute_audio", false);
@@ -46,10 +112,11 @@ static const char *src_get_name(void *)
 static void src_update(void *data, obs_data_t *settings)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
+	update_background(ctx, settings);
 	if (!ctx->browser)
 		return;
 	obs_data_t *bs = obs_data_create();
-	fill_browser_settings(bs, settings);
+	fill_browser_settings(ctx, bs, settings);
 	obs_source_update(ctx->browser, bs);
 	obs_data_release(bs);
 }
@@ -58,8 +125,10 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 {
 	auto *ctx = new OverlaySource;
 	ctx->self = source;
+	ctx->bg_id = next_bg_id++;
+	update_background(ctx, settings);
 	obs_data_t *bs = obs_data_create();
-	fill_browser_settings(bs, settings);
+	fill_browser_settings(ctx, bs, settings);
 	ctx->browser = obs_source_create_private("browser_source", "vk-music-overlay-browser", bs);
 	obs_data_release(bs);
 	if (!ctx->browser)
@@ -71,6 +140,7 @@ static void src_destroy(void *data)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
 	obs_source_release(ctx->browser);
+	State::get().remove_background(std::to_string(ctx->bg_id));
 	delete ctx;
 }
 
@@ -107,8 +177,22 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_bool(s, "hide_on_pause", true);
 	obs_data_set_default_bool(s, "show_progress", true);
 	obs_data_set_default_string(s, "align", "left");
-	obs_data_set_default_int(s, "accent", 0xFFF58727); // #2787f5 as ABGR
+	obs_data_set_default_string(s, "skin", "classic");
+	obs_data_set_default_bool(s, "custom_colors", false);
+	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
+	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
+	obs_data_set_default_int(s, "text_color", 0xFFFFFFFF);
+	obs_data_set_default_int(s, "opacity", 80);
+	obs_data_set_default_string(s, "bg_image", "");
 	obs_data_set_default_bool(s, "demo", false);
+}
+
+static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
+{
+	bool on = obs_data_get_bool(s, "custom_colors");
+	for (const char *name : {"accent", "bg_color", "text_color"})
+		obs_property_set_visible(obs_properties_get(p, name), on);
+	return true;
 }
 
 static obs_properties_t *src_properties(void *)
@@ -116,13 +200,28 @@ static obs_properties_t *src_properties(void *)
 	obs_properties_t *p = obs_properties_create();
 	obs_properties_add_int(p, "width", obs_module_text("Source.Width"), 100, 4096, 1);
 	obs_properties_add_int(p, "height", obs_module_text("Source.Height"), 50, 2160, 1);
+
+	obs_property_t *skin = obs_properties_add_list(p, "skin", obs_module_text("Source.Skin"), OBS_COMBO_TYPE_LIST,
+						       OBS_COMBO_FORMAT_STRING);
+	for (const char *id : kSkins) {
+		std::string key = std::string("Source.Skin.") + id;
+		obs_property_list_add_string(skin, obs_module_text(key.c_str()), id);
+	}
+	obs_properties_add_int_slider(p, "opacity", obs_module_text("Source.Opacity"), 0, 100, 1);
+	obs_property_t *custom = obs_properties_add_bool(p, "custom_colors", obs_module_text("Source.CustomColors"));
+	obs_property_set_modified_callback(custom, custom_colors_changed);
+	obs_properties_add_color(p, "accent", obs_module_text("Source.Accent"));
+	obs_properties_add_color(p, "bg_color", obs_module_text("Source.BgColor"));
+	obs_properties_add_color(p, "text_color", obs_module_text("Source.TextColor"));
+	obs_properties_add_path(p, "bg_image", obs_module_text("Source.BgImage"), OBS_PATH_FILE,
+				"Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)", nullptr);
+
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));
 	obs_property_t *align = obs_properties_add_list(p, "align", obs_module_text("Source.Align"),
 							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	obs_property_list_add_string(align, obs_module_text("Source.Align.Left"), "left");
 	obs_property_list_add_string(align, obs_module_text("Source.Align.Right"), "right");
-	obs_properties_add_color(p, "accent", obs_module_text("Source.Accent"));
 	obs_properties_add_bool(p, "demo", obs_module_text("Source.Demo"));
 	obs_properties_add_text(p, "info", obs_module_text("Source.Info"), OBS_TEXT_INFO);
 	return p;

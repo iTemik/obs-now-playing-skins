@@ -189,6 +189,20 @@ TEST(covers_must_be_images)
 	CHECK(!s.get_cover("sys:A", bytes, type));
 }
 
+TEST(backgrounds_must_be_images)
+{
+	FakeClock c;
+	State s(c.fn());
+	std::string bytes, type;
+	CHECK(!s.set_background("1", "<svg onload=alert(1)>"));
+	CHECK(!s.get_background("1", bytes, type));
+	CHECK(s.set_background("1", kPng));
+	CHECK(s.get_background("1", bytes, type));
+	CHECK_EQ(type, std::string("image/png"));
+	s.remove_background("1");
+	CHECK(!s.get_background("1", bytes, type));
+}
+
 TEST(remove_player_drops_cover)
 {
 	FakeClock c;

@@ -19,6 +19,7 @@ function el() {
       toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
     },
     style: { setProperty: (k, v) => { props[k] = v; } },
+    dataset: {},
     props,
   };
   return e;
@@ -26,7 +27,7 @@ function el() {
 
 // Runs the page with ?query and a /api/state response; returns the fake DOM after one poll.
 async function run(query, state, { status = 200 } = {}) {
-  const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar'];
+  const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg'];
   const els = Object.fromEntries(ids.map((id) => [id, el()]));
   for (const id of ['title', 'artist']) els[id].firstElementChild = el();
   const root = el();
@@ -116,12 +117,12 @@ test('covers from other hosts are not loaded', async () => {
 
 test('accent accepts only 6 hex digits', async () => {
   let r = await run('?accent=ff3b5c', track());
-  assert.equal(r.root.props['--accent'], '#ff3b5c');
+  assert.equal(r.body.props['--accent'], '#ff3b5c');
   r = await run('?accent=%23ABCDEF', track());
-  assert.equal(r.root.props['--accent'], '#ABCDEF');
+  assert.equal(r.body.props['--accent'], '#ABCDEF');
   for (const bad of ['red;background:url(//evil)', 'fff', 'zzzzzz', '']) {
     r = await run('?accent=' + encodeURIComponent(bad), track());
-    assert.equal(r.root.props['--accent'], undefined, bad);
+    assert.equal(r.body.props['--accent'], undefined, bad);
   }
 });
 
@@ -135,4 +136,60 @@ test('demo mode does not fetch', async () => {
   const { els, fetches } = await run('?demo=1', track());
   assert.equal(fetches.length, 0);
   assert.ok(els.card.classList.contains('show'));
+});
+
+test('known skins are applied, unknown fall back to classic', async () => {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate']) {
+    const { root } = await run('?skin=' + skin, track());
+    assert.equal(root.dataset.skin, skin);
+  }
+  for (const bad of ['', 'evil"] *{}', 'NORD', '__proto__']) {
+    const { root } = await run('?skin=' + encodeURIComponent(bad), track());
+    assert.equal(root.dataset.skin, 'classic', bad);
+  }
+});
+
+test('every skin has CSS', () => {
+  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate'])
+    assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
+});
+
+test('opacity accepts 0..100 only', async () => {
+  let r = await run('?opacity=35', track());
+  assert.equal(r.root.props['--alpha'], '0.35');
+  r = await run('?opacity=0', track());
+  assert.equal(r.root.props['--alpha'], '0');
+  for (const bad of ['101', '-1', 'abc', '', '1e9']) {
+    r = await run('?opacity=' + bad, track());
+    assert.equal(r.root.props['--alpha'], undefined, bad);
+  }
+});
+
+test('custom colors are validated', async () => {
+  let r = await run('?bg=112233&fg=eeeeee', track());
+  assert.equal(r.body.props['--custom-bg'], '#112233');
+  assert.equal(r.body.props['--fg'], '#eeeeee');
+  assert.ok(r.body.classList.contains('custom'));
+  r = await run('?bg=' + encodeURIComponent('red;x:url(//e)') + '&fg=1', track());
+  assert.equal(r.body.props['--custom-bg'], undefined);
+  assert.equal(r.body.props['--fg'], undefined);
+  assert.ok(!r.body.classList.contains('custom'));
+});
+
+test('background image only from the plugin, by numeric id', async () => {
+  let r = await run('?bgimg=3&bgv=7', track());
+  assert.equal(r.els.bgimg.props['background-image'], 'url("/background?id=3&v=7")');
+  assert.ok(r.body.classList.contains('has-bgimg'));
+  for (const bad of ['?bgimg=' + encodeURIComponent('https://evil/x.png'), '?bgimg=1")%20x', '?bgimg=..%2Fx', '?bgimg=1&bgv=a']) {
+    r = await run(bad, track());
+    assert.equal(r.els.bgimg.props['background-image'], undefined, bad);
+    assert.ok(!r.body.classList.contains('has-bgimg'));
+  }
+});
+
+test('CSS loads nothing from other hosts', () => {
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  for (const m of style.matchAll(/url\(\s*["']?([^"')]*)/g))
+    assert.ok(m[1].startsWith('data:image/svg+xml,'), m[1]);
+  assert.ok(!/@import|@font-face/.test(style));
 });

@@ -5,7 +5,8 @@ using namespace vkmusic;
 
 TEST(defaults)
 {
-	CHECK_EQ(overlay_url(OverlayOptions{}, 8765), std::string("http://127.0.0.1:8765/overlay?x=1&accent=2787f5"));
+	CHECK_EQ(overlay_url(OverlayOptions{}, 8765),
+		 std::string("http://127.0.0.1:8765/overlay?x=1&skin=classic&opacity=80"));
 }
 
 TEST(all_options)
@@ -15,18 +16,50 @@ TEST(all_options)
 	o.show_progress = false;
 	o.align_right = true;
 	o.demo = true;
-	o.accent_abgr = 0xFF5C3BFF; // ABGR of #ff3b5c
-	CHECK_EQ(
-		overlay_url(o, 1234),
-		std::string(
-			"http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0&align=right&demo=1&accent=ff3b5c"));
+	o.skin = "nord";
+	o.custom_colors = true;
+	o.accent_abgr = 0xFF5C3BFF;     // #ff3b5c
+	o.background_abgr = 0xFF332211; // #112233
+	o.text_abgr = 0x00ABCDEF;       // #efcdab, alpha ignored
+	o.opacity = 35;
+	o.background_id = 3;
+	o.background_version = 7;
+	CHECK_EQ(overlay_url(o, 1234), std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
+						   "&align=right&demo=1&skin=nord&accent=ff3b5c&bg=112233"
+						   "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
 }
 
-TEST(alpha_is_ignored)
+TEST(skin_colors_are_used_unless_custom)
 {
 	OverlayOptions o;
-	o.accent_abgr = 0x00000000;
-	CHECK(overlay_url(o, 1).find("&accent=000000") != std::string::npos);
+	o.accent_abgr = 0xFF000000;
+	CHECK(overlay_url(o, 1).find("accent=") == std::string::npos);
+}
+
+TEST(unknown_skin_and_bad_opacity_are_normalized)
+{
+	OverlayOptions o;
+	o.skin = "../../etc";
+	o.opacity = 250;
+	std::string u = overlay_url(o, 1);
+	CHECK(u.find("&skin=classic") != std::string::npos);
+	CHECK(u.find("&opacity=100") != std::string::npos);
+	o.opacity = -5;
+	CHECK(overlay_url(o, 1).find("&opacity=0") != std::string::npos);
+}
+
+TEST(all_skins_are_known)
+{
+	for (const char *s : kSkins)
+		CHECK_EQ(normalize_skin(s), std::string(s));
+	CHECK_EQ(normalize_skin(""), std::string("classic"));
+	CHECK_EQ(normalize_skin("NORD"), std::string("classic"));
+}
+
+TEST(hex)
+{
+	CHECK_EQ(abgr_hex(0xFFF58727), std::string("2787f5"));
+	CHECK_EQ(abgr_hex(0), std::string("000000"));
 }
 
 int main()

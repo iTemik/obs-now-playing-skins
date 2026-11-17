@@ -61,6 +61,12 @@ public:
 	bool set_cover(const std::string &id, std::string bytes);
 	bool get_cover(const std::string &id, std::string &bytes, std::string &type);
 
+	// Background images chosen in the overlay source properties, one per source (`id`).
+	// Stored only if the bytes are a known image format; the HTTP server never reads files.
+	bool set_background(const std::string &id, std::string bytes);
+	bool get_background(const std::string &id, std::string &bytes, std::string &type);
+	void remove_background(const std::string &id);
+
 	std::string mode();
 	// "auto" or a player id; anything else becomes "auto". Returns true if it changed.
 	bool set_mode(const std::string &mode);
@@ -95,6 +101,7 @@ private:
 	std::mutex mtx;
 	std::map<std::string, Player> players_;
 	std::map<std::string, Cover> covers_;
+	std::map<std::string, Cover> backgrounds_;
 	std::string mode_ = "auto";
 	std::vector<Queued> queue_;
 };
