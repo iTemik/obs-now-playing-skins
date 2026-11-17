@@ -6,7 +6,13 @@
 namespace vkmusic {
 
 // Built-in skins of the overlay card (CSS in data/web/overlay.html).
-constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate"};
+constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police"};
+
+// Palette of the classic skin (?tint=).
+constexpr const char *kTints[] = {"blue", "red", "green", "purple", "orange", "pink", "teal", "gold"};
+
+// How the background image is laid out (?bgfit=).
+constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};
 
 // Widget shapes: rect (card), square (cover fills the card), circle (round cover, text below).
 constexpr const char *kShapes[] = {"rect", "square", "circle"};
@@ -50,6 +56,10 @@ struct OverlayOptions {
 	// changes the URL so the browser source reloads it.
 	int background_id = 0;
 	int background_version = 0;
+	std::string bg_fit = "cover";
+	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
+	int bg_zoom = 100;         // percent, 100..400
+	std::string tint = "blue"; // classic skin only
 };
 
 // "rrggbb" from an OBS color (alpha ignored).

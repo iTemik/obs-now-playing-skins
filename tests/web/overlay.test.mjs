@@ -139,7 +139,7 @@ test('demo mode does not fetch', async () => {
 });
 
 test('known skins are applied, unknown fall back to classic', async () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate']) {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police']) {
     const { root } = await run('?skin=' + skin, track());
     assert.equal(root.dataset.skin, skin);
   }
@@ -159,7 +159,7 @@ test('detail: rich only when asked', async () => {
 });
 
 test('every skin has a detailed art layer', () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate']) {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police']) {
     assert.ok(html.includes(`class="art art-${skin}"`), skin);
     assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
   }
@@ -178,6 +178,35 @@ test('scale: zoom 2 or 3 only', async () => {
     const { root } = await run(q, track());
     assert.equal(root.style.zoom, undefined, q);
   }
+});
+
+test('background layout: fit, focus and zoom are validated', async () => {
+  let r = await run('?bgimg=1&bgv=1&bgfit=contain&bgx=10&bgy=90&bgzoom=150', track());
+  assert.equal(r.root.dataset.bgfit, 'contain');
+  assert.equal(r.root.props['--bgx'], '10%');
+  assert.equal(r.root.props['--bgy'], '90%');
+  assert.equal(r.root.props['--bgzoom'], '1.5');
+  r = await run('?bgimg=1&bgv=1&bgfit=' + encodeURIComponent('x;}') + '&bgx=101&bgy=-1&bgzoom=99', track());
+  assert.equal(r.root.dataset.bgfit, 'cover');
+  assert.equal(r.root.props['--bgx'], undefined);
+  assert.equal(r.root.props['--bgy'], undefined);
+  assert.equal(r.root.props['--bgzoom'], undefined);
+  r = await run('?bgfit=tile&bgx=10', track()); // no image: nothing applied
+  assert.equal(r.root.dataset.bgfit, undefined);
+  assert.equal(r.root.props['--bgx'], undefined);
+});
+
+test('palette tint: classic only, known colors only', async () => {
+  let r = await run('?skin=classic&tint=red', track());
+  assert.equal(r.root.dataset.tint, 'red');
+  for (const q of ['?skin=nord&tint=red', '?skin=classic&tint=RED', '?skin=classic&tint=' + encodeURIComponent('red"]')]) {
+    r = await run(q, track());
+    assert.equal(r.root.dataset.tint, undefined, q);
+  }
+});
+
+test('no equalizer and no rainbow line', () => {
+  assert.ok(!html.includes('class="eq"') && !html.includes('prism'));
 });
 
 test('art loads nothing external', () => {
@@ -201,7 +230,7 @@ test('demo shows a built-in cover, real tracks cannot use it', async () => {
 });
 
 test('every skin has CSS', () => {
-  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate'])
+  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate', 'police'])
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
 });
 

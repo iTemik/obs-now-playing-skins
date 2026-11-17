@@ -80,8 +80,25 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (scale > 1)
 		url += "&scale=" + std::to_string(scale);
 	url += "&opacity=" + std::to_string(std::clamp(o.opacity, 0, 100));
-	if (o.background_id > 0)
+	if (o.background_id > 0) {
 		url += "&bgimg=" + std::to_string(o.background_id) + "&bgv=" + std::to_string(o.background_version);
+		std::string fit = "cover";
+		for (const char *f : kBgFits)
+			if (o.bg_fit == f)
+				fit = f;
+		if (fit != "cover")
+			url += "&bgfit=" + fit;
+		url += "&bgx=" + std::to_string(std::clamp(o.bg_x, 0, 100));
+		url += "&bgy=" + std::to_string(std::clamp(o.bg_y, 0, 100));
+		int zoom = std::clamp(o.bg_zoom, 100, 400);
+		if (zoom != 100)
+			url += "&bgzoom=" + std::to_string(zoom);
+	}
+	if (normalize_skin(o.skin) == "classic") {
+		for (const char *t : kTints)
+			if (o.tint == t && o.tint != "blue")
+				url += "&tint=" + o.tint;
+	}
 	return url;
 }
 

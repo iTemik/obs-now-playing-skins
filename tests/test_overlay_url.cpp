@@ -29,7 +29,7 @@ TEST(all_options)
 	CHECK_EQ(overlay_url(o, 1234),
 		 std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
 			     "&align=right&demo=1&skin=nord&shape=circle&detail=rich&accent=ff3b5c&bg=112233"
-			     "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
+			     "&fg=efcdab&opacity=35&bgimg=3&bgv=7&bgx=50&bgy=50"));
 }
 
 TEST(skin_colors_are_used_unless_custom)
@@ -109,6 +109,41 @@ TEST(scale)
 	CHECK(overlay_url(o, 1).find("&scale=2") != std::string::npos);
 	o.scale = 9;
 	CHECK(overlay_url(o, 1).find("&scale=3") != std::string::npos);
+}
+
+TEST(background_layout)
+{
+	OverlayOptions o;
+	o.background_id = 2;
+	o.background_version = 5;
+	o.bg_fit = "contain";
+	o.bg_x = 10;
+	o.bg_y = 200;
+	o.bg_zoom = 150;
+	std::string u = overlay_url(o, 8765);
+	CHECK(u.find("&bgimg=2&bgv=5&bgfit=contain&bgx=10&bgy=100&bgzoom=150") != std::string::npos);
+	o.bg_fit = "evil&x=1";
+	o.bg_zoom = 5;
+	u = overlay_url(o, 8765);
+	CHECK(u.find("bgfit") == std::string::npos);
+	CHECK(u.find("bgzoom") == std::string::npos);
+	o.background_id = 0; // no image: no layout params
+	CHECK(overlay_url(o, 8765).find("bgx") == std::string::npos);
+}
+
+TEST(tint_only_for_classic)
+{
+	OverlayOptions o;
+	o.tint = "red";
+	CHECK(overlay_url(o, 8765).find("&tint=red") != std::string::npos);
+	o.tint = "blue"; // the default color needs no parameter
+	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
+	o.tint = "red&x";
+	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
+	o.tint = "red";
+	o.skin = "nord";
+	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
+	CHECK(normalize_skin("police") == "police");
 }
 
 TEST(hex)
