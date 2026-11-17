@@ -10,6 +10,9 @@ constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass
 
 // Palette of the classic skin (?tint=).
 constexpr const char *kTints[] = {"blue", "red", "green", "purple", "orange", "pink", "teal", "gold"};
+// Accent color of each tint, same order; must match [data-tint] in overlay.html (checked by the page tests).
+constexpr const char *kTintColors[] = {"#2787f5", "#f2444b", "#2fc26b", "#9b6bff",
+				       "#ff8a2a", "#ff5fa8", "#1fc7c1", "#e9b949"};
 
 // How the background image is laid out (?bgfit=).
 constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};

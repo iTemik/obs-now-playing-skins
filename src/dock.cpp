@@ -1,11 +1,17 @@
 // Native Qt dock: source picker, current track, prev / play-pause / next.
 // Only the streamer sees it; viewers see the overlay source.
+#include "core/overlay-url.hpp"
 #include "plugin.hpp"
 
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 
+#include <QButtonGroup>
 #include <QComboBox>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
+#include <QToolButton>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -13,11 +19,53 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <cstring>
+#include <iterator>
+#include <string>
+
 namespace vkmusic {
 
 static QString T(const char *key)
 {
 	return QString::fromUtf8(obs_module_text(key));
+}
+
+static constexpr const char *kSourceId = "vk_music_now_playing";
+
+// A palette tile: the accent color in the top-left half, the tinted card background in the other
+// (the same mix the overlay uses: 24 % accent over #0e1016).
+static QIcon tint_icon(const QColor &accent, int size, qreal dpr)
+{
+	QColor base(0x0e, 0x10, 0x16);
+	QColor bg(int(accent.red() * .24 + base.red() * .76), int(accent.green() * .24 + base.green() * .76),
+		  int(accent.blue() * .24 + base.blue() * .76));
+	QPixmap pm(int(size * dpr), int(size * dpr));
+	pm.setDevicePixelRatio(dpr);
+	pm.fill(Qt::transparent);
+	QPainter p(&pm);
+	p.setRenderHint(QPainter::Antialiasing);
+	QPainterPath clip;
+	clip.addRoundedRect(QRectF(0, 0, size, size), size * .2, size * .2);
+	p.setClipPath(clip);
+	p.fillRect(QRectF(0, 0, size, size), bg);
+	QPolygonF tri;
+	tri << QPointF(0, 0) << QPointF(size, 0) << QPointF(0, size);
+	p.setPen(Qt::NoPen);
+	p.setBrush(accent);
+	p.drawPolygon(tri);
+	return QIcon(pm);
+}
+
+// Calls fn for every "Music: now playing" source.
+template<class F> static void for_each_music_source(F fn)
+{
+	obs_enum_sources(
+		[](void *param, obs_source_t *src) {
+			if (strcmp(obs_source_get_unversioned_id(src), kSourceId) == 0)
+				(*static_cast<F *>(param))(src);
+			return true;
+		},
+		&fn);
 }
 
 class MusicDock : public QWidget {
@@ -60,6 +108,45 @@ public:
 			buttons->addWidget(b);
 		}
 		root->addLayout(buttons);
+
+		// Palette of the classic theme, as tiles (OBS property lists cannot show color icons).
+		auto *palRow = new QHBoxLayout();
+		palRow->setSpacing(6);
+		palRow->addWidget(new QLabel(T("Dock.Palette"), this));
+		tints = new QButtonGroup(this);
+		tints->setExclusive(true);
+		qreal dpr = devicePixelRatioF();
+		for (size_t i = 0; i < std::size(kTints); i++) {
+			auto *b = new QToolButton(this);
+			b->setCheckable(true);
+			b->setAutoRaise(true);
+			b->setIcon(tint_icon(QColor(kTintColors[i]), 22, dpr));
+			b->setIconSize(QSize(22, 22));
+			b->setToolTip(T((std::string("Source.Tint.") + kTints[i]).c_str()));
+			b->setStyleSheet(
+				"QToolButton { border: 2px solid transparent; border-radius: 6px; padding: 1px; }"
+				"QToolButton:checked { border-color: palette(highlight); }");
+			tints->addButton(b, int(i));
+			palRow->addWidget(b);
+		}
+		palRow->addStretch(1);
+		root->addLayout(palRow);
+		auto *palHint = new QLabel(T("Dock.Palette.Hint"), this);
+		palHint->setWordWrap(true);
+		QFont hf = palHint->font();
+		hf.setPointSizeF(hf.pointSizeF() * .9);
+		palHint->setFont(hf);
+		palHint->setEnabled(false);
+		root->addWidget(palHint);
+		connect(tints, &QButtonGroup::idClicked, [](int id) {
+			const char *tint = kTints[id];
+			for_each_music_source([tint](obs_source_t *src) {
+				obs_data_t *s = obs_source_get_settings(src);
+				obs_data_set_string(s, "tint", tint);
+				obs_source_update(src, s);
+				obs_data_release(s);
+			});
+		});
 		connect(prev, &QPushButton::clicked, [] { State::get().push_command(Command::Prev); });
 		connect(toggle, &QPushButton::clicked, [] { State::get().push_command(Command::Toggle); });
 		connect(next, &QPushButton::clicked, [] { State::get().push_command(Command::Next); });
@@ -75,6 +162,25 @@ private:
 	QLabel *title, *artist;
 	QPushButton *toggle;
 	QComboBox *source;
+	QButtonGroup *tints;
+
+	// Marks the tile of the color the sources use (the first one found).
+	void refresh_palette()
+	{
+		std::string tint;
+		for_each_music_source([&tint](obs_source_t *src) {
+			if (!tint.empty())
+				return;
+			obs_data_t *s = obs_source_get_settings(src);
+			tint = obs_data_get_string(s, "tint");
+			obs_data_release(s);
+		});
+		if (tint.empty())
+			tint = "blue";
+		for (size_t i = 0; i < std::size(kTints); i++)
+			if (tint == kTints[i] && !tints->button(int(i))->isChecked())
+				tints->button(int(i))->setChecked(true);
+	}
 
 	// Rebuild the list only when the set of players changes, so an open popup is not reset.
 	void refresh_sources()
@@ -114,6 +220,7 @@ private:
 	void refresh()
 	{
 		refresh_sources();
+		refresh_palette();
 
 		TrackInfo t = State::get().track();
 		if (t.title.empty()) {

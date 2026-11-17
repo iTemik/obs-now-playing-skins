@@ -205,6 +205,14 @@ test('palette tint: classic only, known colors only', async () => {
   }
 });
 
+test('palette colors match the plugin (dock tiles)', () => {
+  const hpp = readFileSync(fileURLToPath(new URL('../../src/core/overlay-url.hpp', import.meta.url)), 'utf8');
+  const list = (name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
+  const names = list('kTints'), colors = list('kTintColors');
+  assert.equal(names.length, colors.length);
+  names.forEach((n, i) => assert.ok(html.includes(`[data-tint="${n}"] { --accent: ${colors[i]}; }`), n));
+});
+
 test('no equalizer and no rainbow line', () => {
   assert.ok(!html.includes('class="eq"') && !html.includes('prism'));
 });
