@@ -18,7 +18,7 @@
      ?accent=ff3b5c, ?bg=0e1016, ?fg=ffffff — свои цвета акцента, фона и текста (6 hex-цифр без #)
      ?bgimg=1&bgv=2   — картинка фона, которую плагин отдаёт по /background?id=1
      ?bgfit=cover     — как уложить картинку: cover (заполнить с обрезкой) | contain | fill | tile
-     ?bgx=50&bgy=50   — какая часть картинки в центре внимания, 0..100 % по горизонтали и вертикали
+     ?bgx=50&bgy=50   — сдвиг картинки, 0..100: 50 — по центру, 0 — влево/вверх на полкарточки, 100 — вправо/вниз
      ?bgzoom=150      — увеличение картинки, 100..400 %
      ?tint=red        — цвет классической темы: blue | red | green | purple | orange | pink | teal | gold
      ?service=0       — не показывать название сервиса (Spotify / Яндекс Музыка)
@@ -46,8 +46,10 @@
   .fill { z-index: -3; opacity: var(--alpha); background: rgb(14, 16, 22); }
   .bgimg { z-index: -2; opacity: var(--alpha); display: none; overflow: hidden; }
   .bgimg i { position: absolute; inset: 0; background: no-repeat; background-size: cover;
-    background-position: var(--bgx, 50%) var(--bgy, 50%); transform-origin: var(--bgx, 50%) var(--bgy, 50%);
-    transform: scale(var(--bgzoom, 1)); }
+    background-position: center;
+    /* ?bgx/?bgy move the image itself (50 = centered, 0 = shifted left/up by half the card), so the
+       sliders always do something, even when "cover" leaves no spare width; ?bgzoom scales it */
+    transform: translate(calc(var(--bgx, 50%) - 50%), calc(var(--bgy, 50%) - 50%)) scale(var(--bgzoom, 1)); }
   [data-bgfit="contain"] .bgimg i { background-size: contain; }
   [data-bgfit="fill"] .bgimg i { background-size: 100% 100%; }
   [data-bgfit="tile"] .bgimg i { background-repeat: repeat; background-size: auto; }
