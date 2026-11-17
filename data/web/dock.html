@@ -33,6 +33,14 @@
 </style>
 </head>
 <body>
+  <form id="srcForm" style="margin-bottom:8px">
+    <select id="src" style="flex:1;padding:6px;background:#15171c;color:var(--fg);border:1px solid #3a3e4a;border-radius:6px">
+      <option value="auto">Авто (играющая вкладка)</option>
+      <option value="vk">VK Музыка</option>
+      <option value="yandex">Яндекс Музыка</option>
+      <option value="spotify">Spotify</option>
+    </select>
+  </form>
   <div class="now">
     <img id="cover" alt="">
     <div class="meta">
@@ -73,6 +81,10 @@
     if (v) { send('search', v); $('q').select(); }
   });
 
+  $('src').addEventListener('change', () => fetch(relay + '/api/mode', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: $('src').value }),
+  }).catch(() => {}));
   let lastCover = null;
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   $('cover').onerror = () => { if ($('cover').src !== BLANK) $('cover').src = BLANK; };
@@ -83,6 +95,7 @@
       const tabOk = s.now - s.agentSeen < 5000;
       $('dTab').classList.toggle('ok', tabOk);
       $('sTab').textContent = tabOk ? 'Вкладка с музыкой подключена' : 'Вкладка с музыкой не подключена';
+      if (s.mode && document.activeElement !== $('src')) $('src').value = s.mode;
       const t = s.track;
       if (t && t.title) {
         $('title').textContent = t.title;

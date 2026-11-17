@@ -23,6 +23,7 @@ MODULE_EXPORT const char *obs_module_description(void)
 
 bool obs_module_load(void)
 {
+	vkmusic::State::get().load_settings();
 	vkmusic::start_server();
 	vkmusic::register_overlay_source();
 	vkmusic::register_dock();

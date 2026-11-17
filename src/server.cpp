@@ -98,6 +98,24 @@ bool start_server()
 		res.set_content(State::get().pop_commands_json(req.get_param_value("tab")),
 				"application/json; charset=utf-8");
 	});
+	srv.Get("/api/mode", [](const httplib::Request &, httplib::Response &res) {
+		cors(res);
+		res.set_content("{\"mode\":\"" + State::get().mode() + "\"}", "application/json");
+	});
+	srv.Post("/api/mode", [](const httplib::Request &req, httplib::Response &res) {
+		cors(res);
+		std::string mode;
+		if (obs_data_t *d = obs_data_create_from_json(req.body.c_str())) {
+			mode = obs_data_get_string(d, "mode");
+			obs_data_release(d);
+		}
+		if (!State::get().set_mode(mode)) {
+			res.status = 400;
+			res.set_content("mode must be auto|vk|yandex|spotify", "text/plain");
+			return;
+		}
+		res.set_content("{\"ok\":true}", "application/json");
+	});
 	serve_file(srv, "/overlay", "web/overlay.html", "text/html; charset=utf-8");
 	serve_file(srv, "/dock", "web/dock.html", "text/html; charset=utf-8");
 	serve_file(srv, "/vk-music-obs.user.js", "userscript/vk-music-obs.user.js",
