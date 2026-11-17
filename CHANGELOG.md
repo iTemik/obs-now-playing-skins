@@ -5,6 +5,10 @@
 У юзерскрипта своя версия: `@version` в `data/userscript/vk-music-obs.user.js`.
 Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
 
+## 0.3.2 — 2026-11-17
+- Сборка: изменение версии в `buildspec.json` теперь само перезапускает CMake, поэтому версия
+  в плагине и в имени архива `obs-vk-music-<версия>-windows-x64.zip` больше не залипает на старой.
+
 ## 0.3.1 — 2026-11-17
 - Документация: полная инструкция по установке на русском в `packaging/INSTALL.txt`
   (кладётся в архив `package`); README ссылается на неё.
