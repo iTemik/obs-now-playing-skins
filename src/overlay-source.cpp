@@ -194,7 +194,6 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	OverlayOptions o;
 	o.hide_on_pause = obs_data_get_bool(s, "hide_on_pause");
 	o.show_progress = obs_data_get_bool(s, "show_progress");
-	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
 	Theme th = source_theme(s);
 	o.skin = th.user_skin.empty() ? th.skin : ctx->skin_base;
@@ -324,7 +323,6 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_int(s, "height", 170);
 	obs_data_set_default_bool(s, "hide_on_pause", true);
 	obs_data_set_default_bool(s, "show_progress", true);
-	obs_data_set_default_string(s, "align", "left");
 	obs_data_set_default_string(s, "skin", "classic");
 	obs_data_set_default_string(s, "detail", "simple");
 	obs_data_set_default_string(s, "shape", "rect");
@@ -475,10 +473,6 @@ static obs_properties_t *src_properties(void *data)
 
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));
-	obs_property_t *align = obs_properties_add_list(p, "align", obs_module_text("Source.Align"),
-							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	obs_property_list_add_string(align, obs_module_text("Source.Align.Left"), "left");
-	obs_property_list_add_string(align, obs_module_text("Source.Align.Right"), "right");
 	obs_properties_add_bool(p, "demo", obs_module_text("Source.Demo"));
 	obs_properties_add_text(p, "info", obs_module_text("Source.Info"), OBS_TEXT_INFO);
 	return p;
