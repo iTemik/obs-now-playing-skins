@@ -78,6 +78,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
 	o.skin = obs_data_get_string(s, "skin");
+	o.detailed = strcmp(obs_data_get_string(s, "detail"), "rich") == 0;
 	// Up to 0.7 only the accent color existed: keep a changed accent working after the update.
 	o.custom_colors = obs_data_get_bool(s, "custom_colors") ||
 			  (!obs_data_has_user_value(s, "custom_colors") && obs_data_has_user_value(s, "accent"));
@@ -178,6 +179,7 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_bool(s, "show_progress", true);
 	obs_data_set_default_string(s, "align", "left");
 	obs_data_set_default_string(s, "skin", "classic");
+	obs_data_set_default_string(s, "detail", "simple");
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
 	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
@@ -207,6 +209,10 @@ static obs_properties_t *src_properties(void *)
 		std::string key = std::string("Source.Skin.") + id;
 		obs_property_list_add_string(skin, obs_module_text(key.c_str()), id);
 	}
+	obs_property_t *detail = obs_properties_add_list(p, "detail", obs_module_text("Source.Detail"),
+							 OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	obs_property_list_add_string(detail, obs_module_text("Source.Detail.Simple"), "simple");
+	obs_property_list_add_string(detail, obs_module_text("Source.Detail.Rich"), "rich");
 	obs_properties_add_int_slider(p, "opacity", obs_module_text("Source.Opacity"), 0, 100, 1);
 	obs_property_t *custom = obs_properties_add_bool(p, "custom_colors", obs_module_text("Source.CustomColors"));
 	obs_property_set_modified_callback(custom, custom_colors_changed);

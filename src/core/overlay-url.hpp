@@ -17,6 +17,7 @@ struct OverlayOptions {
 	bool align_right = false;
 	bool demo = false;
 	std::string skin = "classic";
+	bool detailed = false; // "rich" variant of the skin: ornaments, figures, animation
 	// Own colors instead of the skin's (OBS color property format 0xAABBGGRR).
 	bool custom_colors = false;
 	uint32_t accent_abgr = 0xFFF58727;     // #2787f5

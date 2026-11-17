@@ -33,6 +33,8 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (o.demo)
 		url += "&demo=1";
 	url += "&skin=" + normalize_skin(o.skin);
+	if (o.detailed)
+		url += "&detail=rich";
 	if (o.custom_colors) {
 		url += "&accent=" + abgr_hex(o.accent_abgr);
 		url += "&bg=" + abgr_hex(o.background_abgr);

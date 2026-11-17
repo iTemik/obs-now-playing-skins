@@ -17,6 +17,7 @@ TEST(all_options)
 	o.align_right = true;
 	o.demo = true;
 	o.skin = "nord";
+	o.detailed = true;
 	o.custom_colors = true;
 	o.accent_abgr = 0xFF5C3BFF;     // #ff3b5c
 	o.background_abgr = 0xFF332211; // #112233
@@ -25,7 +26,7 @@ TEST(all_options)
 	o.background_id = 3;
 	o.background_version = 7;
 	CHECK_EQ(overlay_url(o, 1234), std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
-						   "&align=right&demo=1&skin=nord&accent=ff3b5c&bg=112233"
+						   "&align=right&demo=1&skin=nord&detail=rich&accent=ff3b5c&bg=112233"
 						   "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
 }
 

@@ -149,6 +149,29 @@ test('known skins are applied, unknown fall back to classic', async () => {
   }
 });
 
+test('detail: rich only when asked', async () => {
+  let r = await run('?skin=nord&detail=rich', track());
+  assert.equal(r.root.dataset.detail, 'rich');
+  for (const q of ['?skin=nord', '?detail=RICH', '?detail=' + encodeURIComponent('rich"]')]) {
+    r = await run(q, track());
+    assert.equal(r.root.dataset.detail, 'simple', q);
+  }
+});
+
+test('every skin has a detailed art layer', () => {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate']) {
+    assert.ok(html.includes(`class="art art-${skin}"`), skin);
+    assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
+  }
+  // viking: runes, Odin, ravens, Mjolnir
+  for (const part of ['id="runes"', 'class="odin"', 'class="raven r1"', 'class="raven r2"', 'class="mjolnir"', 'class="bolt"'])
+    assert.ok(html.includes(part), part);
+});
+
+test('art loads nothing external', () => {
+  assert.ok(!/(href|src)=["']?(https?:)?\/\//.test(html));
+});
+
 test('every skin has CSS', () => {
   for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate'])
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
