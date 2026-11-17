@@ -146,6 +146,22 @@ TEST(tint_only_for_classic)
 	CHECK(normalize_skin("police") == "police");
 }
 
+TEST(user_themes)
+{
+	Theme t = parse_theme("user:Неон+circle");
+	CHECK_EQ(t.user_skin, std::string("Неон"));
+	CHECK_EQ(t.shape, std::string("circle"));
+	CHECK_EQ(t.skin, std::string("classic"));
+	t = parse_theme("user:Neon");
+	CHECK_EQ(t.user_skin, std::string("Neon"));
+	CHECK_EQ(t.shape, std::string("rect"));
+	CHECK_EQ(user_theme_id("Neon", "square"), std::string("user:Neon+square"));
+	CHECK_EQ(parse_theme(user_theme_id("Neon", "square")).user_skin, std::string("Neon"));
+	for (const char *bad : {"user:../x", "user:", "user:_template", "user:a\\b+circle"})
+		CHECK(parse_theme(bad).user_skin.empty());
+	CHECK(parse_theme("nord+circle").user_skin.empty());
+}
+
 TEST(hex)
 {
 	CHECK_EQ(abgr_hex(0xFFF58727), std::string("2787f5"));

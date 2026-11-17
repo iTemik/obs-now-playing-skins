@@ -25,12 +25,16 @@ Size shape_size(const std::string &shape);
 
 // A theme is a skin plus a shape, as one choice in the source properties:
 // "nord" (rectangle), "nord+square", "nord+circle".
+// Own skins from the skins folder: "user:Neon", "user:Neon+circle" (user_skin = "Neon"; the
+// built-in skin under it comes from the file's header, see skins.hpp).
 struct Theme {
 	std::string skin = "classic";
 	std::string shape = "rect";
+	std::string user_skin;
 };
 Theme parse_theme(const std::string &theme);
 std::string theme_id(const std::string &skin, const std::string &shape);
+std::string user_theme_id(const std::string &user_skin, const std::string &shape);
 
 // Returns `skin` if it is one of kSkins, otherwise "classic".
 std::string normalize_skin(const std::string &skin);

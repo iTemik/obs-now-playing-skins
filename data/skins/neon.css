@@ -1,0 +1,32 @@
+/* name: Неон (пример своего скина)
+   base: classic
+
+   Пример скина из папки skins. Скопируйте его в папку своих скинов под другим именем и меняйте.
+   Описание всех классов и переменных — в _template.css. */
+
+:root, [data-skin] {
+  --accent: #ff4fd8;
+  --fg: #f4f0ff;
+  --radius: 12px;
+  --cover-radius: 8px;
+  --panel: #12081f;
+  --font: "Segoe UI", "Bahnschrift", system-ui, sans-serif;
+}
+
+.fill { background: linear-gradient(135deg, #1b0b2e, #0b0614 70%) !important; }
+.deco {
+  border: 1.5px solid #ff4fd8;
+  box-shadow: 0 0 6px #ff4fd8, 0 0 18px rgba(255, 79, 216, .55), inset 0 0 12px rgba(255, 79, 216, .35);
+  background:
+    linear-gradient(90deg, transparent, #3df2ff 30%, #3df2ff 70%, transparent) bottom 4px left 16px / calc(100% - 32px) 1px no-repeat !important;
+}
+.art { display: none !important; }
+.label { color: #3df2ff; text-shadow: 0 0 6px #3df2ff; letter-spacing: .2em; }
+.title { text-shadow: 0 0 4px #fff, 0 0 12px #ff4fd8; }
+.artist { opacity: .85; }
+.cover { box-shadow: 0 0 0 1.5px #3df2ff, 0 0 14px rgba(61, 242, 255, .6); }
+.bar::before { background: #3df2ff; opacity: .18; }
+.bar i { background: linear-gradient(90deg, #3df2ff, #ff4fd8); box-shadow: 0 0 8px #ff4fd8; }
+
+[data-shape="circle"] .ring { box-shadow: 0 0 0 2px #ff4fd8, 0 0 22px rgba(255, 79, 216, .7); }
+[data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1.5px #ff4fd8, 0 0 14px rgba(255, 79, 216, .5); }

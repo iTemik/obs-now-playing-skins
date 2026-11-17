@@ -1,6 +1,7 @@
 // "VK Music: now playing" source. Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
 #include "core/overlay-url.hpp"
+#include "core/skins.hpp"
 #include "plugin.hpp"
 
 #include "core/media-util.hpp"
@@ -9,7 +10,12 @@
 #include <plugin-support.h>
 #include <util/platform.h>
 
+#include <QDesktopServices>
+#include <QUrl>
+
 #include <atomic>
+#include <map>
+#include <vector>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -22,8 +28,9 @@ struct OverlaySource {
 	int bg_id = 0;      // key of this source's background image in State
 	int bg_version = 0; // bumped on every reload, so the page fetches the new image
 	bool has_bg = false;
-	int scale = 1;        // the browser renders scale× larger; we draw it back at 1/scale
-	std::string skin_css; // the user's own skin file, added to the browser source CSS
+	int scale = 1;         // the browser renders scale× larger; we draw it back at 1/scale
+	std::string skin_css;  // own skin from the skins folder, added to the browser source CSS
+	std::string skin_base; // built-in skin the own skin is drawn on top of
 };
 
 static std::atomic<int> next_bg_id{1};
@@ -72,40 +79,97 @@ static void update_background(OverlaySource *ctx, obs_data_t *s)
 	ctx->bg_version++;
 }
 
-// The user's own skin: a .css file picked in the properties. Only that path is read; the CSS
-// goes into the browser source's own "css" setting (the standard OBS way to restyle a page),
-// so the HTTP server never serves files. The page CSP still blocks external images and fonts.
-static constexpr size_t kMaxSkinBytes = 256 * 1024;
+// Own skins: .css files in the skins folders. The user's folder (OBS config, plugin_config/
+// obs-vk-music/skins) wins over the one shipped with the plugin (data/skins). Only files in these
+// folders, with names checked by is_valid_skin_name, are read. The CSS goes into the browser
+// source's own "css" setting (the standard OBS way to restyle a page), so the HTTP server never
+// serves files, and the overlay CSP still blocks external images, fonts and connections.
+static std::string user_skins_dir()
+{
+	char *dir = obs_module_config_path("skins");
+	std::string out = dir ? dir : "";
+	bfree(dir);
+	if (!out.empty() && !os_file_exists(out.c_str())) {
+		os_mkdirs(out.c_str());
+		// first run: put the template next to the user's skins
+		char *tpl = obs_module_file("skins/_template.css");
+		if (tpl)
+			os_copyfile(tpl, (out + "/_template.css").c_str());
+		bfree(tpl);
+	}
+	return out;
+}
 
-static void update_skin_css(OverlaySource *ctx, obs_data_t *s)
+static std::vector<std::string> skin_dirs()
+{
+	std::vector<std::string> dirs;
+	std::string user = user_skins_dir();
+	if (!user.empty())
+		dirs.push_back(user);
+	char *builtin = obs_module_file("skins");
+	if (builtin)
+		dirs.push_back(builtin);
+	bfree(builtin);
+	return dirs;
+}
+
+static bool read_skin(const std::string &name, std::string &css)
+{
+	if (!is_valid_skin_name(name))
+		return false;
+	for (const std::string &dir : skin_dirs()) {
+		std::string path = dir + "/" + name + ".css";
+		FILE *f = os_fopen(path.c_str(), "rb");
+		if (!f)
+			continue;
+		css.clear();
+		char buf[16 * 1024];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), f)) > 0 && css.size() <= kMaxSkinBytes)
+			css.append(buf, n);
+		fclose(f);
+		if (clean_skin_css(css))
+			return true;
+		obs_log(LOG_WARNING, "skin \"%s\" is larger than 256 KB or is not a text file", name.c_str());
+		return false;
+	}
+	return false;
+}
+
+// name -> header of every own skin, user folder first
+static std::map<std::string, SkinMeta> list_skins()
+{
+	std::map<std::string, SkinMeta> skins;
+	for (const std::string &dir : skin_dirs()) {
+		os_dir_t *d = os_opendir(dir.c_str());
+		if (!d)
+			continue;
+		while (os_dirent *ent = os_readdir(d)) {
+			if (ent->directory)
+				continue;
+			std::string name = skin_name_from_file(ent->d_name);
+			std::string css;
+			if (name.empty() || skins.count(name) || !read_skin(name, css))
+				continue;
+			skins[name] = parse_skin_meta(css, name);
+		}
+		os_closedir(d);
+	}
+	return skins;
+}
+
+static void update_skin_css(OverlaySource *ctx, const Theme &th)
 {
 	ctx->skin_css.clear();
-	const char *path = obs_data_get_string(s, "skin_file");
-	if (!path || !*path)
+	ctx->skin_base = "classic";
+	if (th.user_skin.empty())
 		return;
-	FILE *f = os_fopen(path, "rb");
-	if (!f) {
-		obs_log(LOG_WARNING, "skin file cannot be read");
-		return;
-	}
 	std::string css;
-	char buf[16 * 1024];
-	size_t n;
-	bool ok = true;
-	while ((n = fread(buf, 1, sizeof(buf), f)) > 0) {
-		if (css.size() + n > kMaxSkinBytes) {
-			ok = false;
-			break;
-		}
-		css.append(buf, n);
-	}
-	fclose(f);
-	if (!ok || css.find('\0') != std::string::npos) {
-		obs_log(LOG_WARNING, "skin file is larger than 256 KB or is not a text file");
+	if (!read_skin(th.user_skin, css)) {
+		obs_log(LOG_WARNING, "skin \"%s\" not found in the skins folders", th.user_skin.c_str());
 		return;
 	}
-	if (css.compare(0, 3, "\xEF\xBB\xBF") == 0) // UTF-8 BOM
-		css.erase(0, 3);
+	ctx->skin_base = parse_skin_meta(css, th.user_skin).base;
 	ctx->skin_css = std::move(css);
 }
 
@@ -132,7 +196,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
 	Theme th = source_theme(s);
-	o.skin = th.skin;
+	o.skin = th.user_skin.empty() ? th.skin : ctx->skin_base;
 	o.shape = th.shape;
 	o.scale = ctx->scale;
 	o.detailed = strcmp(obs_data_get_string(s, "detail"), "rich") == 0;
@@ -179,7 +243,7 @@ static void src_update(void *data, obs_data_t *settings)
 	auto *ctx = static_cast<OverlaySource *>(data);
 	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
-	update_skin_css(ctx, settings);
+	update_skin_css(ctx, source_theme(settings));
 	if (!ctx->browser)
 		return;
 	obs_data_t *bs = obs_data_create();
@@ -195,7 +259,7 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	ctx->bg_id = next_bg_id++;
 	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
-	update_skin_css(ctx, settings);
+	update_skin_css(ctx, source_theme(settings));
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
 	ctx->browser = obs_source_create_private("browser_source", "vk-music-overlay-browser", bs);
@@ -272,7 +336,6 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_int(s, "bg_y", 50);
 	obs_data_set_default_int(s, "bg_zoom", 100);
 	obs_data_set_default_string(s, "tint", "blue");
-	obs_data_set_default_string(s, "skin_file", "");
 	obs_data_set_default_bool(s, "demo", false);
 }
 
@@ -304,30 +367,13 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 	return true;
 }
 
-static bool skin_file_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
-{
-	obs_property_set_visible(obs_properties_get(p, "skin_clear"), *obs_data_get_string(s, "skin_file") != '\0');
-	return true;
-}
-
-static bool skin_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
-{
-	auto *ctx = static_cast<OverlaySource *>(data);
-	obs_data_t *s = obs_source_get_settings(ctx->self);
-	obs_data_set_string(s, "skin_file", "");
-	obs_source_update(ctx->self, s);
-	skin_file_changed(p, nullptr, s);
-	obs_data_release(s);
-	return true;
-}
-
 // Picking another shape also picks a fitting source size (only when the shape really changed,
 // so a size the user set by hand is kept when the properties are reopened).
 static bool shape_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	Theme th = source_theme(s);
 	// the palette belongs to the classic theme only
-	obs_property_set_visible(obs_properties_get(p, "tint"), th.skin == "classic");
+	obs_property_set_visible(obs_properties_get(p, "tint"), th.skin == "classic" && th.user_skin.empty());
 	std::string shape = th.shape;
 	const char *last = obs_data_get_string(s, "last_shape");
 	if (!*last) {
@@ -343,25 +389,60 @@ static bool shape_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
+// One list: every skin in every shape, "Викинги", "Викинги + квадрат", "Викинги + круг", ...,
+// then the own skins found in the skins folders, "Свой: Неон", "Свой: Неон + круг", ...
+static void fill_theme_list(obs_property_t *theme)
+{
+	obs_property_list_clear(theme);
+	auto with_shape = [](std::string name, const char *sh) {
+		if (strcmp(sh, "rect") != 0)
+			name += std::string(" + ") + obs_module_text((std::string("Source.ShapeShort.") + sh).c_str());
+		return name;
+	};
+	for (const char *sk : kSkins)
+		for (const char *sh : kShapes)
+			obs_property_list_add_string(
+				theme,
+				with_shape(obs_module_text((std::string("Source.Skin.") + sk).c_str()), sh).c_str(),
+				theme_id(sk, sh).c_str());
+	for (const auto &[name, meta] : list_skins())
+		for (const char *sh : kShapes)
+			obs_property_list_add_string(
+				theme,
+				with_shape(std::string(obs_module_text("Source.UserSkin")) + meta.title, sh).c_str(),
+				user_theme_id(name, sh).c_str());
+}
+
+static bool skins_open_clicked(obs_properties_t *, obs_property_t *, void *)
+{
+	std::string dir = user_skins_dir();
+	if (!dir.empty())
+		QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromUtf8(dir.c_str())));
+	return false;
+}
+
+// Re-reads the folders: new files appear in the list, and the current skin is reloaded.
+static bool skins_refresh_clicked(obs_properties_t *p, obs_property_t *, void *data)
+{
+	auto *ctx = static_cast<OverlaySource *>(data);
+	fill_theme_list(obs_properties_get(p, "theme"));
+	obs_source_update(ctx->self, nullptr);
+	return true;
+}
+
 static obs_properties_t *src_properties(void *data)
 {
 	obs_properties_t *p = obs_properties_create();
 	obs_properties_add_int(p, "width", obs_module_text("Source.Width"), 100, 4096, 1);
 	obs_properties_add_int(p, "height", obs_module_text("Source.Height"), 50, 2160, 1);
 
-	// One list: every skin in every shape, "Викинги", "Викинги + квадрат", "Викинги + круг", ...
 	obs_property_t *theme = obs_properties_add_list(p, "theme", obs_module_text("Source.Theme"),
 							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	for (const char *sk : kSkins) {
-		for (const char *sh : kShapes) {
-			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
-			if (strcmp(sh, "rect") != 0)
-				name += std::string(" + ") +
-					obs_module_text((std::string("Source.ShapeShort.") + sh).c_str());
-			obs_property_list_add_string(theme, name.c_str(), theme_id(sk, sh).c_str());
-		}
-	}
+	fill_theme_list(theme);
 	obs_property_set_modified_callback(theme, shape_changed);
+	obs_properties_add_button2(p, "skins_open", obs_module_text("Source.SkinsOpen"), skins_open_clicked, data);
+	obs_properties_add_button2(p, "skins_refresh", obs_module_text("Source.SkinsRefresh"), skins_refresh_clicked,
+				   data);
 	obs_property_t *tint = obs_properties_add_list(p, "tint", obs_module_text("Source.Tint"), OBS_COMBO_TYPE_LIST,
 						       OBS_COMBO_FORMAT_STRING);
 	for (const char *id : kTints)
@@ -392,13 +473,6 @@ static obs_properties_t *src_properties(void *data)
 	obs_properties_add_int_slider(p, "bg_x", obs_module_text("Source.BgX"), 0, 100, 1);
 	obs_properties_add_int_slider(p, "bg_y", obs_module_text("Source.BgY"), 0, 100, 1);
 	obs_properties_add_int_slider(p, "bg_zoom", obs_module_text("Source.BgZoom"), 100, 400, 5);
-
-	char *skins_dir = obs_module_file("skins"); // the template ships there
-	obs_property_t *skin = obs_properties_add_path(p, "skin_file", obs_module_text("Source.SkinFile"),
-						       OBS_PATH_FILE, "CSS (*.css)", skins_dir);
-	bfree(skins_dir);
-	obs_property_set_modified_callback(skin, skin_file_changed);
-	obs_properties_add_button2(p, "skin_clear", obs_module_text("Source.SkinClear"), skin_clear_clicked, data);
 
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));

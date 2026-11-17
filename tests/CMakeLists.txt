@@ -22,6 +22,7 @@ add_library(
   ${ROOT}/src/core/json.cpp
   ${ROOT}/src/core/media-util.cpp
   ${ROOT}/src/core/overlay-url.cpp
+  ${ROOT}/src/core/skins.cpp
   ${ROOT}/src/core/state.cpp
 )
 target_include_directories(vkm_core PUBLIC "${ROOT}/src")
@@ -44,7 +45,7 @@ else()
 endif()
 
 enable_testing()
-foreach(name json media_util overlay_url state http_server)
+foreach(name json media_util overlay_url skins state http_server)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE vkm_core)
   add_test(NAME ${name} COMMAND test_${name})

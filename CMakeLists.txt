@@ -45,6 +45,7 @@ set(
   src/core/json.cpp
   src/core/media-util.cpp
   src/core/overlay-url.cpp
+  src/core/skins.cpp
   src/core/state.cpp
 )
 target_sources(

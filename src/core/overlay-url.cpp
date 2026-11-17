@@ -1,5 +1,7 @@
 #include "overlay-url.hpp"
 
+#include "skins.hpp"
+
 #include <algorithm>
 #include <cstdio>
 
@@ -34,6 +36,14 @@ Size shape_size(const std::string &shape)
 Theme parse_theme(const std::string &theme)
 {
 	Theme t;
+	if (theme.rfind("user:", 0) == 0) {
+		size_t plus = theme.find('+');
+		std::string name = theme.substr(5, plus == std::string::npos ? std::string::npos : plus - 5);
+		if (is_valid_skin_name(name))
+			t.user_skin = name;
+		t.shape = plus == std::string::npos ? "rect" : normalize_shape(theme.substr(plus + 1));
+		return t;
+	}
 	size_t plus = theme.find('+');
 	t.skin = normalize_skin(theme.substr(0, plus));
 	t.shape = plus == std::string::npos ? "rect" : normalize_shape(theme.substr(plus + 1));
@@ -44,6 +54,12 @@ std::string theme_id(const std::string &skin, const std::string &shape)
 {
 	std::string sh = normalize_shape(shape);
 	return normalize_skin(skin) + (sh == "rect" ? "" : "+" + sh);
+}
+
+std::string user_theme_id(const std::string &user_skin, const std::string &shape)
+{
+	std::string sh = normalize_shape(shape);
+	return "user:" + user_skin + (sh == "rect" ? "" : "+" + sh);
 }
 
 std::string abgr_hex(uint32_t c)

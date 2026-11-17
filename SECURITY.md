@@ -38,7 +38,7 @@ outside its own folders, and has no telemetry.
 | Script injection through track titles | JSON is escaped (incl. `<`, `>`, `&`, U+2028/9, invalid UTF-8); the overlay writes text with `textContent` only; strict Content-Security-Policy. |
 | A malicious "cover" served as HTML/SVG | Cover type is detected from the bytes (PNG/JPEG/GIF/WebP/BMP only), `nosniff`, `CSP: sandbox`; the overlay loads covers only from `/cover`. |
 | Reading files through the background image | The server never takes a path. The plugin reads only the file the streamer picked in the source properties, checks it is an image (≤ 10 MB) and serves it from memory under a numeric id, with `nosniff` and `CSP: sandbox`. |
-| Own skin CSS file | Read only from the path the streamer picked (≤ 256 KB, text), then put into the browser source's own CSS setting; the server never serves it. The overlay CSP still blocks external images, fonts and connections, so a shared skin cannot load remote content or track viewers. CSS cannot run scripts. |
+| Own skin CSS files | Only `*.css` files directly in the user's skins folder (OBS plugin_config) and the plugin's `data/skins` are read; names are validated (no separators, `..`, `+`, control characters), ≤ 256 KB, no NUL bytes. The CSS goes into the browser source's own CSS setting; the server never serves files. The overlay CSP still blocks external images, fonts and connections, so a shared skin cannot load remote content or track viewers. CSS cannot run scripts. |
 | Another program takes over port 8765 | Exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows). If the port is already taken, the plugin logs an error and the overlay stays empty. |
 | Slow or huge requests | 5 s timeouts, 1 KB body limit, bounded player / command / cover storage. |
 
