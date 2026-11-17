@@ -1,0 +1,37 @@
+/*
+VK Music Now Playing for OBS
+Copyright (C) 2026 Artem
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+*/
+
+#include <obs-module.h>
+#include <plugin-support.h>
+
+#include "state.hpp"
+
+OBS_DECLARE_MODULE()
+OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
+
+MODULE_EXPORT const char *obs_module_description(void)
+{
+	return "Shows the track playing in VK Music (browser tab) as an OBS source and adds a control dock.";
+}
+
+bool obs_module_load(void)
+{
+	vkmusic::start_server();
+	vkmusic::register_overlay_source();
+	vkmusic::register_dock();
+	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
+	return true;
+}
+
+void obs_module_unload(void)
+{
+	vkmusic::stop_server();
+	obs_log(LOG_INFO, "plugin unloaded");
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Now playing overlay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Параметры URL:
+     ?hideOnPause=0   — не прятать карточку на паузе (по умолчанию прячет)
+     ?progress=0      — без полоски прогресса
+     ?align=right     — прижать к правому краю
+     ?source=tuna     — брать данные из tuna (http://127.0.0.1:1608) вместо relay
+     ?accent=ff3b5c   — цвет акцента (hex без #)
+     ?relay=http://127.0.0.1:8765 — адрес relay, если страница открыта как файл */
+  :root { --accent: #2787f5; --bg: rgba(14, 16, 22, 0.78); --fg: #fff; --muted: rgba(255,255,255,0.68); }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { font-family: "Segoe UI", "Inter", system-ui, sans-serif; color: var(--fg); padding: 16px; }
+  body.right { display: flex; justify-content: flex-end; }
+  .card {
+    display: flex; align-items: center; gap: 14px;
+    width: 440px; max-width: calc(100vw - 32px); box-sizing: border-box;
+    padding: 12px 16px 12px 12px; border-radius: 16px;
+    background: var(--bg); backdrop-filter: blur(10px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    opacity: 0; transform: translateY(12px) scale(0.98);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .card.show { opacity: 1; transform: none; }
+  .cover {
+    flex: none; width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
+    background: linear-gradient(135deg, #3a3f4b, #22252d);
+  }
+  .meta { flex: 1; min-width: 0; }
+  .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+  .line { overflow: hidden; white-space: nowrap; position: relative; }
+  .line span { display: inline-block; }
+  .line.scroll span { animation: marquee var(--dur, 10s) linear infinite; padding-right: 48px; }
+  @keyframes marquee { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--shift)); } }
+  .title { font-size: 19px; font-weight: 700; line-height: 1.25; }
+  .artist { font-size: 15px; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); margin-top: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+  .noprogress .bar { display: none; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <img class="cover" id="cover" alt="">
+    <div class="meta">
+      <div class="label">Сейчас играет</div>
+      <div class="line title" id="title"><span></span></div>
+      <div class="line artist" id="artist"><span></span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const hideOnPause = q.get('hideOnPause') !== '0';
+  const source = q.get('source') || 'relay';
+  const relay = q.get('relay') || (location.protocol === 'file:' ? 'http://127.0.0.1:8765' : '');
+  const tuna = q.get('tuna') || 'http://127.0.0.1:1608/';
+  if (q.get('progress') === '0') document.body.classList.add('noprogress');
+  if (q.get('align') === 'right') document.body.classList.add('right');
+  if (q.get('accent')) document.documentElement.style.setProperty('--accent', '#' + q.get('accent').replace('#', ''));
+
+  const $ = (id) => document.getElementById(id);
+  const card = $('card'), cover = $('cover'), bar = $('bar');
+  let cur = null;          // {title, artist, cover, status, position, duration, at}
+  let shownKey = '';
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  function setLine(el, text) {
+    const span = el.firstElementChild;
+    if (span.textContent === text) return;
+    span.textContent = text;
+    el.classList.remove('scroll');
+    requestAnimationFrame(() => {
+      const over = span.scrollWidth - el.clientWidth;
+      if (over > 2) {
+        el.style.setProperty('--shift', -(over + 48) + 'px');
+        el.style.setProperty('--dur', Math.max(8, over / 25) + 's');
+        el.classList.add('scroll');
+      }
+    });
+  }
+
+  function render(t) {
+    const visible = t && t.title && (t.status === 'playing' || (!hideOnPause && t.status !== 'unknown'));
+    card.classList.toggle('show', !!visible);
+    if (!t || !t.title) return;
+    const key = t.title + '|' + t.artist + '|' + t.cover;
+    if (key !== shownKey) {
+      shownKey = key;
+      setLine($('title'), t.title);
+      setLine($('artist'), t.artist || '');
+      cover.src = t.cover || BLANK;
+    }
+  }
+  cover.onerror = () => { if (cover.src !== BLANK) cover.src = BLANK; };
+
+  async function fetchRelay() {
+    const r = await fetch(relay + '/api/state', { cache: 'no-store' });
+    const s = await r.json();
+    const t = s.track;
+    if (!t) return null;
+    // вкладка закрылась / скрипт перестал слать во время воспроизведения
+    if (t.status === 'playing' && s.now - s.receivedAt > 15000) t.status = 'unknown';
+    t.at = performance.now() - Math.max(0, s.now - s.receivedAt);
+    return t;
+  }
+  async function fetchTuna() {
+    const r = await fetch(tuna, { cache: 'no-store' });
+    const s = await r.json();
+    return {
+      title: s.title || '', artist: (s.artists || []).join(', '),
+      cover: s.cover || s.cover_url || '', status: s.status || 'unknown',
+      position: (s.progress || 0) / 1000, duration: (s.duration || 0) / 1000, at: performance.now(),
+    };
+  }
+
+  async function poll() {
+    try { cur = await (source === 'tuna' ? fetchTuna() : fetchRelay()); }
+    catch (e) { cur = null; }
+    render(cur);
+    setTimeout(poll, 1000);
+  }
+
+  function tick() {
+    if (cur && cur.duration > 0) {
+      let pos = cur.position;
+      if (cur.status === 'playing') pos += (performance.now() - cur.at) / 1000;
+      bar.style.width = Math.min(100, (pos / cur.duration) * 100) + '%';
+    } else bar.style.width = '0';
+    requestAnimationFrame(tick);
+  }
+
+  if (q.get('demo') === '1') {
+    cur = { title: 'Очень длинное название трека, чтобы проверить бегущую строку', artist: 'Исполнитель', cover: '', status: 'playing', position: 42, duration: 200, at: performance.now() };
+    render(cur);
+  } else poll();
+  tick();
+})();
+</script>
+</body>
+</html>
