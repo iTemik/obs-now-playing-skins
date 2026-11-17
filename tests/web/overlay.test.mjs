@@ -163,9 +163,21 @@ test('every skin has a detailed art layer', () => {
     assert.ok(html.includes(`class="art art-${skin}"`), skin);
     assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
   }
-  // viking: runes, Mjolnir, lightning
-  for (const part of ['id="runes"', 'class="mjolnir"', 'class="bolt"'])
+  // viking: planks, interlace, engraved runes, shield with axes, iron rim for the circle
+  for (const part of ["id='runes'", "class='planks'", "id='nknot'", "class='shield'", "class='rim'"])
     assert.ok(html.includes(part), part);
+  assert.ok(!html.includes('mjolnir') && !html.includes('odin') && !html.includes('raven'));
+});
+
+test('scale: zoom 2 or 3 only', async () => {
+  for (const [q, want] of [['?scale=2', '2'], ['?scale=3', '3']]) {
+    const { root } = await run(q, track());
+    assert.equal(root.style.zoom, want, q);
+  }
+  for (const q of ['', '?scale=1', '?scale=4', '?scale=2.5', '?scale=' + encodeURIComponent('2;color:red')]) {
+    const { root } = await run(q, track());
+    assert.equal(root.style.zoom, undefined, q);
+  }
 });
 
 test('art loads nothing external', () => {

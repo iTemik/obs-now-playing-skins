@@ -26,9 +26,10 @@ TEST(all_options)
 	o.opacity = 35;
 	o.background_id = 3;
 	o.background_version = 7;
-	CHECK_EQ(overlay_url(o, 1234), std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
-						   "&align=right&demo=1&skin=nord&shape=circle&detail=rich&accent=ff3b5c&bg=112233"
-						   "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
+	CHECK_EQ(overlay_url(o, 1234),
+		 std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
+			     "&align=right&demo=1&skin=nord&shape=circle&detail=rich&accent=ff3b5c&bg=112233"
+			     "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
 }
 
 TEST(skin_colors_are_used_unless_custom)
@@ -74,6 +75,40 @@ TEST(shapes)
 	CHECK_EQ(shape_size("square").height, 300);
 	CHECK_EQ(shape_size("circle").height, 380);
 	CHECK_EQ(shape_size("bad").height, 130);
+}
+
+TEST(themes)
+{
+	Theme t = parse_theme("nord+circle");
+	CHECK_EQ(t.skin, std::string("nord"));
+	CHECK_EQ(t.shape, std::string("circle"));
+	t = parse_theme("glass");
+	CHECK_EQ(t.skin, std::string("glass"));
+	CHECK_EQ(t.shape, std::string("rect"));
+	t = parse_theme("evil+../x");
+	CHECK_EQ(t.skin, std::string("classic"));
+	CHECK_EQ(t.shape, std::string("rect"));
+	t = parse_theme("");
+	CHECK_EQ(t.skin, std::string("classic"));
+	CHECK_EQ(theme_id("nord", "rect"), std::string("nord"));
+	CHECK_EQ(theme_id("forest", "square"), std::string("forest+square"));
+	CHECK_EQ(theme_id("bad", "bad"), std::string("classic"));
+	for (const char *sk : kSkins)
+		for (const char *sh : kShapes) {
+			Theme r = parse_theme(theme_id(sk, sh));
+			CHECK_EQ(r.skin, std::string(sk));
+			CHECK_EQ(r.shape, std::string(sh));
+		}
+}
+
+TEST(scale)
+{
+	OverlayOptions o;
+	CHECK(overlay_url(o, 1).find("scale=") == std::string::npos);
+	o.scale = 2;
+	CHECK(overlay_url(o, 1).find("&scale=2") != std::string::npos);
+	o.scale = 9;
+	CHECK(overlay_url(o, 1).find("&scale=3") != std::string::npos);
 }
 
 TEST(hex)

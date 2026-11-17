@@ -17,6 +17,15 @@ struct Size {
 };
 Size shape_size(const std::string &shape);
 
+// A theme is a skin plus a shape, as one choice in the source properties:
+// "nord" (rectangle), "nord+square", "nord+circle".
+struct Theme {
+	std::string skin = "classic";
+	std::string shape = "rect";
+};
+Theme parse_theme(const std::string &theme);
+std::string theme_id(const std::string &skin, const std::string &shape);
+
 // Returns `skin` if it is one of kSkins, otherwise "classic".
 std::string normalize_skin(const std::string &skin);
 
@@ -33,6 +42,9 @@ struct OverlayOptions {
 	uint32_t accent_abgr = 0xFFF58727;     // #2787f5
 	uint32_t background_abgr = 0xFF16100E; // #0e1016
 	uint32_t text_abgr = 0xFFFFFFFF;
+	// Render scale: the page is drawn at scale× resolution and shown at the same size, so it
+	// stays sharp when the source is enlarged in the scene. 1..3.
+	int scale = 1;
 	int opacity = 80; // card background opacity, percent 0..100
 	// Background image registered in State under this id (0 = none); `background_version`
 	// changes the URL so the browser source reloads it.

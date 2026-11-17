@@ -31,6 +31,21 @@ Size shape_size(const std::string &shape)
 	return {480, 130};
 }
 
+Theme parse_theme(const std::string &theme)
+{
+	Theme t;
+	size_t plus = theme.find('+');
+	t.skin = normalize_skin(theme.substr(0, plus));
+	t.shape = plus == std::string::npos ? "rect" : normalize_shape(theme.substr(plus + 1));
+	return t;
+}
+
+std::string theme_id(const std::string &skin, const std::string &shape)
+{
+	std::string sh = normalize_shape(shape);
+	return normalize_skin(skin) + (sh == "rect" ? "" : "+" + sh);
+}
+
 std::string abgr_hex(uint32_t c)
 {
 	char hex[8];
@@ -61,6 +76,9 @@ std::string overlay_url(const OverlayOptions &o, int port)
 		url += "&bg=" + abgr_hex(o.background_abgr);
 		url += "&fg=" + abgr_hex(o.text_abgr);
 	}
+	int scale = std::clamp(o.scale, 1, 3);
+	if (scale > 1)
+		url += "&scale=" + std::to_string(scale);
 	url += "&opacity=" + std::to_string(std::clamp(o.opacity, 0, 100));
 	if (o.background_id > 0)
 		url += "&bgimg=" + std::to_string(o.background_id) + "&bgv=" + std::to_string(o.background_version);

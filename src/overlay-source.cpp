@@ -22,6 +22,7 @@ struct OverlaySource {
 	int bg_id = 0;      // key of this source's background image in State
 	int bg_version = 0; // bumped on every reload, so the page fetches the new image
 	bool has_bg = false;
+	int scale = 1; // the browser renders scale× larger; we draw it back at 1/scale
 };
 
 static std::atomic<int> next_bg_id{1};
@@ -70,6 +71,21 @@ static void update_background(OverlaySource *ctx, obs_data_t *s)
 	ctx->bg_version++;
 }
 
+// "theme" since 0.11; before that skin and shape were separate settings.
+static Theme source_theme(obs_data_t *s)
+{
+	if (obs_data_has_user_value(s, "theme") ||
+	    !(obs_data_has_user_value(s, "skin") || obs_data_has_user_value(s, "shape")))
+		return parse_theme(obs_data_get_string(s, "theme"));
+	return parse_theme(theme_id(obs_data_get_string(s, "skin"), obs_data_get_string(s, "shape")));
+}
+
+static int source_scale(obs_data_t *s)
+{
+	int q = (int)obs_data_get_int(s, "quality");
+	return q >= 1 && q <= 3 ? q : 2;
+}
+
 static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 {
 	OverlayOptions o;
@@ -77,8 +93,10 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.show_progress = obs_data_get_bool(s, "show_progress");
 	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
-	o.skin = obs_data_get_string(s, "skin");
-	o.shape = obs_data_get_string(s, "shape");
+	Theme th = source_theme(s);
+	o.skin = th.skin;
+	o.shape = th.shape;
+	o.scale = ctx->scale;
 	o.detailed = strcmp(obs_data_get_string(s, "detail"), "rich") == 0;
 	// Up to 0.7 only the accent color existed: keep a changed accent working after the update.
 	o.custom_colors = obs_data_get_bool(s, "custom_colors") ||
@@ -98,8 +116,8 @@ static void fill_browser_settings(OverlaySource *ctx, obs_data_t *bs, obs_data_t
 {
 	obs_data_set_bool(bs, "is_local_file", false);
 	obs_data_set_string(bs, "url", build_url(ctx, s).c_str());
-	obs_data_set_int(bs, "width", obs_data_get_int(s, "width"));
-	obs_data_set_int(bs, "height", obs_data_get_int(s, "height"));
+	obs_data_set_int(bs, "width", obs_data_get_int(s, "width") * ctx->scale);
+	obs_data_set_int(bs, "height", obs_data_get_int(s, "height") * ctx->scale);
 	obs_data_set_bool(bs, "reroute_audio", false);
 	obs_data_set_bool(bs, "shutdown", false);
 	obs_data_set_string(bs, "css",
@@ -114,6 +132,7 @@ static const char *src_get_name(void *)
 static void src_update(void *data, obs_data_t *settings)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
+	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
 	if (!ctx->browser)
 		return;
@@ -128,6 +147,7 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	auto *ctx = new OverlaySource;
 	ctx->self = source;
 	ctx->bg_id = next_bg_id++;
+	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
@@ -149,20 +169,30 @@ static void src_destroy(void *data)
 static uint32_t src_width(void *data)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
-	return ctx->browser ? obs_source_get_width(ctx->browser) : 0;
+	return ctx->browser ? obs_source_get_width(ctx->browser) / (uint32_t)ctx->scale : 0;
 }
 
 static uint32_t src_height(void *data)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
-	return ctx->browser ? obs_source_get_height(ctx->browser) : 0;
+	return ctx->browser ? obs_source_get_height(ctx->browser) / (uint32_t)ctx->scale : 0;
 }
 
 static void src_render(void *data, gs_effect_t *)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
-	if (ctx->browser)
+	if (!ctx->browser)
+		return;
+	if (ctx->scale == 1) {
 		obs_source_video_render(ctx->browser);
+		return;
+	}
+	// The page is rendered scale× larger; drawing it scaled down keeps the detail when the
+	// scene item is enlarged (the GPU samples the bigger texture).
+	gs_matrix_push();
+	gs_matrix_scale3f(1.0f / (float)ctx->scale, 1.0f / (float)ctx->scale, 1.0f);
+	obs_source_video_render(ctx->browser);
+	gs_matrix_pop();
 }
 
 static void src_enum_sources(void *data, obs_source_enum_proc_t cb, void *param)
@@ -182,6 +212,8 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_string(s, "skin", "classic");
 	obs_data_set_default_string(s, "detail", "simple");
 	obs_data_set_default_string(s, "shape", "rect");
+	obs_data_set_default_string(s, "theme", "classic");
+	obs_data_set_default_int(s, "quality", 2);
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
 	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
@@ -203,7 +235,7 @@ static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_dat
 // so a size the user set by hand is kept when the properties are reopened).
 static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 {
-	std::string shape = normalize_shape(obs_data_get_string(s, "shape"));
+	std::string shape = source_theme(s).shape;
 	const char *last = obs_data_get_string(s, "last_shape");
 	if (!*last) {
 		obs_data_set_string(s, "last_shape", shape.c_str());
@@ -224,19 +256,24 @@ static obs_properties_t *src_properties(void *)
 	obs_properties_add_int(p, "width", obs_module_text("Source.Width"), 100, 4096, 1);
 	obs_properties_add_int(p, "height", obs_module_text("Source.Height"), 50, 2160, 1);
 
-	obs_property_t *skin = obs_properties_add_list(p, "skin", obs_module_text("Source.Skin"), OBS_COMBO_TYPE_LIST,
-						       OBS_COMBO_FORMAT_STRING);
-	for (const char *id : kSkins) {
-		std::string key = std::string("Source.Skin.") + id;
-		obs_property_list_add_string(skin, obs_module_text(key.c_str()), id);
-	}
-	obs_property_t *shape = obs_properties_add_list(p, "shape", obs_module_text("Source.Shape"),
+	// One list: every skin in every shape, "Викинги", "Викинги + квадрат", "Викинги + круг", ...
+	obs_property_t *theme = obs_properties_add_list(p, "theme", obs_module_text("Source.Theme"),
 							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	for (const char *id : kShapes) {
-		std::string key = std::string("Source.Shape.") + id;
-		obs_property_list_add_string(shape, obs_module_text(key.c_str()), id);
+	for (const char *sk : kSkins) {
+		for (const char *sh : kShapes) {
+			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
+			if (strcmp(sh, "rect") != 0)
+				name += std::string(" + ") +
+					obs_module_text((std::string("Source.ShapeShort.") + sh).c_str());
+			obs_property_list_add_string(theme, name.c_str(), theme_id(sk, sh).c_str());
+		}
 	}
-	obs_property_set_modified_callback(shape, shape_changed);
+	obs_property_set_modified_callback(theme, shape_changed);
+	obs_property_t *quality = obs_properties_add_list(p, "quality", obs_module_text("Source.Quality"),
+							  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_list_add_int(quality, obs_module_text("Source.Quality.1"), 1);
+	obs_property_list_add_int(quality, obs_module_text("Source.Quality.2"), 2);
+	obs_property_list_add_int(quality, obs_module_text("Source.Quality.3"), 3);
 	obs_property_t *detail = obs_properties_add_list(p, "detail", obs_module_text("Source.Detail"),
 							 OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	obs_property_list_add_string(detail, obs_module_text("Source.Detail.Simple"), "simple");
