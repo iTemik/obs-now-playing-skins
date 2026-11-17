@@ -78,6 +78,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.align_right = strcmp(obs_data_get_string(s, "align"), "right") == 0;
 	o.demo = obs_data_get_bool(s, "demo");
 	o.skin = obs_data_get_string(s, "skin");
+	o.shape = obs_data_get_string(s, "shape");
 	o.detailed = strcmp(obs_data_get_string(s, "detail"), "rich") == 0;
 	// Up to 0.7 only the accent color existed: keep a changed accent working after the update.
 	o.custom_colors = obs_data_get_bool(s, "custom_colors") ||
@@ -180,6 +181,7 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_string(s, "align", "left");
 	obs_data_set_default_string(s, "skin", "classic");
 	obs_data_set_default_string(s, "detail", "simple");
+	obs_data_set_default_string(s, "shape", "rect");
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
 	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
@@ -197,6 +199,25 @@ static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_dat
 	return true;
 }
 
+// Picking another shape also picks a fitting source size (only when the shape really changed,
+// so a size the user set by hand is kept when the properties are reopened).
+static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
+{
+	std::string shape = normalize_shape(obs_data_get_string(s, "shape"));
+	const char *last = obs_data_get_string(s, "last_shape");
+	if (!*last) {
+		obs_data_set_string(s, "last_shape", shape.c_str());
+		return false;
+	}
+	if (shape == last)
+		return false;
+	Size sz = shape_size(shape);
+	obs_data_set_int(s, "width", sz.width);
+	obs_data_set_int(s, "height", sz.height);
+	obs_data_set_string(s, "last_shape", shape.c_str());
+	return true;
+}
+
 static obs_properties_t *src_properties(void *)
 {
 	obs_properties_t *p = obs_properties_create();
@@ -209,6 +230,13 @@ static obs_properties_t *src_properties(void *)
 		std::string key = std::string("Source.Skin.") + id;
 		obs_property_list_add_string(skin, obs_module_text(key.c_str()), id);
 	}
+	obs_property_t *shape = obs_properties_add_list(p, "shape", obs_module_text("Source.Shape"),
+							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	for (const char *id : kShapes) {
+		std::string key = std::string("Source.Shape.") + id;
+		obs_property_list_add_string(shape, obs_module_text(key.c_str()), id);
+	}
+	obs_property_set_modified_callback(shape, shape_changed);
 	obs_property_t *detail = obs_properties_add_list(p, "detail", obs_module_text("Source.Detail"),
 							 OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	obs_property_list_add_string(detail, obs_module_text("Source.Detail.Simple"), "simple");

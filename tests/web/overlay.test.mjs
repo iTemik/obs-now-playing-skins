@@ -172,6 +172,22 @@ test('art loads nothing external', () => {
   assert.ok(!/(href|src)=["']?(https?:)?\/\//.test(html));
 });
 
+test('shape: rect by default, square and circle on request', async () => {
+  for (const [q, want] of [['', 'rect'], ['?shape=square', 'square'], ['?shape=circle', 'circle'],
+    ['?shape=triangle', 'rect'], ['?shape=' + encodeURIComponent('circle"]'), 'rect']]) {
+    const { root } = await run(q, track());
+    assert.equal(root.dataset.shape, want, q);
+  }
+  for (const shape of ['square', 'circle']) assert.ok(html.includes(`[data-shape="${shape}"] .card`), shape);
+});
+
+test('demo shows a built-in cover, real tracks cannot use it', async () => {
+  let r = await run('?demo=1', track());
+  assert.ok(r.els.cover.src.startsWith('data:image/svg+xml,'));
+  r = await run('?x=1', track({ cover: '', demo: true }));
+  assert.ok(r.els.cover.src.startsWith('data:image/gif;base64,'));
+});
+
 test('every skin has CSS', () => {
   for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate'])
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);

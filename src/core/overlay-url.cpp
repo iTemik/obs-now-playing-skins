@@ -13,6 +13,24 @@ std::string normalize_skin(const std::string &skin)
 	return "classic";
 }
 
+std::string normalize_shape(const std::string &shape)
+{
+	for (const char *s : kShapes)
+		if (shape == s)
+			return shape;
+	return "rect";
+}
+
+Size shape_size(const std::string &shape)
+{
+	std::string s = normalize_shape(shape);
+	if (s == "square")
+		return {300, 300};
+	if (s == "circle")
+		return {300, 380};
+	return {480, 130};
+}
+
 std::string abgr_hex(uint32_t c)
 {
 	char hex[8];
@@ -33,6 +51,9 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (o.demo)
 		url += "&demo=1";
 	url += "&skin=" + normalize_skin(o.skin);
+	std::string shape = normalize_shape(o.shape);
+	if (shape != "rect")
+		url += "&shape=" + shape;
 	if (o.detailed)
 		url += "&detail=rich";
 	if (o.custom_colors) {

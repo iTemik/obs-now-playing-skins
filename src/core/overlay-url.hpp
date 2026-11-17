@@ -8,6 +8,15 @@ namespace vkmusic {
 // Built-in skins of the overlay card (CSS in data/web/overlay.html).
 constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate"};
 
+// Widget shapes: rect (card), square (cover fills the card), circle (round cover, text below).
+constexpr const char *kShapes[] = {"rect", "square", "circle"};
+std::string normalize_shape(const std::string &shape);
+// Browser source size that fits the shape: {width, height}.
+struct Size {
+	int width, height;
+};
+Size shape_size(const std::string &shape);
+
 // Returns `skin` if it is one of kSkins, otherwise "classic".
 std::string normalize_skin(const std::string &skin);
 
@@ -17,6 +26,7 @@ struct OverlayOptions {
 	bool align_right = false;
 	bool demo = false;
 	std::string skin = "classic";
+	std::string shape = "rect";
 	bool detailed = false; // "rich" variant of the skin: ornaments, figures, animation
 	// Own colors instead of the skin's (OBS color property format 0xAABBGGRR).
 	bool custom_colors = false;

@@ -12,6 +12,7 @@
      ?align=right     — прижать к правому краю
      ?skin=nord       — скин: classic | nord | forest | fantasy | glass | corporate
      ?detail=rich     — подробный вариант скина (руны, орнаменты, анимация)
+     ?shape=square    — форма: rect (по умолчанию) | square | circle
      ?opacity=80      — непрозрачность фона карточки, 0..100
      ?accent=ff3b5c, ?bg=0e1016, ?fg=ffffff — свои цвета акцента, фона и текста (6 hex-цифр без #)
      ?bgimg=1&bgv=2   — картинка фона, которую плагин отдаёт по /background?id=1
@@ -167,6 +168,45 @@
   .art-classic .glow { left: -20%; top: -60%; width: 70%; height: 220%; background: radial-gradient(closest-side, rgba(39,135,245,.35), transparent); }
   [data-detail="rich"] .meta { padding-right: 34px; }
   [data-detail="rich"][data-skin="nord"] .meta { padding-right: 112px; }
+
+  /* Форма (?shape=): rect — как есть; square — обложка на весь квадрат, текст поверх снизу;
+     circle — обложка в круге, прогресс кольцом, текст под кругом. --panel — цвет подложки текста. */
+  :root { --panel: #0e1016; }
+  [data-skin="nord"] { --panel: #1c2229; } [data-skin="forest"] { --panel: #1f3f27; }
+  [data-skin="fantasy"] { --panel: #1d2848; } [data-skin="glass"] { --panel: rgba(40, 55, 80, .55); }
+  [data-skin="corporate"] { --panel: #ffffff; }
+  .custom { --panel: var(--custom-bg); }
+
+  [data-shape="square"] .card { width: 260px; height: 260px; min-height: 0; padding: 0; display: block; overflow: hidden; }
+  [data-shape="square"] .cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; z-index: -2; box-shadow: none; }
+  [data-shape="square"] .fill, [data-shape="square"] .bgimg { display: none; }
+  [data-shape="square"] .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 16px 14px !important; }
+  [data-shape="square"] .meta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 var(--radius) var(--radius);
+    background: linear-gradient(180deg, transparent, var(--panel) 42%); opacity: max(var(--alpha), .7); }
+  [data-shape="square"] .art .odin, [data-shape="square"] .art .moon, [data-shape="square"] .art .fern,
+  [data-shape="square"] .art .eq, [data-shape="square"] .art .drops, [data-shape="square"] .art .treeline { display: none; }
+  [data-shape="square"] .art .bolt { right: 46px; }
+  [data-shape="square"] .art .raven.r2 { right: 56px; }
+
+  [data-shape="circle"] .card { width: 268px; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: none; border-radius: 0; }
+  [data-shape="circle"] .fill, [data-shape="circle"] .bgimg, [data-shape="circle"] .art, [data-shape="circle"] .deco { display: none !important; }
+  [data-shape="circle"] .ring { display: block; }
+  .ring { display: none; position: relative; width: 240px; height: 240px; flex: none; border-radius: 50%; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+  .noprogress .ring::after { background: var(--accent); }
+  [data-shape="circle"] .cover { position: absolute; top: 9px; left: calc(50% - 111px); width: 222px; height: 222px; border-radius: 50%; box-shadow: none; }
+  [data-shape="circle"] .meta { position: relative; align-self: stretch; text-align: center; padding: 10px 16px 12px !important; }
+  [data-shape="circle"] .meta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); background: var(--panel); opacity: var(--alpha); }
+  [data-skin="nord"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 2px #8b6a30; }
+  [data-skin="fantasy"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(234,217,164,.55); }
+  [data-skin="glass"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+  [data-skin="corporate"][data-shape="circle"] .meta::before { box-shadow: 0 4px 18px rgba(16,24,40,.22); }
+  [data-shape="circle"] .bar { display: none; }
+  [data-shape="circle"][data-skin="glass"] .card { backdrop-filter: none; }
+  [data-shape="circle"][data-skin="glass"] .meta::before { backdrop-filter: blur(18px) saturate(1.6); }
+  [data-shape="circle"] .line.scroll span { padding-right: 32px; }
 </style>
 </head>
 <body>
@@ -235,6 +275,7 @@
       <i class="glow"></i>
       <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <div class="ring" id="ring"></div>
     <img class="cover" id="cover" alt="">
     <div class="meta">
       <div class="label" id="label">Сейчас играет</div>
@@ -255,6 +296,7 @@
   const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate'];
   root.dataset.skin = SKINS.includes(q.get('skin')) ? q.get('skin') : 'classic';
   root.dataset.detail = q.get('detail') === 'rich' ? 'rich' : 'simple';
+  root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) ? q.get('shape') : 'rect';
   const opacity = Number(q.get('opacity'));
   if (q.get('opacity') !== null && q.get('opacity') !== '' && opacity >= 0 && opacity <= 100)
     root.style.setProperty('--alpha', String(opacity / 100));
@@ -278,6 +320,12 @@
   // Only the plugin's own cover endpoint: never load images from other hosts.
   const safeCover = (v) => (/^\/cover\?[A-Za-z0-9%._~&=-]*$/.test(str(v)) ? v : '');
   let shownKey = '';
+  // Обложка для ?demo=1 (настройка положения): нарисована здесь же, внешних файлов нет.
+  const DEMO_COVER = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+    "<stop offset='0' stop-color='#ff7a59'/><stop offset='.5' stop-color='#a33ea8'/><stop offset='1' stop-color='#2b3fae'/></linearGradient></defs>" +
+    "<rect width='200' height='200' fill='url(#g)'/><g fill='none' stroke='#fff' stroke-opacity='.25'><circle cx='100' cy='100' r='70'/><circle cx='100' cy='100' r='52'/><circle cx='100' cy='100' r='34'/></g>" +
+    "<path fill='#fff' fill-opacity='.9' d='M112 62 V122 A14 14 0 1 1 104 110 V78 L84 84 V128 A14 14 0 1 1 76 116 V72 Z'/></svg>");
   const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
   function setLine(el, text) {
@@ -305,7 +353,7 @@
       $('label').textContent = 'Сейчас играет' + (showService && t.serviceName ? ' · ' + t.serviceName : '');
       setLine($('title'), t.title);
       setLine($('artist'), t.artist || '');
-      cover.src = safeCover(t.cover) || BLANK;
+      cover.src = safeCover(t.cover) || (t.demo ? DEMO_COVER : BLANK);
     }
   }
   cover.onerror = () => { if (cover.src !== BLANK) cover.src = BLANK; };
@@ -338,13 +386,15 @@
     if (cur && cur.duration > 0) {
       let pos = cur.position;
       if (cur.status === 'playing') pos += (performance.now() - cur.at) / 1000;
-      bar.style.width = Math.min(100, (pos / cur.duration) * 100) + '%';
-    } else bar.style.width = '0';
+      const pct = Math.max(0, Math.min(100, (pos / cur.duration) * 100));
+      bar.style.width = pct + '%';
+      card.style.setProperty('--p', pct.toFixed(2));
+    } else { bar.style.width = '0'; card.style.setProperty('--p', '0'); }
     requestAnimationFrame(tick);
   }
 
   if (q.get('demo') === '1') {
-    cur = { title: 'Очень длинное название трека, чтобы проверить бегущую строку', artist: 'Исполнитель', cover: '', status: 'playing', position: 42, duration: 200, at: performance.now() };
+    cur = { title: 'Очень длинное название трека, чтобы проверить бегущую строку', artist: 'Исполнитель', cover: '', status: 'playing', position: 42, duration: 200, at: performance.now(), demo: true };
     render(cur);
   } else poll();
   tick();

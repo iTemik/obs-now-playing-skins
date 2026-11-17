@@ -18,6 +18,7 @@ TEST(all_options)
 	o.demo = true;
 	o.skin = "nord";
 	o.detailed = true;
+	o.shape = "circle";
 	o.custom_colors = true;
 	o.accent_abgr = 0xFF5C3BFF;     // #ff3b5c
 	o.background_abgr = 0xFF332211; // #112233
@@ -26,7 +27,7 @@ TEST(all_options)
 	o.background_id = 3;
 	o.background_version = 7;
 	CHECK_EQ(overlay_url(o, 1234), std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
-						   "&align=right&demo=1&skin=nord&detail=rich&accent=ff3b5c&bg=112233"
+						   "&align=right&demo=1&skin=nord&shape=circle&detail=rich&accent=ff3b5c&bg=112233"
 						   "&fg=efcdab&opacity=35&bgimg=3&bgv=7"));
 }
 
@@ -55,6 +56,24 @@ TEST(all_skins_are_known)
 		CHECK_EQ(normalize_skin(s), std::string(s));
 	CHECK_EQ(normalize_skin(""), std::string("classic"));
 	CHECK_EQ(normalize_skin("NORD"), std::string("classic"));
+}
+
+TEST(shapes)
+{
+	for (const char *s : kShapes)
+		CHECK_EQ(normalize_shape(s), std::string(s));
+	CHECK_EQ(normalize_shape("triangle"), std::string("rect"));
+	OverlayOptions o;
+	o.shape = "rect";
+	CHECK(overlay_url(o, 1).find("shape=") == std::string::npos);
+	o.shape = "square";
+	CHECK(overlay_url(o, 1).find("&shape=square") != std::string::npos);
+	o.shape = "x&demo=1";
+	CHECK(overlay_url(o, 1).find("shape=") == std::string::npos);
+	CHECK_EQ(shape_size("rect").width, 480);
+	CHECK_EQ(shape_size("square").height, 300);
+	CHECK_EQ(shape_size("circle").height, 380);
+	CHECK_EQ(shape_size("bad").height, 130);
 }
 
 TEST(hex)
