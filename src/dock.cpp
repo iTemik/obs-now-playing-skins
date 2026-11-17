@@ -5,6 +5,7 @@
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QHBoxLayout>
@@ -93,6 +94,14 @@ public:
 		connect(go, &QPushButton::clicked, doSearch);
 		connect(search, &QLineEdit::returnPressed, doSearch);
 
+#ifdef _WIN32
+		systemMedia = new QCheckBox(T("Dock.SystemMedia"), this);
+		systemMedia->setToolTip(T("Dock.SystemMedia.Tip"));
+		systemMedia->setChecked(State::get().system_media());
+		connect(systemMedia, &QCheckBox::toggled, [](bool on) { State::get().set_system_media(on); });
+		root->addWidget(systemMedia);
+#endif
+
 		tabStatus = new QLabel(this);
 		tabStatus->setTextFormat(Qt::RichText);
 		tabStatus->setWordWrap(true);
@@ -114,6 +123,7 @@ private:
 	QPushButton *toggle;
 	QLineEdit *search;
 	QComboBox *source;
+	QCheckBox *systemMedia = nullptr;
 	bool updating = false;
 
 	void refresh()
@@ -142,6 +152,11 @@ private:
 		QString a = QString::fromStdString(t.artist);
 		if (!t.service_name.empty())
 			a += " · " + QString::fromStdString(t.service_name);
+		else if (!t.app.empty())
+			a += " · " + QString::fromStdString(t.app);
+		// Windows media sessions can play/pause/skip but cannot search; that needs the userscript.
+		search->setEnabled(!t.native);
+		search->setPlaceholderText(t.native ? T("Dock.SearchNeedsUserscript") : T("Dock.SearchPlaceholder"));
 		if (t.status == "paused")
 			a += " · " + T("Dock.Paused");
 		artist->setText(a);

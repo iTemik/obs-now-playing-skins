@@ -25,6 +25,7 @@ bool obs_module_load(void)
 {
 	vkmusic::State::get().load_settings();
 	vkmusic::start_server();
+	vkmusic::start_system_media();
 	vkmusic::register_overlay_source();
 	vkmusic::register_dock();
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
@@ -33,6 +34,7 @@ bool obs_module_load(void)
 
 void obs_module_unload(void)
 {
+	vkmusic::stop_system_media();
 	vkmusic::stop_server();
 	obs_log(LOG_INFO, "plugin unloaded");
 }

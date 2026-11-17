@@ -5,6 +5,14 @@
 У юзерскрипта своя версия: `@version` в `data/userscript/vk-music-obs.user.js`.
 Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
 
+## 0.5.0 — 2026-11-17
+- Работа без Tampermonkey: плагин читает медиаэлементы Windows (SMTC) — браузеры и приложения
+  Spotify / Яндекс Музыка: трек, исполнитель, альбом, обложка (`/cover`), статус, позиция;
+  ⏮ ⏯ ⏭ через систему. Галочка «Системные плееры Windows» в панели (сохраняется).
+- Юзерскрипт стал необязательным: нужен для поиска и названия сервиса у вкладок браузера;
+  если он есть, его данные важнее системных. Без него поиск в панели выключен.
+- Сборка Windows: C++20 и `windowsapp` (C++/WinRT). Чтение файлов `data` через `os_quick_read_utf8_file`.
+
 ## 0.4.0 — 2026-11-17
 - Архив `package` повторяет структуру папки OBS (`obs-plugins\64bit\obs-vk-music.dll`,
   `data\obs-plugins\obs-vk-music\`): его содержимое копируется прямо в `C:\Program Files\obs-studio`.

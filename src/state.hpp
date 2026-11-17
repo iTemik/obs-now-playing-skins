@@ -18,7 +18,9 @@ struct TrackInfo {
 	std::string cover;
 	std::string status;       // playing | paused | unknown
 	std::string service;      // vk | yandex | spotify
-	std::string service_name; // VK Музыка | Яндекс Музыка | Spotify
+	std::string service_name; // VK Музыка | Яндекс Музыка | Spotify (empty for a browser seen via Windows)
+	std::string app;          // Windows media session app name, e.g. "Google Chrome" (system sessions only)
+	bool native = false;      // true: from Windows media sessions, false: from the userscript
 	double position = 0;
 	double duration = 0;
 };
@@ -41,7 +43,17 @@ public:
 	// Commands go only to the selected tab; polls from other tabs get an empty list.
 	void push_command(const std::string &action, const std::string &query = "");
 	bool push_command_json(const std::string &json);
-	std::string pop_commands_json(const std::string &tab = "");
+	// mark_seen=false for the plugin's own Windows media poller (it is not a browser tab).
+	std::string pop_commands_json(const std::string &tab = "", bool mark_seen = true);
+	void remove_tab(const std::string &tab);
+
+	// Album covers read from Windows media sessions, served at /cover?tab=<id>.
+	void set_cover(const std::string &tab, std::string bytes, const std::string &type);
+	bool get_cover(const std::string &tab, std::string &bytes, std::string &type);
+
+	// Windows media sessions (SMTC) on/off; persisted.
+	bool system_media();
+	void set_system_media(bool on);
 
 	std::string mode();
 	bool set_mode(const std::string &mode); // false if unknown
@@ -57,6 +69,11 @@ private:
 		std::string status;
 		int64_t received_at = 0;
 		int64_t play_started_at = 0;
+		bool native = false;
+	};
+	struct Cover {
+		std::string bytes;
+		std::string type;
 	};
 
 	// Caller holds mtx. Returns nullptr if no tab matches.
@@ -65,6 +82,8 @@ private:
 	std::mutex mtx;
 	std::map<std::string, Tab> tabs;
 	std::string mode_ = "auto";
+	bool system_media_ = true;
+	std::map<std::string, Cover> covers;
 	int64_t agent_seen = 0;
 	std::vector<std::string> queue;
 };
@@ -73,5 +92,7 @@ bool start_server();
 void stop_server();
 void register_overlay_source();
 void register_dock();
+void start_system_media(); // Windows: polls GlobalSystemMediaTransportControlsSessionManager
+void stop_system_media();
 
 } // namespace vkmusic

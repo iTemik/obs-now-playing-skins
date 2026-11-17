@@ -50,6 +50,7 @@ bool State::set_track_json(const std::string &json)
 	std::string id = obs_data_get_string(d, "tabId");
 	std::string service = obs_data_get_string(d, "service");
 	std::string status = obs_data_get_string(d, "status");
+	bool native = obs_data_get_bool(d, "native");
 	obs_data_release(d);
 	if (service.empty())
 		service = "vk"; // userscript 0.1 (VK only) sends no service/tabId
@@ -63,6 +64,7 @@ bool State::set_track_json(const std::string &json)
 	t.service = service;
 	t.status = status;
 	t.received_at = now;
+	t.native = native;
 
 	for (auto it = tabs.begin(); it != tabs.end();) {
 		if (now - it->second.received_at > kForgetMs)
@@ -89,6 +91,8 @@ const State::Tab *State::selected_locked(std::string *tab_id)
 			better = true;
 		else if (live != best_live)
 			better = live;
+		else if (live && t.native != best->native)
+			better = !t.native; // same music seen by the userscript and by Windows: the userscript knows more
 		else if (live)
 			better = t.play_started_at > best->play_started_at;
 		else
@@ -137,6 +141,8 @@ TrackInfo State::track(bool *tab_connected)
 	t.status = obs_data_get_string(d, "status");
 	t.service = obs_data_get_string(d, "service");
 	t.service_name = obs_data_get_string(d, "serviceName");
+	t.app = obs_data_get_string(d, "app");
+	t.native = obs_data_get_bool(d, "native");
 	t.position = obs_data_get_double(d, "position");
 	t.duration = obs_data_get_double(d, "duration");
 	obs_data_release(d);
@@ -165,10 +171,11 @@ bool State::push_command_json(const std::string &json)
 	return true;
 }
 
-std::string State::pop_commands_json(const std::string &tab)
+std::string State::pop_commands_json(const std::string &tab, bool mark_seen)
 {
 	std::lock_guard<std::mutex> lock(mtx);
-	agent_seen = now_ms();
+	if (mark_seen)
+		agent_seen = now_ms();
 	std::string selected;
 	selected_locked(&selected);
 	// Old userscripts send no tab id: they get commands only when nothing else is selected.
@@ -183,6 +190,47 @@ std::string State::pop_commands_json(const std::string &tab)
 	out += "]}";
 	queue.clear();
 	return out;
+}
+
+void State::remove_tab(const std::string &tab)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	tabs.erase(tab);
+	covers.erase(tab);
+}
+
+void State::set_cover(const std::string &tab, std::string bytes, const std::string &type)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	covers[tab] = Cover{std::move(bytes), type.empty() ? std::string("image/png") : type};
+}
+
+bool State::get_cover(const std::string &tab, std::string &bytes, std::string &type)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	auto it = covers.find(tab);
+	if (it == covers.end())
+		return false;
+	bytes = it->second.bytes;
+	type = it->second.type;
+	return true;
+}
+
+bool State::system_media()
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	return system_media_;
+}
+
+void State::set_system_media(bool on)
+{
+	{
+		std::lock_guard<std::mutex> lock(mtx);
+		if (system_media_ == on)
+			return;
+		system_media_ = on;
+	}
+	save_settings();
 }
 
 std::string State::mode()
@@ -215,8 +263,14 @@ void State::load_settings()
 	bfree(path);
 	if (!d)
 		return;
+	obs_data_set_default_bool(d, "system_media", true);
 	std::string m = obs_data_get_string(d, "source_mode");
+	bool sys = obs_data_get_bool(d, "system_media");
 	obs_data_release(d);
+	{
+		std::lock_guard<std::mutex> lock(mtx);
+		system_media_ = sys;
+	}
 	if (known_mode(m)) {
 		std::lock_guard<std::mutex> lock(mtx);
 		mode_ = m;
@@ -235,6 +289,7 @@ void State::save_settings()
 		return;
 	obs_data_t *d = obs_data_create();
 	obs_data_set_string(d, "source_mode", mode().c_str());
+	obs_data_set_bool(d, "system_media", system_media());
 	obs_data_save_json_safe(d, path, "tmp", "bak");
 	obs_data_release(d);
 	bfree(path);

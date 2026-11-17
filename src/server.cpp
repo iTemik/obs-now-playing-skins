@@ -13,10 +13,9 @@
 #include <obs-module.h>
 #include <plugin-support.h>
 
-#include <filesystem>
-#include <fstream>
+#include <util/platform.h>
+
 #include <memory>
-#include <sstream>
 #include <thread>
 
 namespace vkmusic {
@@ -38,13 +37,13 @@ static bool read_module_file(const char *rel, std::string &out)
 	char *path = obs_module_file(rel);
 	if (!path)
 		return false;
-	std::ifstream f(std::filesystem::u8path(path), std::ios::binary);
+	// os_quick_read_utf8_file handles UTF-8 paths on Windows (and strips a BOM).
+	char *text = os_quick_read_utf8_file(path);
 	bfree(path);
-	if (!f)
+	if (!text)
 		return false;
-	std::stringstream ss;
-	ss << f.rdbuf();
-	out = ss.str();
+	out = text;
+	bfree(text);
 	return true;
 }
 
@@ -115,6 +114,15 @@ bool start_server()
 			return;
 		}
 		res.set_content("{\"ok\":true}", "application/json");
+	});
+	srv.Get("/cover", [](const httplib::Request &req, httplib::Response &res) {
+		cors(res);
+		std::string bytes, type;
+		if (!State::get().get_cover(req.get_param_value("tab"), bytes, type)) {
+			res.status = 404;
+			return;
+		}
+		res.set_content(bytes, type);
 	});
 	serve_file(srv, "/overlay", "web/overlay.html", "text/html; charset=utf-8");
 	serve_file(srv, "/dock", "web/dock.html", "text/html; charset=utf-8");

@@ -40,12 +40,14 @@ endif()
 
 target_sources(
   ${CMAKE_PROJECT_NAME}
-  PRIVATE src/plugin-main.cpp src/state.cpp src/server.cpp src/overlay-source.cpp src/dock.cpp
+  PRIVATE src/plugin-main.cpp src/state.cpp src/server.cpp src/overlay-source.cpp src/dock.cpp src/smtc.cpp
 )
 target_include_directories(${CMAKE_PROJECT_NAME} SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/deps/httplib")
 if(WIN32)
   target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE _WIN32_WINNT=0x0A00)
-  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ws2_32)
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ws2_32 windowsapp)
+  # C++/WinRT (src/smtc.cpp, Windows media sessions) needs C++20.
+  set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES CXX_STANDARD 20)
 endif()
 
 set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_name})
