@@ -182,10 +182,11 @@ static Theme source_theme(obs_data_t *s)
 	return parse_theme(theme_id(obs_data_get_string(s, "skin"), obs_data_get_string(s, "shape")));
 }
 
-static int source_scale(obs_data_t *s)
+// The page is always rendered at 3x and drawn back at 1/3, so it stays sharp when the source
+// is enlarged in the scene. (0.11-0.14 had a "quality" setting 1x/2x/3x; it is ignored now.)
+static int source_scale(obs_data_t *)
 {
-	int q = (int)obs_data_get_int(s, "quality");
-	return q >= 1 && q <= 3 ? q : 2;
+	return 3;
 }
 
 static std::string build_url(OverlaySource *ctx, obs_data_t *s)
@@ -324,7 +325,6 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_string(s, "detail", "simple");
 	obs_data_set_default_string(s, "shape", "rect");
 	obs_data_set_default_string(s, "theme", "classic");
-	obs_data_set_default_int(s, "quality", 2);
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
 	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
@@ -447,11 +447,6 @@ static obs_properties_t *src_properties(void *data)
 						       OBS_COMBO_FORMAT_STRING);
 	for (const char *id : kTints)
 		obs_property_list_add_string(tint, obs_module_text((std::string("Source.Tint.") + id).c_str()), id);
-	obs_property_t *quality = obs_properties_add_list(p, "quality", obs_module_text("Source.Quality"),
-							  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(quality, obs_module_text("Source.Quality.1"), 1);
-	obs_property_list_add_int(quality, obs_module_text("Source.Quality.2"), 2);
-	obs_property_list_add_int(quality, obs_module_text("Source.Quality.3"), 3);
 	obs_property_t *detail = obs_properties_add_list(p, "detail", obs_module_text("Source.Detail"),
 							 OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	obs_property_list_add_string(detail, obs_module_text("Source.Detail.Simple"), "simple");
