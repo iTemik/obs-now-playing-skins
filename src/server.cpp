@@ -1,4 +1,5 @@
-// Local HTTP server on 127.0.0.1:8765. The userscript in the VK tab talks to it.
+// Local HTTP server on 127.0.0.1:8765, read-only: the overlay page and the track/cover it shows.
+// No POST routes, so web pages cannot control the player through it.
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -27,7 +28,7 @@ static void cors(httplib::Response &res)
 {
 	res.set_header("Access-Control-Allow-Origin", "*");
 	res.set_header("Access-Control-Allow-Headers", "*");
-	res.set_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+	res.set_header("Access-Control-Allow-Methods", "GET, OPTIONS");
 	res.set_header("Access-Control-Allow-Private-Network", "true");
 	res.set_header("Cache-Control", "no-store");
 }
@@ -70,50 +71,9 @@ bool start_server()
 		cors(res);
 		res.status = 204;
 	});
-	srv.Post("/api/state", [](const httplib::Request &req, httplib::Response &res) {
-		cors(res);
-		if (!State::get().set_track_json(req.body)) {
-			res.status = 400;
-			res.set_content("bad json", "text/plain");
-			return;
-		}
-		res.set_content("{\"ok\":true}", "application/json");
-	});
 	srv.Get("/api/state", [](const httplib::Request &, httplib::Response &res) {
 		cors(res);
 		res.set_content(State::get().state_json(), "application/json; charset=utf-8");
-	});
-	srv.Post("/api/cmd", [](const httplib::Request &req, httplib::Response &res) {
-		cors(res);
-		if (!State::get().push_command_json(req.body)) {
-			res.status = 400;
-			res.set_content("bad json", "text/plain");
-			return;
-		}
-		res.set_content("{\"ok\":true}", "application/json");
-	});
-	srv.Get("/api/cmd", [](const httplib::Request &req, httplib::Response &res) {
-		cors(res);
-		res.set_content(State::get().pop_commands_json(req.get_param_value("tab")),
-				"application/json; charset=utf-8");
-	});
-	srv.Get("/api/mode", [](const httplib::Request &, httplib::Response &res) {
-		cors(res);
-		res.set_content("{\"mode\":\"" + State::get().mode() + "\"}", "application/json");
-	});
-	srv.Post("/api/mode", [](const httplib::Request &req, httplib::Response &res) {
-		cors(res);
-		std::string mode;
-		if (obs_data_t *d = obs_data_create_from_json(req.body.c_str())) {
-			mode = obs_data_get_string(d, "mode");
-			obs_data_release(d);
-		}
-		if (!State::get().set_mode(mode)) {
-			res.status = 400;
-			res.set_content("mode must be auto|vk|yandex|spotify", "text/plain");
-			return;
-		}
-		res.set_content("{\"ok\":true}", "application/json");
 	});
 	srv.Get("/cover", [](const httplib::Request &req, httplib::Response &res) {
 		cors(res);
@@ -125,13 +85,9 @@ bool start_server()
 		res.set_content(bytes, type);
 	});
 	serve_file(srv, "/overlay", "web/overlay.html", "text/html; charset=utf-8");
-	serve_file(srv, "/dock", "web/dock.html", "text/html; charset=utf-8");
-	serve_file(srv, "/vk-music-obs.user.js", "userscript/vk-music-obs.user.js",
-		   "application/javascript; charset=utf-8");
-	srv.Get("/", [](const httplib::Request &, httplib::Response &res) { res.set_redirect("/dock"); });
 
 	if (!srv.bind_to_port("127.0.0.1", kPort)) {
-		obs_log(LOG_ERROR, "cannot listen on 127.0.0.1:%d (port busy? close start.bat relay)", kPort);
+		obs_log(LOG_ERROR, "cannot listen on 127.0.0.1:%d (port busy? close the old start.bat relay)", kPort);
 		server.reset();
 		return false;
 	}

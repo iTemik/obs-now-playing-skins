@@ -122,8 +122,6 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_bool(s, "demo", false);
 }
 
-static bool open_userscript(obs_properties_t *, obs_property_t *, void *);
-
 static obs_properties_t *src_properties(void *)
 {
 	obs_properties_t *p = obs_properties_create();
@@ -137,17 +135,8 @@ static obs_properties_t *src_properties(void *)
 	obs_property_list_add_string(align, obs_module_text("Source.Align.Right"), "right");
 	obs_properties_add_color(p, "accent", obs_module_text("Source.Accent"));
 	obs_properties_add_bool(p, "demo", obs_module_text("Source.Demo"));
-	obs_properties_add_button(p, "userscript", obs_module_text("InstallUserscript"), open_userscript);
 	obs_properties_add_text(p, "info", obs_module_text("Source.Info"), OBS_TEXT_INFO);
 	return p;
-}
-
-void open_userscript_page(); // dock.cpp
-
-static bool open_userscript(obs_properties_t *, obs_property_t *, void *)
-{
-	open_userscript_page();
-	return false;
 }
 
 void register_overlay_source()

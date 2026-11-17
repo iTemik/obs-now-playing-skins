@@ -1,19 +1,15 @@
-// Native Qt dock: current track + prev / play-pause / next + search.
+// Native Qt dock: source picker, current track, prev / play-pause / next.
 // Only the streamer sees it; viewers see the overlay source.
 #include "state.hpp"
 
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 
-#include <QCheckBox>
 #include <QComboBox>
-#include <QDesktopServices>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QLineEdit>
 #include <QPushButton>
 #include <QTimer>
-#include <QUrl>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -22,11 +18,6 @@ namespace vkmusic {
 static QString T(const char *key)
 {
 	return QString::fromUtf8(obs_module_text(key));
-}
-
-void open_userscript_page()
-{
-	QDesktopServices::openUrl(QUrl(QString("http://127.0.0.1:%1/vk-music-obs.user.js").arg(kPort)));
 }
 
 class MusicDock : public QWidget {
@@ -38,16 +29,11 @@ public:
 		auto *srcRow = new QHBoxLayout();
 		srcRow->addWidget(new QLabel(T("Dock.Source"), this));
 		source = new QComboBox(this);
-		source->addItem(T("Dock.Source.Auto"), "auto");
-		source->addItem(QString::fromUtf8("VK Музыка"), "vk");
-		source->addItem(T("Dock.Source.Yandex"), "yandex");
-		source->addItem("Spotify", "spotify");
 		source->setToolTip(T("Dock.Source.Tip"));
 		srcRow->addWidget(source, 1);
 		root->addLayout(srcRow);
-		connect(source, &QComboBox::currentIndexChanged, [this](int i) {
-			if (!updating)
-				State::get().set_mode(source->itemData(i).toString().toStdString());
+		connect(source, &QComboBox::activated, [this](int i) {
+			State::get().set_mode(source->itemData(i).toString().toStdString());
 		});
 
 		title = new QLabel("—", this);
@@ -76,40 +62,6 @@ public:
 		connect(prev, &QPushButton::clicked, [] { State::get().push_command("prev"); });
 		connect(toggle, &QPushButton::clicked, [] { State::get().push_command("toggle"); });
 		connect(next, &QPushButton::clicked, [] { State::get().push_command("next"); });
-
-		auto *searchRow = new QHBoxLayout();
-		search = new QLineEdit(this);
-		search->setPlaceholderText(T("Dock.SearchPlaceholder"));
-		auto *go = new QPushButton(T("Dock.Search"), this);
-		searchRow->addWidget(search, 1);
-		searchRow->addWidget(go);
-		root->addLayout(searchRow);
-		auto doSearch = [this] {
-			QString q = search->text().trimmed();
-			if (q.isEmpty())
-				return;
-			State::get().push_command("search", q.toStdString());
-			search->selectAll();
-		};
-		connect(go, &QPushButton::clicked, doSearch);
-		connect(search, &QLineEdit::returnPressed, doSearch);
-
-#ifdef _WIN32
-		systemMedia = new QCheckBox(T("Dock.SystemMedia"), this);
-		systemMedia->setToolTip(T("Dock.SystemMedia.Tip"));
-		systemMedia->setChecked(State::get().system_media());
-		connect(systemMedia, &QCheckBox::toggled, [](bool on) { State::get().set_system_media(on); });
-		root->addWidget(systemMedia);
-#endif
-
-		tabStatus = new QLabel(this);
-		tabStatus->setTextFormat(Qt::RichText);
-		tabStatus->setWordWrap(true);
-		root->addWidget(tabStatus);
-
-		auto *install = new QPushButton(T("InstallUserscript"), this);
-		connect(install, &QPushButton::clicked, [] { open_userscript_page(); });
-		root->addWidget(install);
 		root->addStretch(1);
 
 		auto *timer = new QTimer(this);
@@ -119,44 +71,62 @@ public:
 	}
 
 private:
-	QLabel *title, *artist, *tabStatus;
+	QLabel *title, *artist;
 	QPushButton *toggle;
-	QLineEdit *search;
 	QComboBox *source;
-	QCheckBox *systemMedia = nullptr;
-	bool updating = false;
+
+	// Rebuild the list only when the set of players changes, so an open popup is not reset.
+	void refresh_sources()
+	{
+		std::string mode = State::get().mode();
+		QStringList ids{"auto"};
+		QStringList names{T("Dock.Source.Auto")};
+		bool pinned_seen = mode == "auto";
+		for (auto &[id, app] : State::get().players()) {
+			ids << QString::fromStdString(id);
+			names << QString::fromStdString(app.empty() ? id : app);
+			if (id == mode)
+				pinned_seen = true;
+		}
+		if (!pinned_seen) { // pinned player is closed right now: keep it selectable
+			ids << QString::fromStdString(mode);
+			names << QString::fromStdString(mode.rfind("sys:", 0) == 0 ? mode.substr(4) : mode) + " — " +
+					 T("Dock.Source.NotRunning");
+		}
+
+		bool same = source->count() == ids.size();
+		for (int i = 0; same && i < ids.size(); i++)
+			same = source->itemData(i).toString() == ids[i] && source->itemText(i) == names[i];
+		if (!same) {
+			QSignalBlocker block(source);
+			source->clear();
+			for (int i = 0; i < ids.size(); i++)
+				source->addItem(names[i], ids[i]);
+		}
+		int idx = source->findData(QString::fromStdString(mode));
+		if (idx >= 0 && idx != source->currentIndex()) {
+			QSignalBlocker block(source);
+			source->setCurrentIndex(idx);
+		}
+	}
 
 	void refresh()
 	{
-		int idx = source->findData(QString::fromStdString(State::get().mode()));
-		if (idx >= 0 && idx != source->currentIndex()) {
-			updating = true; // mode may be changed via HTTP from the browser dock
-			source->setCurrentIndex(idx);
-			updating = false;
-		}
+		refresh_sources();
 
-		bool connected = false;
-		TrackInfo t = State::get().track(&connected);
+		TrackInfo t = State::get().track();
 		if (t.title.empty()) {
 			title->setText("—");
 			artist->setText(T("Dock.NothingPlaying"));
 			toggle->setText(QString::fromUtf8("⏯"));
-		}
-		tabStatus->setText(connected ? QString::fromUtf8("<span style='color:#3ccf7a'>●</span> ") +
-						       T("Dock.TabConnected").toHtmlEscaped()
-					     : QString::fromUtf8("<span style='color:#e5534b'>●</span> ") +
-						       T("Dock.TabDisconnected").toHtmlEscaped());
-		if (t.title.empty())
 			return;
+		}
 		title->setText(QString::fromStdString(t.title));
 		QString a = QString::fromStdString(t.artist);
 		if (!t.service_name.empty())
 			a += " · " + QString::fromStdString(t.service_name);
 		else if (!t.app.empty())
 			a += " · " + QString::fromStdString(t.app);
-		// Windows media sessions can play/pause/skip but cannot search; that needs the userscript.
-		search->setEnabled(!t.native);
-		search->setPlaceholderText(t.native ? T("Dock.SearchNeedsUserscript") : T("Dock.SearchPlaceholder"));
 		if (t.status == "paused")
 			a += " · " + T("Dock.Paused");
 		artist->setText(a);
@@ -170,9 +140,6 @@ void register_dock()
 	auto *dock = new MusicDock(main);
 	if (!obs_frontend_add_dock_by_id("vk-music-dock", obs_module_text("Dock.Title"), dock))
 		delete dock;
-
-	obs_frontend_add_tools_menu_item(obs_module_text("InstallUserscript"), [](void *) { open_userscript_page(); },
-					 nullptr);
 }
 
 } // namespace vkmusic

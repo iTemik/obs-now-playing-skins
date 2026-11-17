@@ -2,10 +2,10 @@
 //
 // Browsers (Chrome, Edge, Firefox) publish the tab's Media Session there, and so do
 // desktop players (Spotify, Yandex Music). This is what the Windows media flyout shows.
-// Reading it lets the plugin work without the userscript: title, artist, album, cover,
-// play state, position, and play/pause/next/prev. Search needs the userscript.
+// From it the plugin gets title, artist, album, cover, play state, position, and sends
+// play/pause/next/prev. Nothing has to be installed in the browser.
 //
-// Each session becomes a "tab" in State with id "sys:<AppUserModelId>" and "native": true.
+// Each session becomes a player in State with id "sys:<AppUserModelId>".
 #include "state.hpp"
 
 #include <obs-module.h>
@@ -46,7 +46,6 @@ static std::thread worker;
 static std::atomic<bool> running{false};
 
 struct AppInfo {
-	std::string service;      // vk | yandex | spotify | browser | other
 	std::string service_name; // shown to viewers; empty for browsers (the site is unknown)
 	std::string app;          // shown in the dock
 };
@@ -61,20 +60,20 @@ static AppInfo app_info(const std::string &aumid)
 {
 	std::string a = lower(aumid);
 	if (a.find("spotify") != std::string::npos)
-		return {"spotify", "Spotify", "Spotify"};
+		return {"Spotify", "Spotify"};
 	if (a.find("yandex") != std::string::npos && a.find("music") != std::string::npos)
-		return {"yandex", "Яндекс Музыка", "Яндекс Музыка"};
+		return {"Яндекс Музыка", "Яндекс Музыка"};
 	if (a.find("chrome") != std::string::npos)
-		return {"browser", "", "Google Chrome"};
+		return {"", "Google Chrome"};
 	if (a.find("msedge") != std::string::npos || a.find("microsoftedge") != std::string::npos)
-		return {"browser", "", "Microsoft Edge"};
+		return {"", "Microsoft Edge"};
 	if (a.find("firefox") != std::string::npos || a.find("308046b0af4a39cb") != std::string::npos)
-		return {"browser", "", "Firefox"};
+		return {"", "Firefox"};
 	if (a.find("yandex") != std::string::npos || a.find("browser") != std::string::npos)
-		return {"browser", "", "Яндекс Браузер"};
+		return {"", "Яндекс Браузер"};
 	if (a.find("opera") != std::string::npos)
-		return {"browser", "", "Opera"};
-	return {"other", "", aumid};
+		return {"", "Opera"};
+	return {"", aumid};
 }
 
 static std::string url_encode(const std::string &s)
@@ -120,8 +119,6 @@ static void exec_commands(const GlobalSystemMediaTransportControlsSession &s, co
 				s.TrySkipNextAsync().get();
 			else if (a == "prev")
 				s.TrySkipPreviousAsync().get();
-			else if (a == "search")
-				obs_log(LOG_INFO, "search needs the userscript (Windows media sessions cannot search)");
 		} catch (...) {
 			obs_log(LOG_WARNING, "media command '%s' failed", a.c_str());
 		}
@@ -223,11 +220,9 @@ static void publish(const GlobalSystemMediaTransportControlsSession &s, const st
 	obs_data_set_string(d, "status", status);
 	obs_data_set_double(d, "position", pos);
 	obs_data_set_double(d, "duration", dur);
-	obs_data_set_string(d, "service", app.service.c_str());
 	obs_data_set_string(d, "serviceName", app.service_name.c_str());
 	obs_data_set_string(d, "app", app.app.c_str());
 	obs_data_set_string(d, "tabId", id.c_str());
-	obs_data_set_bool(d, "native", true);
 	State::get().set_track_json(obs_data_get_json(d));
 	obs_data_release(d);
 }
@@ -243,20 +238,17 @@ static void run()
 		int64_t next_meta = 0;
 		while (running) {
 			int64_t now = State::now_ms();
-			bool enabled = State::get().system_media();
 			std::set<std::string> seen;
-			if (enabled) {
-				for (auto const &s : mgr.GetSessions()) {
-					std::string aumid = winrt::to_string(s.SourceAppUserModelId());
-					std::string id = "sys:" + aumid;
-					seen.insert(id);
-					exec_commands(s, State::get().pop_commands_json(id, false));
-					if (now >= next_meta) {
-						try {
-							publish(s, id, aumid, cache[id]);
-							published.insert(id);
-						} catch (...) {
-						}
+			for (auto const &s : mgr.GetSessions()) {
+				std::string aumid = winrt::to_string(s.SourceAppUserModelId());
+				std::string id = "sys:" + aumid;
+				seen.insert(id);
+				exec_commands(s, State::get().pop_commands_json(id));
+				if (now >= next_meta) {
+					try {
+						publish(s, id, aumid, cache[id]);
+						published.insert(id);
+					} catch (...) {
 					}
 				}
 			}
@@ -301,7 +293,7 @@ void stop_system_media()
 
 } // namespace vkmusic
 
-#else // not Windows: no system media sessions (the userscript still works)
+#else // not Windows: no media sessions; the plugin only serves the overlay (used for tests)
 
 namespace vkmusic {
 void start_system_media() {}
