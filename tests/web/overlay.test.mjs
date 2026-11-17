@@ -164,7 +164,8 @@ test('every skin has a detailed art layer', () => {
     assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
   }
   // viking: runes, Odin, ravens, Mjolnir
-  for (const part of ['id="runes"', 'class="odin"', 'class="raven r1"', 'class="raven r2"', 'class="mjolnir"', 'class="bolt"'])
+  for (const part of ['id="runes"', 'class="odin"', 'class="raven r1"', 'class="raven c1"', 'class="raven c2"',
+    'class="mjolnir"', 'class="bolt"', 'class="rune-ring"', 'class="valknut"'])
     assert.ok(html.includes(part), part);
 });
 
