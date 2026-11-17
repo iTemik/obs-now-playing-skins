@@ -15,19 +15,26 @@ VK Музыка · Яндекс Музыка · Spotify
 
 1. УСТАНОВКА ПЛАГИНА
 --------------------
+Архив повторяет структуру папки OBS, поэтому его достаточно распаковать
+(или скопировать всё его содержимое) прямо в папку, где установлен OBS.
+
 1. Закройте OBS.
-2. Скопируйте папку obs-vk-music из этого архива в папку
-       C:\ProgramData\obs-studio\plugins\
-   ProgramData скрытая: просто вставьте этот путь в адресную строку Проводника.
-   Если папки plugins нет, создайте её.
-3. Проверьте, что получилось ровно так:
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\bin\64bit\obs-vk-music.dll
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\data\...
-4. Запустите OBS. Плагин виден в «Сервис → Менеджер плагинов» / «Tools → Plugin Manager»
+2. Откройте папку OBS. Обычно это
+       C:\Program Files\obs-studio
+   (в ней лежат папки bin, data, obs-plugins).
+3. Скопируйте туда всё содержимое архива: папки obs-plugins и data.
+   Windows спросит, объединить ли папки — «Да»; попросит права администратора — «Продолжить».
+4. Проверьте, что появились файлы:
+       C:\Program Files\obs-studio\obs-plugins\64bit\obs-vk-music.dll
+       C:\Program Files\obs-studio\data\obs-plugins\obs-vk-music\...
+   Файл obs-vk-music-INSTALL.txt (эта инструкция) можно не копировать.
+5. Запустите OBS. Плагин виден в «Сервис → Менеджер плагинов» / «Tools → Plugin Manager»
    как obs-vk-music.
 
-ВАЖНО: не кладите папку в C:\Program Files\obs-studio\obs-plugins\ — оттуда OBS
-плагины в таком виде не загружает.
+Портативный OBS: то же самое, только в его папку вместо Program Files.
+
+Если раньше ставили версию до 0.4.0 в C:\ProgramData\obs-studio\plugins\obs-vk-music,
+удалите ту папку, иначе OBS загрузит две копии плагина.
 
 
 2. TAMPERMONKEY (один раз)
@@ -78,19 +85,22 @@ tuna (необязательно): юзерскрипт также отправ�
 
 5. ОБНОВЛЕНИЕ
 -------------
-Закройте OBS, замените папку obs-vk-music новой, запустите OBS
-и повторите раздел 3 (Tampermonkey обновит скрипт, а не добавит второй).
+Закройте OBS, скопируйте содержимое нового архива в папку OBS с заменой файлов,
+запустите OBS и повторите раздел 3 (Tampermonkey обновит скрипт, а не добавит второй).
 
 
 6. УДАЛЕНИЕ
 -----------
-Закройте OBS и удалите папку C:\ProgramData\obs-studio\plugins\obs-vk-music
+Закройте OBS и удалите:
+    C:\Program Files\obs-studio\obs-plugins\64bit\obs-vk-music.dll
+    C:\Program Files\obs-studio\data\obs-plugins\obs-vk-music
 Юзерскрипт удаляется в панели Tampermonkey.
 
 
 7. ЕСЛИ НЕ РАБОТАЕТ
 -------------------
-- Плагина нет в меню: проверьте путь из раздела 1. Лог OBS:
+- Плагина нет в меню: проверьте пути из раздела 1 (dll в obs-plugins\64bit, а не
+  в отдельной папке). Лог OBS:
   «Справка → Файлы журнала → Показать текущий» / «Help → Log Files → View Current Log»,
   ищите строки с [obs-vk-music].
 - В логе «cannot listen on 127.0.0.1:8765»: порт занят (например, открыт старый start.bat

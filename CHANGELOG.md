@@ -5,6 +5,13 @@
 У юзерскрипта своя версия: `@version` в `data/userscript/vk-music-obs.user.js`.
 Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
 
+## 0.4.0 — 2026-11-17
+- Архив `package` повторяет структуру папки OBS (`obs-plugins\64bit\obs-vk-music.dll`,
+  `data\obs-plugins\obs-vk-music\`): его содержимое копируется прямо в `C:\Program Files\obs-studio`.
+  Так же работает `cmake --install` (по умолчанию в `C:\Program Files\obs-studio`).
+- Инструкция в архиве называется `obs-vk-music-INSTALL.txt`; .pdb в архив больше не кладётся.
+- Если стояла версия из `C:\ProgramData\obs-studio\plugins\obs-vk-music`, её нужно удалить.
+
 ## 0.3.3 — 2026-11-17 (юзерскрипт 0.2.1)
 - Spotify: поиск из панели включал плейлист из боковой панели «Моя медиатека» вместо найденного.
   Теперь первый результат ищется только в основной области страницы (Top result, затем список песен).

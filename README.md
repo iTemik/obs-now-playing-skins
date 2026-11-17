@@ -23,8 +23,8 @@
 Этот же файл кладётся в архив `release/obs-vk-music-<версия>-windows-x64.zip` при сборке `package`.
 
 Коротко:
-1. Закройте OBS и скопируйте папку `obs-vk-music` из архива в `C:\ProgramData\obs-studio\plugins\`
-   (получится `...\plugins\obs-vk-music\bin\64bit\obs-vk-music.dll`).
+1. Закройте OBS и скопируйте всё содержимое архива (папки `obs-plugins` и `data`) в папку OBS,
+   обычно `C:\Program Files\obs-studio`. Архив повторяет её структуру.
 2. В браузере: Tampermonkey, в Chrome/Edge включить «Режим разработчика» и «Разрешить пользовательские скрипты».
 3. OBS → «Сервис → Установить юзерскрипт музыки в браузер» → «Установить», обновить вкладку с музыкой.
 4. Источники → `+` → «Музыка: сейчас играет», меню «Док-панели → Музыка».
@@ -58,13 +58,13 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Получится `release/obs-vk-music-<версия>-windows-x64.zip`: внутри папка `obs-vk-music` и `INSTALL.txt`
+Получится `release/obs-vk-music-<версия>-windows-x64.zip`: внутри `obs-plugins\64bit\obs-vk-music.dll`, `data\obs-plugins\obs-vk-music\` и `obs-vk-music-INSTALL.txt`
 с короткой инструкцией. В VS Code (CMake Tools) выберите build preset «Windows x64: package».
 
-Установить сразу в OBS, без архива (OBS должен быть закрыт):
+Установить сразу в OBS, без архива (OBS закрыт, консоль от имени администратора):
 
 ```
-cmake --install build_x64 --config RelWithDebInfo --prefix "C:/ProgramData/obs-studio/plugins"
+cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs-studio"
 ```
 
 ### CI

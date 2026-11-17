@@ -1,8 +1,8 @@
 # Windows: "package" target builds release/<name>-<version>-windows-x64.zip
-#   obs-vk-music/bin/64bit/obs-vk-music.dll
-#   obs-vk-music/data/...
-#   INSTALL.txt
-# The archive is ready to unpack into C:\ProgramData\obs-studio\plugins\
+#   obs-plugins/64bit/obs-vk-music.dll
+#   data/obs-plugins/obs-vk-music/...
+#   obs-vk-music-INSTALL.txt
+# The archive mirrors the OBS install folder: extract it into C:\Program Files\obs-studio.
 
 include_guard(GLOBAL)
 
