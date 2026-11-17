@@ -139,7 +139,7 @@ test('demo mode does not fetch', async () => {
 });
 
 test('known skins are applied, unknown fall back to classic', async () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police']) {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']) {
     const { root } = await run('?skin=' + skin, track());
     assert.equal(root.dataset.skin, skin);
   }
@@ -159,7 +159,7 @@ test('detail: rich only when asked', async () => {
 });
 
 test('every skin has a detailed art layer', () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police']) {
+  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']) {
     assert.ok(html.includes(`class="art art-${skin}"`), skin);
     assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
   }
@@ -230,7 +230,7 @@ test('demo shows a built-in cover, real tracks cannot use it', async () => {
 });
 
 test('every skin has CSS', () => {
-  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate', 'police'])
+  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'])
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
 });
 

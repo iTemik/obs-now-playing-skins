@@ -6,7 +6,7 @@
 namespace vkmusic {
 
 // Built-in skins of the overlay card (CSS in data/web/overlay.html).
-constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police"};
+constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police", "retro"};
 
 // Palette of the classic skin (?tint=).
 constexpr const char *kTints[] = {"blue", "red", "green", "purple", "orange", "pink", "teal", "gold"};

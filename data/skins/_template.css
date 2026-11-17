@@ -14,14 +14,14 @@
    Первые строки этого комментария — заголовок скина:
      name: — название в списке (иначе имя файла);
      base: — встроенная тема, поверх которой рисуется скин: classic | nord | forest | fantasy |
-             glass | corporate | police. Можно взять тему за основу и поменять только цвета.
+             glass | corporate | police | retro. Можно взять тему за основу и поменять только цвета.
 
    Что можно: любой CSS, картинки только как data: URI (url("data:image/svg+xml,...") или base64),
    шрифты только установленные в системе. Внешние ссылки (http://, https://) страница не загрузит:
    так задумано для безопасности. Размер файла — до 256 КБ.
 
    Атрибуты на <html>, по которым можно выбирать:
-     data-skin="classic|nord|forest|fantasy|glass|corporate|police"   — выбранная тема
+     data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   — выбранная тема
      data-shape="rect|square|circle"                                  — форма
      data-detail="simple|rich"                                        — детализация
    Классы на <body>: .custom (включены свои цвета), .has-bgimg (есть картинка фона),

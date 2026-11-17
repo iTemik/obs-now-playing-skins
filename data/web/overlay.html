@@ -10,7 +10,7 @@
      ?hideOnPause=0   — не прятать карточку на паузе (по умолчанию прячет)
      ?progress=0      — без полоски прогресса
      ?align=right     — прижать к правому краю
-     ?skin=nord       — скин: classic | nord | forest | fantasy | glass | corporate
+     ?skin=nord       — скин: classic | nord | forest | fantasy | glass | corporate | police | retro
      ?detail=rich     — подробный вариант скина (руны, орнаменты, анимация)
      ?scale=2         — отрисовка в 2 или 3 раза крупнее для чёткости (плагин уменьшает обратно)
      ?shape=square    — форма: rect (по умолчанию) | square | circle
@@ -152,6 +152,29 @@
   [data-skin="police"] { --panel: #0f2040; }
   [data-skin="police"][data-shape="circle"] .meta::before { box-shadow: inset 0 3px 0 #e3262f, inset 0 -8px 0 -4px #1f6bff; }
 
+  /* Ретровейв / синтвейв / аутран: закат, неоновая сетка, хромированный текст */
+  [data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --radius: 6px; --cover-radius: 4px; --panel: #1a0b33;
+    --font: "Segoe UI", "Bahnschrift", "Arial", sans-serif; }
+  [data-skin="retro"] .fill { background:
+      linear-gradient(180deg, transparent 62%, rgba(255, 60, 172, .35) 62.5%, transparent 64%),
+      repeating-linear-gradient(90deg, transparent 0 23px, rgba(255, 60, 172, .28) 23px 24px) bottom / 100% 36% no-repeat,
+      linear-gradient(180deg, #120428 0%, #2b0b4f 45%, #6a1466 78%, #b3246f 100%); }
+  [data-skin="retro"] .deco { border: 1.5px solid #ff3cac;
+    box-shadow: 0 0 8px rgba(255, 60, 172, .8), 0 0 22px rgba(255, 60, 172, .35), inset 0 0 10px rgba(45, 226, 255, .25); }
+  [data-skin="retro"] .card { box-shadow: 0 10px 30px rgba(20, 0, 40, .6); }
+  [data-skin="retro"] .label { letter-spacing: .3em; color: #2de2ff; text-shadow: 0 0 6px #2de2ff, 0 0 14px rgba(45, 226, 255, .6); }
+  [data-skin="retro"] .title { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
+    filter: drop-shadow(0 0 4px rgba(255, 60, 172, .9)); }
+  [data-skin="retro"] .title span { background: linear-gradient(180deg, #ffffff 0%, #ffe2fb 42%, #ff9bd9 50%, #ffd36b 58%, #ff7a3d 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  [data-skin="retro"] .artist { color: #ffc4f0; text-shadow: 0 1px 3px #12031f, 0 0 6px #12031f; }
+  [data-skin="retro"] .cover { box-shadow: 0 0 0 1.5px #2de2ff, 0 0 12px rgba(45, 226, 255, .7); }
+  [data-skin="retro"] .bar { border-radius: 0; }
+  [data-skin="retro"] .bar i { border-radius: 0; background: linear-gradient(90deg, #2de2ff, #ff3cac 60%, #ffd36b); box-shadow: 0 0 8px #ff3cac; }
+  [data-skin="retro"][data-shape="circle"] .ring { box-shadow: 0 0 0 2px #ff3cac, 0 0 26px rgba(255, 60, 172, .75), 0 0 60px rgba(45, 226, 255, .25); }
+  [data-skin="retro"][data-shape="circle"] .meta::before { background: linear-gradient(180deg, #2b0b4f, #6a1466); box-shadow: inset 0 0 0 1.5px #ff3cac, 0 0 16px rgba(255, 60, 172, .55); }
+  [data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
+
   /* Классика: цвет из палитры (?tint=) */
   [data-tint="blue"] { --accent: #2787f5; } [data-tint="red"] { --accent: #f2444b; }
   [data-tint="green"] { --accent: #2fc26b; } [data-tint="purple"] { --accent: #9b6bff; }
@@ -166,7 +189,7 @@
   [data-detail="rich"][data-skin="classic"] .art-classic, [data-detail="rich"][data-skin="nord"] .art-nord,
   [data-detail="rich"][data-skin="forest"] .art-forest, [data-detail="rich"][data-skin="fantasy"] .art-fantasy,
   [data-detail="rich"][data-skin="glass"] .art-glass, [data-detail="rich"][data-skin="corporate"] .art-corporate,
-  [data-detail="rich"][data-skin="police"] .art-police { display: block; }
+  [data-detail="rich"][data-skin="police"] .art-police, [data-detail="rich"][data-skin="retro"] .art-retro { display: block; }
   [data-detail="rich"] .card { min-height: 112px; }
 
   [data-detail="rich"][data-skin="nord"] .deco { background-image: none; border-color: #3c4147; }
@@ -178,6 +201,29 @@
   .art-nord .corner.tl { left: 0; top: 0; } .art-nord .corner.tr { right: 0; top: 0; transform: scaleX(-1); }
   .art-nord .corner.bl { left: 0; bottom: 0; transform: scaleY(-1); } .art-nord .corner.br { right: 0; bottom: 0; transform: scale(-1); }
   .art-nord .shield { right: 0; top: 50%; margin-top: -58px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+  [data-detail="rich"][data-skin="retro"] .fill { background: linear-gradient(180deg, #0d0322 0%, #24093f 40%, #5a1160 70%, #a51f6c 100%); }
+  .art-retro .stars { inset: 0 0 40% 0; opacity: .9; }
+  .art-retro .sun { right: 34px; bottom: 30%; width: 84px; height: 84px; border-radius: 50%;
+    background: linear-gradient(180deg, #ffe66b 0%, #ffae42 35%, #ff4f8b 70%, #c2238f 100%);
+    box-shadow: 0 0 24px rgba(255, 120, 120, .65), 0 0 60px rgba(255, 60, 172, .35);
+    -webkit-mask: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 68%, #000 68% 75%, transparent 75% 83%, #000 83% 88%, transparent 88%);
+    mask: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 68%, #000 68% 75%, transparent 75% 83%, #000 83% 88%, transparent 88%); }
+  .art-retro .hills { left: 0; right: 0; bottom: 30%; width: 100%; height: 34px; }
+  .art-retro .floor { left: -50%; right: -50%; bottom: 0; height: 30%; overflow: hidden;
+    background: linear-gradient(180deg, #2a0a46, #120326); }
+  .art-retro .floor i { position: absolute; left: 0; right: 0; top: 0; height: 300%; transform-origin: 50% 0;
+    transform: perspective(60px) rotateX(58deg);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 22px, #ff3cac 22px 23.5px),
+      repeating-linear-gradient(180deg, transparent 0 16px, #ff3cac 16px 17.5px);
+    filter: drop-shadow(0 0 3px #ff3cac); animation: grid-run 1.6s linear infinite; }
+  @keyframes grid-run { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 17.5px; } }
+  .art-retro .horizon { left: 0; right: 0; bottom: 30%; height: 2px; background: #ff9be4; box-shadow: 0 0 10px #ff3cac, 0 0 20px #ff3cac; }
+  .art-retro .scan { inset: 0; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  [data-detail="rich"][data-skin="retro"] .card { min-height: 124px; }
+  [data-detail="rich"][data-skin="retro"] .meta { padding-right: 112px; }
+  [data-shape="square"] .art-retro .sun { top: 22px; bottom: auto; right: 20px; width: 64px; height: 64px; }
+  [data-shape="square"] .art-retro .hills, [data-shape="square"] .art-retro .horizon, [data-shape="square"] .art-retro .floor, [data-shape="square"] .art-retro .stars { display: none; }
   .ring .rim { display: none; position: absolute; left: -12px; top: -12px; pointer-events: none; }
 
   .art-forest .treeline { left: 0; bottom: 0; opacity: .55; }
@@ -334,6 +380,15 @@
         <path d="M28 12 L31.5 21.5 L41.5 21.8 L33.6 28 L36.4 37.7 L28 32 L19.6 37.7 L22.4 28 L14.5 21.8 L24.5 21.5 Z" fill="url(#pgold)" stroke="#5c430c" stroke-width=".7"/>
         <circle cx="28" cy="27" r="3" fill="#1a3466"/></svg>
     </div>
+    <div class="art art-retro" aria-hidden="true">
+      <!-- Звёзды, полосатое солнце, неоновые горы, бегущая сетка, линии развёртки -->
+      <svg class="stars" width="100%" height="100%"><g fill="#fff"><circle cx="8%" cy="18%" r="0.8"/><circle cx="22%" cy="40%" r="0.6"/><circle cx="35%" cy="12%" r="1"/><circle cx="47%" cy="55%" r="0.7"/><circle cx="58%" cy="22%" r="0.9"/><circle cx="66%" cy="48%" r="0.6"/><circle cx="74%" cy="10%" r="0.8"/><circle cx="88%" cy="30%" r="0.7"/><circle cx="95%" cy="58%" r="0.6"/><circle cx="14%" cy="62%" r="0.5"/><circle cx="52%" cy="8%" r="0.6"/><circle cx="81%" cy="64%" r="0.5"/></g></svg>
+      <i class="sun"></i>
+      <svg class="hills" viewBox="0 0 440 34" preserveAspectRatio="none"><path d="M0 34 L30 20 L58 28 L96 6 L130 26 L160 16 L196 30 L232 12 L262 24 L300 4 L338 26 L372 14 L404 28 L440 18 L440 34 Z" fill="#1b0636"/><path d="M0 34 L30 20 L58 28 L96 6 L130 26 L160 16 L196 30 L232 12 L262 24 L300 4 L338 26 L372 14 L404 28 L440 18" fill="none" stroke="#2de2ff" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="floor"><i></i></div>
+      <i class="horizon"></i>
+      <i class="scan"></i>
+    </div>
     <div class="ring" id="ring"><svg class='rim' viewBox='-132 -132 264 264' width='264' height='264'><defs><radialGradient id='nrv2' cx='.35' cy='.35' r='.7'><stop offset='0' stop-color='#f4f6f8'/><stop offset='1' stop-color='#4b5158'/></radialGradient></defs><circle r='126' fill='none' stroke='#3c4147' stroke-width='12'/><circle r='132' fill='none' stroke='#101214' stroke-width='1.2'/><circle r='120.5' fill='none' stroke='#9c7434' stroke-width='1.4'/><circle r='131' fill='none' stroke='#6d747c' stroke-width='.8' opacity='.8'/><circle cx='126' cy='0' r='2.6' fill='url(#nrv2)'/><circle cx='116.41' cy='48.22' r='2.6' fill='url(#nrv2)'/><circle cx='89.1' cy='89.1' r='2.6' fill='url(#nrv2)'/><circle cx='48.22' cy='116.41' r='2.6' fill='url(#nrv2)'/><circle cx='0' cy='126' r='2.6' fill='url(#nrv2)'/><circle cx='-48.22' cy='116.41' r='2.6' fill='url(#nrv2)'/><circle cx='-89.1' cy='89.1' r='2.6' fill='url(#nrv2)'/><circle cx='-116.41' cy='48.22' r='2.6' fill='url(#nrv2)'/><circle cx='-126' cy='0' r='2.6' fill='url(#nrv2)'/><circle cx='-116.41' cy='-48.22' r='2.6' fill='url(#nrv2)'/><circle cx='-89.1' cy='-89.1' r='2.6' fill='url(#nrv2)'/><circle cx='-48.22' cy='-116.41' r='2.6' fill='url(#nrv2)'/><circle cx='-0' cy='-126' r='2.6' fill='url(#nrv2)'/><circle cx='48.22' cy='-116.41' r='2.6' fill='url(#nrv2)'/><circle cx='89.1' cy='-89.1' r='2.6' fill='url(#nrv2)'/><circle cx='116.41' cy='-48.22' r='2.6' fill='url(#nrv2)'/></svg></div>
     <img class="cover" id="cover" alt="">
     <div class="meta">
@@ -352,7 +407,7 @@
   if (q.get('align') === 'right') document.body.classList.add('right');
   const root = document.documentElement;
   const hex = (name) => { const v = (q.get(name) || '').replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
-  const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police'];
+  const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'];
   const TINTS = ['blue', 'red', 'green', 'purple', 'orange', 'pink', 'teal', 'gold'];
   root.dataset.skin = SKINS.includes(q.get('skin')) ? q.get('skin') : 'classic';
   root.dataset.detail = q.get('detail') === 'rich' ? 'rich' : 'simple';
