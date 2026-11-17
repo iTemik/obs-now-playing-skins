@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VK Музыка → OBS (now playing)
 // @namespace    vk-obs-music
-// @version      0.2.0
+// @version      0.2.1
 // @description  Отправляет текущий трек (VK Музыка, Яндекс Музыка, Spotify) в плагин OBS и принимает команды play/pause/next/prev/search из панели OBS.
 // @match        https://vk.ru/*
 // @match        https://vk.com/*
@@ -62,8 +62,13 @@
       host: /^open\.spotify\.com$/,
       mediaTags: ['AUDIO', 'VIDEO'],   // веб-плеер Spotify играет через скрытый <video>
       searchUrl: (q) => location.origin + '/search/' + encodeURIComponent(q),
+      // Только внутри основной области страницы: в боковой панели «Моя медиатека»
+      // тоже есть кнопки play (data-testid="play-button"), и клик по ним включал плейлист.
+      resultScope: ['main', '[data-testid="main-view-container"]', '.main-view-container'],
       firstResult: ['[data-testid="top-result-card"] [data-testid="play-button"]',
-        '[data-testid="tracklist-row"] button', '[data-testid="play-button"]'],
+        '[data-testid="top-result-card"] button[aria-label]',
+        '[data-testid="tracklist-row"] button[aria-label^="Play"]',
+        '[data-testid="tracklist-row"] button[aria-label^="Воспроизвести"]'],
       next: ['[data-testid="control-button-skip-forward"]'],
       prev: ['[data-testid="control-button-skip-back"]'],
       toggle: ['[data-testid="control-button-playpause"]'],
@@ -182,10 +187,15 @@
     if (typeof h !== 'function') return false;
     try { h({ action: name }); return true; } catch (e) { log('handler error', name, e); return false; }
   }
-  function clickFirst(selectors) {
+  function clickFirst(selectors, scopes) {
+    const roots = scopes && scopes.length
+      ? scopes.map((s) => document.querySelector(s)).filter(Boolean)
+      : [document];
     for (const s of selectors) {
-      const el = document.querySelector(s);
-      if (el) { el.click(); return true; }
+      for (const root of roots) {
+        const el = root.querySelector(s);
+        if (el) { el.click(); return true; }
+      }
     }
     return false;
   }
@@ -230,7 +240,7 @@
     let tries = 0;
     const iv = setInterval(() => {
       tries++;
-      const ok = clickFirst(SERVICE.firstResult);
+      const ok = clickFirst(SERVICE.firstResult, SERVICE.resultScope);
       if (ok || tries > 40) {
         clearInterval(iv);
         try { sessionStorage.removeItem('obsmusic_autoplay'); } catch (e) {}
