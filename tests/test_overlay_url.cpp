@@ -72,9 +72,14 @@ TEST(shapes)
 	o.shape = "x&demo=1";
 	CHECK(overlay_url(o, 1).find("shape=") == std::string::npos);
 	CHECK_EQ(shape_size("rect").width, 480);
-	CHECK_EQ(shape_size("square").height, 300);
-	CHECK_EQ(shape_size("circle").height, 380);
-	CHECK_EQ(shape_size("bad").height, 130);
+	CHECK_EQ(shape_size("square").height, 320);
+	CHECK_EQ(shape_size("circle").height, 390);
+	CHECK_EQ(shape_size("bad").height, 170);
+	CHECK_EQ(fix_old_height("rect", 130), 170);
+	CHECK_EQ(fix_old_height("square", 300), 320);
+	CHECK_EQ(fix_old_height("circle", 380), 390);
+	CHECK_EQ(fix_old_height("rect", 300), 300); // set by hand: kept
+	CHECK_EQ(fix_old_height("circle", 130), 130);
 }
 
 TEST(themes)

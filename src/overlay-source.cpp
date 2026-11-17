@@ -259,6 +259,10 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	ctx->self = source;
 	ctx->bg_id = next_bg_id++;
 	ctx->scale = source_scale(settings);
+	int h = (int)obs_data_get_int(settings, "height");
+	int fixed = fix_old_height(source_theme(settings).shape, h);
+	if (fixed != h)
+		obs_data_set_int(settings, "height", fixed);
 	update_background(ctx, settings);
 	update_skin_css(ctx, source_theme(settings));
 	obs_data_t *bs = obs_data_create();
@@ -317,7 +321,7 @@ static void src_enum_sources(void *data, obs_source_enum_proc_t cb, void *param)
 static void src_defaults(obs_data_t *s)
 {
 	obs_data_set_default_int(s, "width", 480);
-	obs_data_set_default_int(s, "height", 130);
+	obs_data_set_default_int(s, "height", 170);
 	obs_data_set_default_bool(s, "hide_on_pause", true);
 	obs_data_set_default_bool(s, "show_progress", true);
 	obs_data_set_default_string(s, "align", "left");

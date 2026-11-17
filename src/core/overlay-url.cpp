@@ -27,10 +27,19 @@ Size shape_size(const std::string &shape)
 {
 	std::string s = normalize_shape(shape);
 	if (s == "square")
-		return {300, 300};
+		return {300, 320};
 	if (s == "circle")
-		return {300, 380};
-	return {480, 130};
+		return {300, 390};
+	return {480, 170};
+}
+
+int fix_old_height(const std::string &shape, int height)
+{
+	// Up to 0.14.1 the sizes were 480x130, 300x300 and 300x380: too small for the detailed
+	// skins and the card shadow, so the bottom edge was cut off.
+	std::string s = normalize_shape(shape);
+	int old = s == "square" ? 300 : s == "circle" ? 380 : 130;
+	return height == old ? shape_size(s).height : height;
 }
 
 Theme parse_theme(const std::string &theme)

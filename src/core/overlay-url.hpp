@@ -22,6 +22,8 @@ struct Size {
 	int width, height;
 };
 Size shape_size(const std::string &shape);
+// The old default height of the shape becomes the new one; any other height is kept.
+int fix_old_height(const std::string &shape, int height);
 
 // A theme is a skin plus a shape, as one choice in the source properties:
 // "nord" (rectangle), "nord+square", "nord+circle".
