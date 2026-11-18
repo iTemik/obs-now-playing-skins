@@ -270,6 +270,18 @@
   [data-shape="square"] .art-police .beam, [data-shape="square"] .art-police .stripes { display: none; }
   [data-shape="square"] .art-police .badge { top: 18px; margin-top: 0; }
   [data-detail="rich"] .meta { padding-right: 34px; }
+  /* Corporate+: бегущий биржевой график (два одинаковых периода, сдвиг на период). Classic+: нота качает в ритм. */
+  .art-corporate .stock { right: 12px; bottom: 30px; width: 74px; height: 56px; overflow: hidden; }
+  .stock .tape { animation: stock-run 6s linear infinite; }
+  .stock .line { fill: none; stroke: #0b5bd3; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .stock .base { stroke: #0b5bd3; stroke-width: .6; stroke-dasharray: 2 2; opacity: .5; }
+  @keyframes stock-run { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+  .art-classic .note { right: 18px; top: 50%; width: 46px; height: 46px; margin-top: -30px; overflow: visible; color: var(--accent); }
+  .note .n { transform-box: view-box; transform-origin: 24px 26px; }
+  .note .n { animation: note-pump .5s cubic-bezier(.3,0,.3,1) infinite; }
+  @keyframes note-pump { 0% { transform: scale(1.18) rotate(-4deg); } 35% { transform: scale(.95); } 100% { transform: scale(1); } }
+  [data-detail="rich"][data-skin="corporate"] .meta, [data-detail="rich"][data-skin="classic"] .meta { padding-right: 78px; }
+
   [data-detail="rich"][data-skin="nord"] .meta { padding-right: 96px; }
 
   /* Форма (?shape=): rect — как есть; square — обложка на весь квадрат, текст поверх снизу;
@@ -289,6 +301,8 @@
   [data-shape="square"] .art .moon, [data-shape="square"] .art .fern,
   [data-shape="square"] .art .drops, [data-shape="square"] .art .treeline { display: none; }
   [data-shape="square"] .art-nord .planks, [data-shape="square"] .art-nord .rune-band { display: none; }
+  [data-shape="square"] .art-corporate .stock { top: 24px; bottom: auto; right: 14px; width: 84px; height: 50px; border-radius: 6px; background: rgba(255,255,255,.88); box-shadow: 0 2px 8px rgba(11,35,80,.25); }
+  [data-shape="square"] .art-classic .note { top: 20px; margin-top: 0; right: 16px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
   [data-shape="square"] .art-nord .shield { top: 18px; right: 6px; margin-top: 0; width: 72px; height: 72px; }
   [data-shape="square"][data-skin="nord"] .deco { box-shadow: inset 0 0 0 1px #9c7434, inset 0 0 0 3px rgba(0,0,0,.55); }
 
@@ -365,12 +379,15 @@
       <svg class="grid" width="100%" height="100%"><defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0 H0 V12" fill="none" stroke="#0b5bd3" stroke-width=".4" opacity=".35"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/></svg>
       <i class="topline"></i>
       <svg class="dots" width="30" height="8"><circle cx="4" cy="4" r="2.4" fill="#0b5bd3"/><circle cx="14" cy="4" r="2.4" fill="#7aa7ea"/><circle cx="24" cy="4" r="2.4" fill="#c9d9f3"/></svg>
+      <svg class="stock" viewBox="0 0 120 60" preserveAspectRatio="none"><defs><linearGradient id="stockfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5bd3" stop-opacity=".3"/><stop offset="1" stop-color="#0b5bd3" stop-opacity="0"/></linearGradient></defs>
+        <line class="base" x1="0" y1="32.0" x2="120" y2="32.0"/><g class="tape"><path class="area" fill="url(#stockfill)" d="M0 32.0 L4 24.9 L8 23.4 L12 19.7 L16 21.1 L20 22.0 L24 18.5 L28 18.3 L32 23.6 L36 16.2 L40 12.7 L44 15.9 L48 10.4 L52 14.4 L56 14.7 L60 20.7 L64 21.7 L68 29.6 L72 33.8 L76 31.5 L80 32.5 L84 30.9 L88 25.9 L92 32.8 L96 34.1 L100 35.2 L104 35.9 L108 43.8 L112 39.7 L116 38.4 L120 32.0 L124 24.9 L128 23.4 L132 19.7 L136 21.1 L140 22.0 L144 18.5 L148 18.3 L152 23.6 L156 16.2 L160 12.7 L164 15.9 L168 10.4 L172 14.4 L176 14.7 L180 20.7 L184 21.7 L188 29.6 L192 33.8 L196 31.5 L200 32.5 L204 30.9 L208 25.9 L212 32.8 L216 34.1 L220 35.2 L224 35.9 L228 43.8 L232 39.7 L236 38.4 L240 32.0 L240 60 L0 60 Z"/><path class="line" d="M0 32.0 L4 24.9 L8 23.4 L12 19.7 L16 21.1 L20 22.0 L24 18.5 L28 18.3 L32 23.6 L36 16.2 L40 12.7 L44 15.9 L48 10.4 L52 14.4 L56 14.7 L60 20.7 L64 21.7 L68 29.6 L72 33.8 L76 31.5 L80 32.5 L84 30.9 L88 25.9 L92 32.8 L96 34.1 L100 35.2 L104 35.9 L108 43.8 L112 39.7 L116 38.4 L120 32.0 L124 24.9 L128 23.4 L132 19.7 L136 21.1 L140 22.0 L144 18.5 L148 18.3 L152 23.6 L156 16.2 L160 12.7 L164 15.9 L168 10.4 L172 14.4 L176 14.7 L180 20.7 L184 21.7 L188 29.6 L192 33.8 L196 31.5 L200 32.5 L204 30.9 L208 25.9 L212 32.8 L216 34.1 L220 35.2 L224 35.9 L228 43.8 L232 39.7 L236 38.4 L240 32.0"/></g></svg>
     </div>
     <div class="art art-classic" aria-hidden="true">
       <!-- Свечение и тонкие линии -->
       <i class="glow"></i>
       <svg class="waves" viewBox="0 0 200 100" preserveAspectRatio="none"><g stroke-width="1" opacity=".35">
         <path d="M0 70 C40 40 80 90 120 55 S180 30 200 45"/><path d="M0 78 C40 50 80 98 120 63 S180 38 200 53" opacity=".7"/><path d="M0 86 C40 60 80 104 120 71 S180 46 200 61" opacity=".45"/></g></svg>
+          <svg class="note" viewBox="0 0 48 48"><g class="n" fill="currentColor"><path d="M17 10 L41 4 V33 h-4 V12 L21 17 V39 h-4 Z"/><ellipse cx="13" cy="39" rx="6.5" ry="5" transform="rotate(-20 13 39)"/><ellipse cx="33" cy="33" rx="6.5" ry="5" transform="rotate(-20 33 33)"/></g></svg>
     </div>
     <div class="art art-police" aria-hidden="true">
       <!-- Мигалка, отсветы, диагональная штриховка, звезда-жетон (без настоящих гербов и надписей) -->
