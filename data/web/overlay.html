@@ -301,7 +301,7 @@
   [data-shape="square"] .art .moon, [data-shape="square"] .art .fern,
   [data-shape="square"] .art .drops, [data-shape="square"] .art .treeline { display: none; }
   [data-shape="square"] .art-nord .planks, [data-shape="square"] .art-nord .rune-band { display: none; }
-  [data-shape="square"] .art-corporate .stock { top: 24px; bottom: auto; right: 14px; width: 84px; height: 50px; border-radius: 6px; background: rgba(255,255,255,.88); box-shadow: 0 2px 8px rgba(11,35,80,.25); }
+  [data-shape="square"] .art-corporate .stock { display: none; }
   [data-shape="square"] .art-classic .note { top: 20px; margin-top: 0; right: 16px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
   [data-shape="square"] .art-nord .shield { top: 18px; right: 6px; margin-top: 0; width: 72px; height: 72px; }
   [data-shape="square"][data-skin="nord"] .deco { box-shadow: inset 0 0 0 1px #9c7434, inset 0 0 0 3px rgba(0,0,0,.55); }
@@ -309,6 +309,12 @@
   [data-shape="circle"] .card { width: 268px; min-height: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: none; border-radius: 0; }
   [data-shape="circle"] .fill, [data-shape="circle"] .bgimg, [data-shape="circle"] .art, [data-shape="circle"] .deco { display: none !important; }
   [data-shape="circle"] .ring { display: block; }
+  /* Forest+ в круге: только светлячки, поверх обложки */
+  [data-detail="rich"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }
+  [data-shape="circle"] .art-forest > :not(.fly) { display: none; }
+  [data-shape="circle"] .art-forest .fly { width: 5px; height: 5px; box-shadow: 0 0 10px 4px rgba(246,243,154,.65); }
+  [data-shape="circle"] .art-forest .f1 { left: 52px; right: auto; top: 46px; } [data-shape="circle"] .art-forest .f2 { left: 196px; right: auto; top: 70px; }
+  [data-shape="circle"] .art-forest .f3 { left: 70px; right: auto; top: 178px; } [data-shape="circle"] .art-forest .f4 { left: 184px; right: auto; top: 196px; }
   .ring { display: none; position: relative; width: 240px; height: 240px; flex: none; border-radius: 50%; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
   .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
     background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0);
