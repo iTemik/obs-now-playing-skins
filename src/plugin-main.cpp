@@ -28,6 +28,7 @@ bool obs_module_load(void)
 	vkmusic::start_system_media();
 	vkmusic::register_overlay_source();
 	vkmusic::register_dock();
+	vkmusic::register_tint_icons();
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
 	return true;
 }

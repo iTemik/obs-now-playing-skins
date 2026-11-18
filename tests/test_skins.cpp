@@ -28,6 +28,13 @@ TEST(meta)
 	SkinMeta m = parse_skin_meta("/* name: Неон\n   base: nord */\n.card{}", "neon");
 	CHECK_EQ(m.title, std::string("Неон"));
 	CHECK_EQ(m.base, std::string("nord"));
+	CHECK(!m.detailed);
+	m = parse_skin_meta("/* base: retro+ */", "x");
+	CHECK_EQ(m.base, std::string("retro"));
+	CHECK(m.detailed);
+	m = parse_skin_meta("/* base: evil+ */", "x");
+	CHECK_EQ(m.base, std::string("classic"));
+	CHECK(!m.detailed);
 	m = parse_skin_meta(".card{} /* name: Late */", "file");
 	CHECK_EQ(m.title, std::string("file"));
 	CHECK_EQ(m.base, std::string("classic"));

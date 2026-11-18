@@ -41,6 +41,21 @@ Theme parse_theme(const std::string &theme);
 std::string theme_id(const std::string &skin, const std::string &shape);
 std::string user_theme_id(const std::string &user_skin, const std::string &shape);
 
+// Since 0.16 the "Theme" list is a skin plus its detail level, and the shape is a separate list:
+// "classic" (simple), "classic+" (detailed), "user:Neon" (own skin; its header picks the detail).
+// The 0.11-0.15 "theme" (skin + shape) and the "detail" setting are migrated with legacy_style().
+struct Style {
+	std::string skin = "classic";
+	bool detailed = false;
+	std::string user_skin;
+};
+Style parse_style(const std::string &style);
+std::string style_id(const std::string &skin, bool detailed);
+std::string user_style_id(const std::string &user_skin);
+std::string style_id(const Style &s);
+// The 0.11-0.15 theme ("nord+circle", "user:Neon+square") plus the old "detail" value.
+Style legacy_style(const Theme &theme, const std::string &detail);
+
 // Returns `skin` if it is one of kSkins, otherwise "classic".
 std::string normalize_skin(const std::string &skin);
 

@@ -167,6 +167,37 @@ TEST(user_themes)
 	CHECK(parse_theme("nord+circle").user_skin.empty());
 }
 
+TEST(styles)
+{
+	Style s = parse_style("nord+");
+	CHECK_EQ(s.skin, std::string("nord"));
+	CHECK(s.detailed);
+	s = parse_style("nord");
+	CHECK(!s.detailed);
+	s = parse_style("evil+");
+	CHECK_EQ(s.skin, std::string("classic"));
+	CHECK(!s.detailed);
+	CHECK(parse_style("+").skin == "classic" && !parse_style("+").detailed);
+	CHECK_EQ(parse_style("user:Neon").user_skin, std::string("Neon"));
+	CHECK(parse_style("user:../x").user_skin.empty());
+	for (const char *sk : kSkins)
+		for (bool d : {false, true}) {
+			Style r = parse_style(style_id(sk, d));
+			CHECK_EQ(r.skin, std::string(sk));
+			CHECK_EQ(r.detailed, d);
+		}
+	CHECK_EQ(style_id(parse_style("user:Neon")), std::string("user:Neon"));
+}
+
+TEST(legacy_styles)
+{
+	Style s = legacy_style(parse_theme("nord+circle"), "rich");
+	CHECK_EQ(style_id(s), std::string("nord+"));
+	CHECK_EQ(style_id(legacy_style(parse_theme("glass+square"), "simple")), std::string("glass"));
+	CHECK_EQ(style_id(legacy_style(parse_theme("user:Neon+circle"), "rich")), std::string("user:Neon"));
+	CHECK_EQ(style_id(legacy_style(parse_theme(""), "")), std::string("classic"));
+}
+
 TEST(hex)
 {
 	CHECK_EQ(abgr_hex(0xFFF58727), std::string("2787f5"));

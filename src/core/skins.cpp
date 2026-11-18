@@ -89,7 +89,12 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 			if (ok)
 				m.title = value;
 		} else if (key == "base") {
+			m.detailed = !value.empty() && value.back() == '+';
+			if (m.detailed)
+				value.pop_back();
 			m.base = normalize_skin(value);
+			if (m.base != value)
+				m.detailed = false;
 		}
 	}
 	return m;

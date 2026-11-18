@@ -71,6 +71,50 @@ std::string user_theme_id(const std::string &user_skin, const std::string &shape
 	return "user:" + user_skin + (sh == "rect" ? "" : "+" + sh);
 }
 
+Style parse_style(const std::string &style)
+{
+	Style s;
+	if (style.rfind("user:", 0) == 0) {
+		std::string name = style.substr(5);
+		if (is_valid_skin_name(name))
+			s.user_skin = name;
+		return s;
+	}
+	std::string skin = style;
+	if (!skin.empty() && skin.back() == '+') {
+		s.detailed = true;
+		skin.pop_back();
+	}
+	s.skin = normalize_skin(skin);
+	if (s.skin != skin)
+		s.detailed = false; // unknown skin: plain classic
+	return s;
+}
+
+std::string style_id(const std::string &skin, bool detailed)
+{
+	return normalize_skin(skin) + (detailed ? "+" : "");
+}
+
+std::string user_style_id(const std::string &user_skin)
+{
+	return "user:" + user_skin;
+}
+
+std::string style_id(const Style &s)
+{
+	return s.user_skin.empty() ? style_id(s.skin, s.detailed) : user_style_id(s.user_skin);
+}
+
+Style legacy_style(const Theme &theme, const std::string &detail)
+{
+	Style s;
+	s.skin = normalize_skin(theme.skin);
+	s.user_skin = theme.user_skin;
+	s.detailed = s.user_skin.empty() && detail == "rich";
+	return s;
+}
+
 std::string abgr_hex(uint32_t c)
 {
 	char hex[8];

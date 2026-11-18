@@ -25,6 +25,7 @@ std::string skin_name_from_file(const std::string &file_name);
 struct SkinMeta {
 	std::string title;
 	std::string base = "classic";
+	bool detailed = false; // "base: nord+" draws on the detailed variant
 };
 SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name);
 
