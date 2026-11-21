@@ -4,6 +4,22 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.21.0 — 2026-11-21
+- Audio visualizer: a new "Audio visualizer" checkbox in the source properties. It moves to the sound
+  in one of four styles: spectrum bars (bass, mids, highs), smooth waves, a waveform line (pulse) and
+  a spectrogram (frequency over time, colored by a gradient from the theme's accent color).
+- Placement follows the shape: right of the text in the rectangle, a strip above the text in the
+  square, rays around the cover (like a sun) in the circle. Turning it on in the circle raises the
+  default source height from 390 to 420 so the rays fit (a height set by hand is kept).
+- Sound source: the browser source cannot hear the sound, so the plugin taps an OBS audio source
+  ("Visualizer listens to": Desktop audio by default, or any source with sound, for example an
+  Application Audio Capture of the browser so that game sounds do not move it). It computes 64
+  spectrum bands (FFT, 40 Hz–16 kHz) and a short waveform and streams them to the overlay as
+  server-sent events at `/api/audio?id=…`, about 50 times a second. Muted Desktop audio stops the
+  visualizer; a source picked by hand is followed even when muted.
+- The demo card shows the visualizer with made-up music when no sound comes.
+- Classic+: the pumping note is removed. Corporate+: the scrolling stock chart is removed.
+
 ## 0.20.0 — 2026-11-21
 - The overlay card follows the OBS UI language: "Now playing" in English, "Сейчас играет" when OBS
   is in Russian (`?lang=ru`, passed by the plugin). The service name "Yandex Music" is shown as

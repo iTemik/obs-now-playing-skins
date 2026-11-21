@@ -29,9 +29,13 @@ function el() {
 
 // Runs the page with ?query and a /api/state response; returns the fake DOM after one poll.
 async function run(query, state, { status = 200 } = {}) {
-  const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg'];
+  const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg', 'meta', 'ring', 'viz'];
   const els = Object.fromEntries(ids.map((id) => [id, el()]));
   for (const id of ['title', 'artist']) els[id].firstElementChild = el();
+  const moved = [];
+  els.meta.insertBefore = (child) => moved.push(['meta', child]);
+  els.ring.appendChild = (child) => moved.push(['ring', child]);
+  const sources = [];
   const root = el();
   const body = el();
   const fetches = [];
@@ -48,13 +52,14 @@ async function run(query, state, { status = 200 } = {}) {
       fetches.push({ url, opts });
       return { ok: status === 200, json: async () => state };
     },
+    EventSource: function (url) { sources.push(url); this.close = () => {}; },
     isFinite,
     Math,
   };
   vm.createContext(ctx);
   vm.runInContext(script, ctx);
   if (!query.includes('demo=1')) await done;
-  return { els, root, body, fetches };
+  return { els, root, body, fetches, sources, moved };
 }
 
 const track = (over = {}) => ({
@@ -298,4 +303,37 @@ test('CSS loads nothing from other hosts', () => {
   for (const m of style.matchAll(/url\(\s*["']?([^"')]*)/g))
     assert.ok(m[1].startsWith('data:image/svg+xml,'), m[1]);
   assert.ok(!/@import|@font-face/.test(style));
+});
+
+test('visualizer is off unless asked', async () => {
+  const { root, sources } = await run('?x=1', track());
+  assert.equal(root.dataset.viz, undefined);
+  assert.equal(sources.length, 0);
+});
+
+test('visualizer streams only from same-origin /api/audio', async () => {
+  const { root, sources, moved } = await run('?x=1&viz=bars&vizid=4', track());
+  assert.equal(root.dataset.viz, 'bars');
+  assert.deepEqual(sources, ['/api/audio?id=4']);
+  assert.equal(moved.length, 0); // rectangle: stays right of the text
+  const line = await run('?x=1&viz=line&vizid=12&shape=circle', track());
+  assert.deepEqual(line.sources, ['/api/audio?id=12&wave=1']);
+  assert.equal(line.moved[0][0], 'ring');
+  const sq = await run('?x=1&viz=spectrogram&vizid=1&shape=square', track());
+  assert.equal(sq.moved[0][0], 'meta');
+});
+
+test('visualizer ignores bad parameters', async () => {
+  for (const qs of ['?x=1&viz=bars', '?x=1&viz=bars&vizid=1%26evil', '?x=1&viz=bars&vizid=http://evil.example',
+    '?x=1&viz=<b>&vizid=1', '?x=1&viz=bars&vizid=1234567890']) {
+    const { root, sources } = await run(qs, track());
+    assert.equal(root.dataset.viz, undefined, qs);
+    assert.equal(sources.length, 0, qs);
+  }
+});
+
+test('demo card shows the visualizer without a stream', async () => {
+  const { root, sources } = await run('?x=1&demo=1&viz=wave', track());
+  assert.equal(root.dataset.viz, 'wave');
+  assert.equal(sources.length, 0);
 });

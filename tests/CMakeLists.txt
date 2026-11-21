@@ -18,6 +18,7 @@ set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 add_library(
   vkm_core
   STATIC
+  ${ROOT}/src/core/audio-viz.cpp
   ${ROOT}/src/core/http-server.cpp
   ${ROOT}/src/core/json.cpp
   ${ROOT}/src/core/media-util.cpp
@@ -45,7 +46,7 @@ else()
 endif()
 
 enable_testing()
-foreach(name json media_util overlay_url skins state http_server)
+foreach(name json media_util overlay_url skins state http_server audio_viz)
   add_executable(test_${name} test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE vkm_core)
   add_test(NAME ${name} COMMAND test_${name})

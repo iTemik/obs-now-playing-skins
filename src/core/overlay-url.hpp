@@ -22,11 +22,12 @@ constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};
 // Widget shapes: rect (card), square (cover fills the card), circle (round cover, text below).
 constexpr const char *kShapes[] = {"rect", "square", "circle"};
 std::string normalize_shape(const std::string &shape);
-// Browser source size that fits the shape: {width, height}.
+// Browser source size that fits the shape: {width, height}. The circle with the visualizer is
+// taller: the rays around the cover need room above and below it.
 struct Size {
 	int width, height;
 };
-Size shape_size(const std::string &shape);
+Size shape_size(const std::string &shape, bool viz = false);
 // The old default height of the shape becomes the new one; any other height is kept.
 int fix_old_height(const std::string &shape, int height);
 
@@ -88,6 +89,10 @@ struct OverlayOptions {
 	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
 	int bg_zoom = 100;         // percent, 100..400
 	std::string tint = "blue"; // classic skin only
+	// Audio visualizer: style from kVizStyles (audio-viz.hpp), empty = off. `viz_id` is the
+	// source's key in AudioRegistry; the page reads /api/audio?id=<viz_id>.
+	std::string viz;
+	int viz_id = 0;
 };
 
 // "rrggbb" from an OBS color (alpha ignored).

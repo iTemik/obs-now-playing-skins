@@ -21,7 +21,9 @@ The plugin runs inside OBS on the streamer's PC (Windows). It:
   browsers and player apps, and sends play / pause / next / previous **only when the streamer
   clicks the OBS dock buttons**;
 - runs a small **read-only HTTP server on `127.0.0.1:8765`** so the OBS browser source can show
-  the overlay page (`/overlay`, `/api/state`, `/cover`);
+  the overlay page (`/overlay`, `/api/state`, `/api/audio`, `/cover`);
+- when the audio visualizer is on, **listens to one OBS audio source** (Desktop Audio or the one the
+  streamer picked) inside OBS and turns it into spectrum bands for the overlay;
 - stores its settings (the selected player and the players hidden from "Auto") in the OBS plugin
   config folder.
 
@@ -40,6 +42,7 @@ outside its own folders, and has no telemetry.
 | A malicious "cover" served as HTML/SVG | Cover type is detected from the bytes (PNG/JPEG/GIF/WebP/BMP only), `nosniff`, `CSP: sandbox`; the overlay loads covers only from `/cover`. |
 | Reading files through the background image | The server never takes a path. The plugin reads only the file the streamer picked in the source properties, checks it is an image (≤ 10 MB) and serves it from memory under a numeric id, with `nosniff` and `CSP: sandbox`. |
 | Own skin CSS files | Only `*.css` files directly in the user's skins folder (OBS plugin_config) and the plugin's `data/skins` are read; names are validated (no separators, `..`, `+`, control characters), ≤ 256 KB, no NUL bytes. The CSS goes into the browser source's own CSS setting; the server never serves files. The overlay CSP still blocks external images, fonts and connections, so a shared skin cannot load remote content or track viewers. CSS cannot run scripts. |
+| A website listens to your audio through the visualizer | `/api/audio` has the same Host / Origin / `Sec-Fetch-Site` checks and no CORS. It exists only while a source has the visualizer on, is addressed by that source's numeric id, and sends 64 spectrum bands about 50 times a second; the waveform (only for the "line" style) is 128 averaged points of about 10 ms out of every 20 ms, not a recording. Nothing is stored. |
 | Another program takes over port 8765 | Exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows). If the port is already taken, the plugin logs an error and the overlay stays empty. |
 | Slow or huge requests | 5 s timeouts, 1 KB body limit, bounded player / command / cover storage. |
 

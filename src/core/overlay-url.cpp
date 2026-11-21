@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Artem
 #include "overlay-url.hpp"
 
+#include "audio-viz.hpp"
 #include "skins.hpp"
 
 #include <algorithm>
@@ -25,13 +26,13 @@ std::string normalize_shape(const std::string &shape)
 	return "rect";
 }
 
-Size shape_size(const std::string &shape)
+Size shape_size(const std::string &shape, bool viz)
 {
 	std::string s = normalize_shape(shape);
 	if (s == "square")
 		return {300, 320};
 	if (s == "circle")
-		return {300, 390};
+		return {300, viz ? 420 : 390};
 	return {480, 170};
 }
 
@@ -172,6 +173,8 @@ std::string overlay_url(const OverlayOptions &o, int port)
 			if (o.tint == t && o.tint != "blue")
 				url += "&tint=" + o.tint;
 	}
+	if (!o.viz.empty() && o.viz_id > 0)
+		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);
 	return url;
 }
 

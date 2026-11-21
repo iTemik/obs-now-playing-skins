@@ -38,6 +38,14 @@ In the properties of the "Music: now playing" source:
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.
+- **Audio visualizer** (on/off), moving to the sound, in four styles: spectrum bars (bass, mids,
+  highs), smooth waves, a waveform line (pulse) and a spectrogram (frequency over time, colored by a
+  gradient). Placement follows the shape: right of the text in the rectangle, a strip above the text
+  in the square, rays around the cover (like a sun) in the circle. The browser source cannot hear the
+  sound itself, so the plugin listens to an OBS audio source (Desktop audio by default), computes the
+  spectrum and sends it to the overlay at `/api/audio`. Desktop audio also contains the game and
+  alerts; for music only, add an "Application Audio Capture" source for the browser or player and pick
+  it in "Visualizer listens to" (it may stay muted in the mixer so the music is not heard twice).
 - **Background image:** PNG, JPEG, GIF, WebP or BMP up to 10 MB; remove it with a button, choose the
   layout (fill, fit, stretch, tile), move and zoom it. The plugin reads only the chosen file and serves
   it to the overlay from memory at `/background?id=…`; the server accepts no file paths.

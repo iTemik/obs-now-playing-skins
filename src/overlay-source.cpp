@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Artem
 // "VK Music: now playing" source. Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
+#include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
 #include "core/skins.hpp"
 #include "plugin.hpp"
@@ -17,8 +18,11 @@
 
 #include <atomic>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <vector>
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <string>
 
@@ -27,13 +31,23 @@ namespace vkmusic {
 struct OverlaySource {
 	obs_source_t *self = nullptr;
 	obs_source_t *browser = nullptr;
-	int bg_id = 0;      // key of this source's background image in State
+	int bg_id = 0;      // key of this source in State (background image) and AudioRegistry
 	int bg_version = 0; // bumped on every reload, so the page fetches the new image
 	bool has_bg = false;
 	int scale = 1;         // the browser renders scale× larger; we draw it back at 1/scale
 	std::string skin_css;  // own skin from the skins folder, added to the browser source CSS
 	std::string skin_base; // built-in skin the own skin is drawn on top of
 	bool skin_detailed = false;
+
+	// Audio visualizer. The analyzer lives as long as the source (the audio callback uses it);
+	// it is in AudioRegistry only while the visualizer is on.
+	std::shared_ptr<AudioAnalyzer> analyzer = std::make_shared<AudioAnalyzer>();
+	std::mutex audio_mutex;  // guards the fields below: update (UI thread) and tick (graphics thread)
+	bool viz_on = false;
+	std::string audio_want;  // UUID of the audio source to listen to; "" = Desktop Audio
+	std::atomic<bool> audio_desktop{true}; // audio_want is "" (read by the audio thread)
+	obs_weak_source_t *audio_weak = nullptr; // the source the callback is attached to
+	float audio_check = 0;   // seconds since the attachment was last checked
 };
 
 static std::atomic<int> next_bg_id{1};
@@ -80,6 +94,120 @@ static void update_background(OverlaySource *ctx, obs_data_t *s)
 	}
 	ctx->has_bg = true;
 	ctx->bg_version++;
+}
+
+// --- Audio visualizer -------------------------------------------------------------------------
+// The overlay is a browser source and cannot hear the sound, so the plugin taps an OBS audio
+// source with a capture callback (the same data the mixer's level meter uses, before the volume
+// fader) and the page gets spectrum bands and a waveform from /api/audio.
+
+static void audio_captured(void *param, obs_source_t *, const struct audio_data *data, bool muted)
+{
+	auto *ctx = static_cast<OverlaySource *>(param);
+	audio_t *audio = obs_get_audio();
+	if (!audio || !data || !data->frames)
+		return;
+	size_t channels = std::min<size_t>(audio_output_get_channels(audio), MAX_AV_PLANES);
+	const float *planes[MAX_AV_PLANES] = {};
+	for (size_t c = 0; c < channels; c++)
+		planes[c] = reinterpret_cast<const float *>(data->data[c]);
+	// Desktop Audio muted in the mixer: the stream is silent, so is the visualizer. A source picked
+	// by hand is followed even when muted: an Application Audio Capture of the player can stay
+	// muted, so the music is not heard twice (it is already in Desktop Audio).
+	ctx->analyzer->push(planes, channels, data->frames, audio_output_get_sample_rate(audio),
+			    muted && ctx->audio_desktop.load(), viz_now_ms());
+}
+
+// The wanted audio source, with a reference (release it), or null.
+static obs_source_t *find_audio_source(const std::string &want)
+{
+	if (want.empty())
+		return obs_get_output_source(1); // channel 1 = "Desktop Audio" in Settings > Audio
+	return obs_get_source_by_uuid(want.c_str());
+}
+
+static void detach_audio_locked(OverlaySource *ctx)
+{
+	if (!ctx->audio_weak)
+		return;
+	obs_source_t *s = obs_weak_source_get_source(ctx->audio_weak);
+	if (s) {
+		// Synchronous: OBS holds its callback lock while calling us, so no call is in flight after this.
+		obs_source_remove_audio_capture_callback(s, audio_captured, ctx);
+		obs_source_release(s);
+	}
+	obs_weak_source_release(ctx->audio_weak);
+	ctx->audio_weak = nullptr;
+}
+
+// Attaches to the wanted source if it is not attached already (it may appear later: the scene
+// collection loads sources one by one, the user may add it afterwards, or change the device).
+static void sync_audio_locked(OverlaySource *ctx)
+{
+	obs_source_t *want = ctx->viz_on ? find_audio_source(ctx->audio_want) : nullptr;
+	if (want && !(obs_source_get_output_flags(want) & OBS_SOURCE_AUDIO)) {
+		obs_source_release(want);
+		want = nullptr;
+	}
+	obs_source_t *have = ctx->audio_weak ? obs_weak_source_get_source(ctx->audio_weak) : nullptr;
+	if (want != have || (!have && ctx->audio_weak)) {
+		detach_audio_locked(ctx);
+		if (want) {
+			obs_source_add_audio_capture_callback(want, audio_captured, ctx);
+			ctx->audio_weak = obs_source_get_weak_source(want);
+		}
+	}
+	obs_source_release(have);
+	obs_source_release(want);
+}
+
+static void update_viz(OverlaySource *ctx, obs_data_t *s)
+{
+	std::lock_guard<std::mutex> lock(ctx->audio_mutex);
+	ctx->viz_on = obs_data_get_bool(s, "viz");
+	ctx->audio_want = obs_data_get_string(s, "viz_audio");
+	ctx->audio_desktop = ctx->audio_want.empty();
+	if (ctx->viz_on)
+		AudioRegistry::get().set(ctx->bg_id, ctx->analyzer);
+	else
+		AudioRegistry::get().remove(ctx->bg_id);
+	sync_audio_locked(ctx);
+}
+
+static void src_tick(void *data, float seconds)
+{
+	auto *ctx = static_cast<OverlaySource *>(data);
+	ctx->audio_check += seconds;
+	if (ctx->audio_check < 1.0f)
+		return;
+	ctx->audio_check = 0;
+	std::lock_guard<std::mutex> lock(ctx->audio_mutex);
+	sync_audio_locked(ctx);
+}
+
+// "Desktop audio" first, then every source that has sound, by name.
+static void fill_audio_list(obs_property_t *list)
+{
+	obs_property_list_clear(list);
+	obs_property_list_add_string(list, obs_module_text("Source.VizAudio.Desktop"), "");
+	struct Item {
+		std::string name, uuid;
+	};
+	std::vector<Item> items;
+	obs_enum_sources(
+		[](void *param, obs_source_t *src) {
+			if (obs_source_get_output_flags(src) & OBS_SOURCE_AUDIO) {
+				const char *name = obs_source_get_name(src);
+				const char *uuid = obs_source_get_uuid(src);
+				if (name && uuid)
+					static_cast<std::vector<Item> *>(param)->push_back({name, uuid});
+			}
+			return true;
+		},
+		&items);
+	std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) { return a.name < b.name; });
+	for (const Item &it : items)
+		obs_property_list_add_string(list, it.name.c_str(), it.uuid.c_str());
 }
 
 // Own skins: .css files in the skins folders. The user's folder (OBS config, plugin_config/
@@ -236,6 +364,10 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.opacity = (int)obs_data_get_int(s, "opacity");
 	o.tint = obs_data_get_string(s, "tint");
 	o.lang = obs_get_locale() ? obs_get_locale() : "";
+	if (obs_data_get_bool(s, "viz")) {
+		o.viz = obs_data_get_string(s, "viz_style");
+		o.viz_id = ctx->bg_id;
+	}
 	if (ctx->has_bg) {
 		o.background_id = ctx->bg_id;
 		o.background_version = ctx->bg_version;
@@ -272,6 +404,7 @@ static void src_update(void *data, obs_data_t *settings)
 	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
 	update_skin_css(ctx, source_style(settings));
+	update_viz(ctx, settings);
 	if (!ctx->browser)
 		return;
 	obs_data_t *bs = obs_data_create();
@@ -293,6 +426,7 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 		obs_data_set_int(settings, "height", fixed);
 	update_background(ctx, settings);
 	update_skin_css(ctx, source_style(settings));
+	update_viz(ctx, settings);
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
 	ctx->browser = obs_source_create_private("browser_source", "vk-music-overlay-browser", bs);
@@ -305,6 +439,11 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 static void src_destroy(void *data)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
+	{
+		std::lock_guard<std::mutex> lock(ctx->audio_mutex);
+		detach_audio_locked(ctx);
+		AudioRegistry::get().remove(ctx->bg_id);
+	}
 	obs_source_release(ctx->browser);
 	State::get().remove_background(std::to_string(ctx->bg_id));
 	delete ctx;
@@ -369,6 +508,26 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_int(s, "bg_zoom", 100);
 	obs_data_set_default_string(s, "tint", "blue");
 	obs_data_set_default_bool(s, "demo", false);
+	obs_data_set_default_bool(s, "viz", false);
+	obs_data_set_default_string(s, "viz_style", "bars");
+	obs_data_set_default_string(s, "viz_audio", "");
+}
+
+static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
+{
+	bool on = obs_data_get_bool(s, "viz");
+	for (const char *name : {"viz_style", "viz_audio"})
+		obs_property_set_visible(obs_properties_get(p, name), on);
+	// The circle needs more height for the rays; only the default sizes are changed, so a size set
+	// by hand stays. Only when the checkbox really changed (not every time the dialog opens).
+	bool last = obs_data_get_bool(s, "last_viz");
+	if (on != last && source_shape(s) == "circle") {
+		int h = (int)obs_data_get_int(s, "height");
+		if (h == shape_size("circle", last).height)
+			obs_data_set_int(s, "height", shape_size("circle", on).height);
+	}
+	obs_data_set_bool(s, "last_viz", on);
+	return true;
 }
 
 static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
@@ -419,7 +578,7 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 	}
 	if (shape == last)
 		return true;
-	Size sz = shape_size(shape);
+	Size sz = shape_size(shape, obs_data_get_bool(s, "viz"));
 	obs_data_set_int(s, "width", sz.width);
 	obs_data_set_int(s, "height", sz.height);
 	obs_data_set_string(s, "last_shape", shape.c_str());
@@ -504,6 +663,18 @@ static obs_properties_t *src_properties(void *data)
 
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));
+	obs_property_t *viz = obs_properties_add_bool(p, "viz", obs_module_text("Source.Viz"));
+	obs_property_set_long_description(viz, obs_module_text("Source.Viz.Tip"));
+	obs_property_set_modified_callback(viz, viz_changed);
+	obs_property_t *viz_style = obs_properties_add_list(p, "viz_style", obs_module_text("Source.VizStyle"),
+							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	for (const char *id : kVizStyles)
+		obs_property_list_add_string(viz_style, obs_module_text((std::string("Source.VizStyle.") + id).c_str()),
+					     id);
+	obs_property_t *viz_audio = obs_properties_add_list(p, "viz_audio", obs_module_text("Source.VizAudio"),
+							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	fill_audio_list(viz_audio);
+	obs_property_set_long_description(viz_audio, obs_module_text("Source.VizAudio.Tip"));
 	obs_properties_add_bool(p, "demo", obs_module_text("Source.Demo"));
 	obs_properties_add_text(p, "info", obs_module_text("Source.Info"), OBS_TEXT_INFO);
 	return p;
@@ -523,6 +694,7 @@ void register_overlay_source()
 	info.get_width = src_width;
 	info.get_height = src_height;
 	info.video_render = src_render;
+	info.video_tick = src_tick;
 	info.enum_active_sources = src_enum_sources;
 	info.enum_all_sources = src_enum_sources;
 	info.get_defaults = src_defaults;

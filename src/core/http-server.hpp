@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
-// Local read-only HTTP server for the overlay: GET /overlay, /api/state, /cover, /background.
+// Local read-only HTTP server for the overlay: GET /overlay, /api/state, /api/audio, /cover, /background.
 //
 // Security model (see SECURITY.md):
 // - binds 127.0.0.1 only;
@@ -11,6 +11,7 @@
 // - covers are served only as sniffed image types, with nosniff and a sandbox CSP.
 #pragma once
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <string>
@@ -50,6 +51,7 @@ private:
 	std::unique_ptr<httplib::Server> srv_;
 	std::thread thread_;
 	int port_ = 0;
+	std::atomic<bool> running_{false};
 };
 
 } // namespace vkmusic

@@ -17,7 +17,7 @@ stability and safety come first. The rules below keep it that way.
 
 | Path | What |
 | --- | --- |
-| `src/core/` | OBS-independent logic: player state, JSON, HTTP server, helpers. **Unit tested.** |
+| `src/core/` | OBS-independent logic: player state, JSON, HTTP server, audio analysis for the visualizer, helpers. **Unit tested.** |
 | `src/*.cpp` | Glue to OBS (source, dock, settings), Qt, and Windows media sessions (`smtc.cpp`). |
 | `data/web/overlay.html` | The overlay page viewers see. **Tested with Node.** |
 | `tests/` | Standalone test project (no OBS/Qt needed). |

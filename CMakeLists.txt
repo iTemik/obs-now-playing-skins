@@ -41,6 +41,7 @@ endif()
 # src/core: OBS-independent logic, also built by the unit tests (tests/CMakeLists.txt).
 set(
   VKM_CORE_SOURCES
+  src/core/audio-viz.cpp
   src/core/http-server.cpp
   src/core/json.cpp
   src/core/media-util.cpp

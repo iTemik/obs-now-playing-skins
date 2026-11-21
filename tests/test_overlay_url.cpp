@@ -21,6 +21,19 @@ TEST(lang_ru_only_for_russian_obs)
 	CHECK(overlay_url(o, 1).find("&lang=ru") != std::string::npos);
 }
 
+TEST(visualizer)
+{
+	OverlayOptions o;
+	CHECK(overlay_url(o, 1).find("viz") == std::string::npos);
+	o.viz = "spectrogram";
+	CHECK(overlay_url(o, 1).find("viz") == std::string::npos); // no analyzer id: off
+	o.viz_id = 7;
+	CHECK(overlay_url(o, 1).find("&viz=spectrogram&vizid=7") != std::string::npos);
+	o.viz = "x&evil=1";
+	CHECK(overlay_url(o, 1).find("&viz=bars&vizid=7") != std::string::npos);
+	CHECK(overlay_url(o, 1).find("evil") == std::string::npos);
+}
+
 TEST(all_options)
 {
 	OverlayOptions o;
@@ -87,6 +100,9 @@ TEST(shapes)
 	CHECK_EQ(shape_size("square").height, 320);
 	CHECK_EQ(shape_size("circle").height, 390);
 	CHECK_EQ(shape_size("bad").height, 170);
+	CHECK_EQ(shape_size("circle", true).height, 420);
+	CHECK_EQ(shape_size("rect", true).height, 170);
+	CHECK_EQ(shape_size("square", true).height, 320);
 	CHECK_EQ(fix_old_height("rect", 130), 170);
 	CHECK_EQ(fix_old_height("square", 300), 320);
 	CHECK_EQ(fix_old_height("circle", 380), 390);

@@ -11,10 +11,12 @@
 #include <httplib.h>
 
 #include "http-server.hpp"
+#include "audio-viz.hpp"
 #include "state.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 
 namespace vkmusic {
 
@@ -109,6 +111,31 @@ bool HttpServer::start(int port)
 	srv.Get("/api/state", [this](const httplib::Request &, httplib::Response &res) {
 		res.set_content(state_.state_json(), "application/json; charset=utf-8");
 	});
+	// Visualizer data of one overlay source as server-sent events, about 50 per second, until the
+	// page goes away, the source turns the visualizer off or the server stops. Only spectrum bands
+	// and, with wave=1, a short waveform snippet per event: not a continuous audio stream.
+	srv.Get("/api/audio", [this](const httplib::Request &req, httplib::Response &res) {
+		std::string id = req.get_param_value("id");
+		bool digits = !id.empty() && id.size() <= 9 &&
+			      std::all_of(id.begin(), id.end(), [](unsigned char c) { return std::isdigit(c); });
+		std::shared_ptr<AudioAnalyzer> analyzer = digits ? AudioRegistry::get().find(std::stoi(id)) : nullptr;
+		if (!analyzer) {
+			res.status = 404;
+			return;
+		}
+		bool wave = req.get_param_value("wave") == "1";
+		std::weak_ptr<AudioAnalyzer> weak = analyzer;
+		res.set_chunked_content_provider("text/event-stream", [this, weak, wave](size_t, httplib::DataSink &sink) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(20));
+			std::shared_ptr<AudioAnalyzer> a = weak.lock();
+			if (!running_ || !a || !AudioRegistry::get().contains(a)) {
+				sink.done();
+				return true;
+			}
+			std::string msg = "data: " + AudioAnalyzer::frame_json(a->analyze(viz_now_ms()), wave) + "\n\n";
+			return sink.write(msg.data(), msg.size());
+		});
+	});
 	srv.Get("/cover", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;
 		std::string tab = req.get_param_value("tab");
@@ -154,6 +181,7 @@ bool HttpServer::start(int port)
 		}
 		port_ = port;
 	}
+	running_ = true;
 	// stop() is safe even before the accept loop runs: it closes the bound socket.
 	thread_ = std::thread([this] { srv_->listen_after_bind(); });
 	return true;
@@ -161,6 +189,7 @@ bool HttpServer::start(int port)
 
 void HttpServer::stop()
 {
+	running_ = false; // ends the /api/audio streams, so the worker threads can be joined
 	if (srv_)
 		srv_->stop();
 	if (thread_.joinable())
