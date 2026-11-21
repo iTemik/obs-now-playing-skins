@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 // Local read-only HTTP server for the overlay: GET /overlay, /api/state, /cover, /background.
 //
 // Security model (see SECURITY.md):

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 #include "core/media-util.hpp"
 #include "test.hpp"
 

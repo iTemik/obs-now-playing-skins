@@ -5,3 +5,5 @@
 - Local git only, no remote, until the owner says otherwise.
 - Before committing: run the tests (`cmake -S tests -B build-tests && cmake --build build-tests && ctest --test-dir build-tests`)
   and add tests for new logic in `src/core/`. Rules for the HTTP server and overlay: CONTRIBUTING.md, SECURITY.md.
+- Docs are bilingual: English `X.md`, Russian `X.ru.md` (README, docs/, CONTRIBUTING, SECURITY, THIRD-PARTY-NOTICES), and `packaging/INSTALL[-legacy].{en,ru}.txt` (UTF-8 BOM, CRLF). Change both languages together. CHANGELOG stays in Russian.
+- License: GPL-2.0-or-later; new source files start with `SPDX-License-Identifier: GPL-2.0-or-later`.

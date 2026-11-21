@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 // Color tiles for the "Color" list (classic theme palette) in the source properties.
 // OBS property lists have no icon API, so this finds the list's QComboBox when it is shown (its
 // items carry exactly the kTints values as data) and sets an icon on each item.

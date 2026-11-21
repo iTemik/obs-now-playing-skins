@@ -1,0 +1,86 @@
+﻿Music Now Playing - OBS plugin
+==============================
+По-русски: obs-vk-music-INSTALL-ru.txt
+
+Shows viewers the cover, artist and title of the track that is playing.
+Adds a control panel to OBS: previous, play/pause, next.
+
+Requires: Windows 10/11, OBS Studio 33 or newer.
+For OBS 30-32 use the archive with "-legacy" in its name.
+
+
+INSTALL
+-------
+1. Close OBS.
+2. Copy the obs-vk-music folder from the archive into
+       C:\ProgramData\obs-studio\plugins
+   (create the plugins folder if it is missing). You get
+       C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll
+       C:\ProgramData\obs-studio\plugins\obs-vk-music\data\...
+   ProgramData is hidden: paste the path into the File Explorer address bar.
+   Portable OBS: copy the obs-vk-music folder into the plugins folder next to bin, data and
+   obs-plugins of the portable OBS (create it if it is missing). Portable OBS does not load
+   plugins from ProgramData.
+3. Start OBS. In Tools → Plugin Manager the plugin has no "Legacy" mark.
+
+If the plugin was installed in C:\Program Files\obs-studio before, delete the old files there:
+    obs-plugins\64bit\obs-vk-music.dll
+    data\obs-plugins\obs-vk-music
+
+
+SETUP
+-----
+1. Sources → "+" → "Music: now playing". Put the source above your game capture.
+2. Docks → Music: the control panel (only you see it).
+3. Start music in a browser or in the Spotify / Yandex Music app.
+4. Appearance: double-click the source. Theme (classic, Nordic vikings, forest, elven, glass,
+   corporate, police, retrowave; "+" is the detailed variant), shape (rectangle / square / circle),
+   background opacity, own colors, background image (remove, fit, move, zoom), own skins:
+   .css files in the folder that "Open own skins folder" opens show up in the Theme list
+   (_template.css there is a starting point).
+   "Show demo card" helps to place the card without music.
+
+
+UPDATE AND REMOVE
+-----------------
+Update: close OBS and copy the obs-vk-music folder from the new archive over the old one, replacing files.
+Remove: close OBS and delete the folder
+    C:\ProgramData\obs-studio\plugins\obs-vk-music
+(portable OBS: plugins\obs-vk-music in its folder).
+Own skins and settings are kept separately, in the OBS settings folder (plugin_config\obs-vk-music).
+
+
+IF IT DOES NOT WORK
+-------------------
+- The source is not in the list: check that the file is at
+  C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll and that OBS is 33 or newer.
+- No track: it has to show in the Windows media pop-up that appears when you press the volume
+  keys. If Windows does not show it, the plugin does not see it either.
+- YouTube shows instead of music: see "Source" below.
+- OBS log: Help → Log Files, lines with [obs-vk-music].
+
+
+HOW IT WORKS
+------------
+The plugin reads Windows media sessions, the same data the Windows media pop-up shows.
+Browsers (Chrome, Edge, Firefox: VK, Yandex Music, Spotify and any other site) and the Spotify and
+Yandex Music apps publish music there. Nothing needs to be installed in the browser.
+
+"Source" in the dock:
+- Auto: the player that is playing; if several play, the one started last.
+- A specific app (Google Chrome, Firefox, Spotify...): only that one.
+"Hide..." next to it: apps ticked there are never picked by Auto (for example the browser with
+YouTube). An app pinned in "Source" is always shown.
+A browser gives Windows only one tab with media. If music and YouTube are open in the same browser,
+YouTube may show. Keep them in different browsers and pin the browser with music in "Source".
+
+The overlay is the page http://127.0.0.1:8765/overlay inside OBS. The server is reachable only
+from this computer and accepts no commands.
+
+
+LICENSE
+-------
+Free software under GPL-2.0-or-later: free to use for anyone, including on paid and commercial
+streams, with no limits. If you share a changed version, share its source code too.
+License texts: LICENSE.txt and THIRD-PARTY-NOTICES.md in the plugin's data folder.
+Source code: https://github.com/iTemik/obs-vk-music

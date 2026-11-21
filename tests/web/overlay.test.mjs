@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 // Tests for data/web/overlay.html with Node's built-in runner (node --test), no npm packages.
 // The page script runs in a vm context with a tiny fake DOM and a fake fetch.
 import { test } from 'node:test';

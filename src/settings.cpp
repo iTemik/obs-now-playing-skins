@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 // Persists the dock's "Source" choice and the players hidden from "Auto" in the plugin's config folder.
 #include "plugin.hpp"
 

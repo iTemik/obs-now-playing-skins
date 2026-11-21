@@ -1,15 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Windows: "package" target builds two archives in release/:
 #
 #   <name>-<version>-windows-x64.zip  (OBS 33 and newer; the layout OBS recommends now)
 #     obs-vk-music/obs-vk-music.dll
 #     obs-vk-music/data/...
-#     obs-vk-music-INSTALL.txt
+#     obs-vk-music-INSTALL.txt, obs-vk-music-INSTALL-ru.txt
 #   Extract into C:\ProgramData\obs-studio\plugins (portable OBS: <OBS folder>\plugins).
 #
 #   <name>-<version>-windows-x64-legacy.zip  (OBS 30-32; OBS 33 loads it too but marks it "Legacy")
 #     obs-plugins/64bit/obs-vk-music.dll
 #     data/obs-plugins/obs-vk-music/...
-#     obs-vk-music-INSTALL.txt
+#     obs-vk-music-INSTALL.txt, obs-vk-music-INSTALL-ru.txt
 #   Extract into C:\Program Files\obs-studio.
 #
 # CPack builds the legacy archive from the install rules (cmake/windows/helpers.cmake);
@@ -28,8 +29,10 @@ set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-wind
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/release")
 set(CPACK_VKM_PLUGIN "${CMAKE_PROJECT_NAME}")
-set(CPACK_VKM_INSTALL_DOC "${CMAKE_CURRENT_SOURCE_DIR}/packaging/INSTALL.txt")
-set(CPACK_VKM_INSTALL_DOC_LEGACY "${CMAKE_CURRENT_SOURCE_DIR}/packaging/INSTALL-legacy.txt")
+set(CPACK_VKM_PACKAGING "${CMAKE_CURRENT_SOURCE_DIR}/packaging")
+set(CPACK_VKM_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_VKM_NOTICES "${CMAKE_CURRENT_SOURCE_DIR}/THIRD-PARTY-NOTICES.md")
+set(CPACK_VKM_HTTPLIB_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/deps/httplib/LICENSE")
 set(CPACK_VKM_MODERN_ZIP "${CMAKE_CURRENT_SOURCE_DIR}/release/${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64.zip")
 set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/make-packages.cmake")
 

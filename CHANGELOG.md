@@ -4,6 +4,16 @@
 (оттуда она попадает в CMake, `PLUGIN_VERSION`, лог OBS и имя архива `release/*.zip`).
 Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
 
+## 0.19.1 — 2026-11-21
+- Подготовка к публикации: лицензия осталась GPL-2.0-or-later (как у OBS, бесплатно и без ограничений
+  на использование). Во всех исходниках строка `SPDX-License-Identifier`, добавлен `THIRD-PARTY-NOTICES.md`
+  (cpp-httplib MIT, OBS, Qt, шаблон плагина, товарные знаки), раздел «Лицензия» в README.
+- В оба архива теперь входят `LICENSE.txt`, `THIRD-PARTY-NOTICES.md` и лицензия cpp-httplib (в папке data плагина).
+- Документация на двух языках с переключателем в начале файла: `README.md` (английский) и `README.ru.md`,
+  так же `docs/SKINS`, `docs/MAINTAINING`, `CONTRIBUTING`, `SECURITY`, `THIRD-PARTY-NOTICES`.
+- Инструкции установки на английском и русском: в архивах `obs-vk-music-INSTALL.txt` (English)
+  и `obs-vk-music-INSTALL-ru.txt`; исходники `packaging/INSTALL[-legacy].{en,ru}.txt`.
+
 ## 0.19.0 — 2026-11-21
 - Док «Музыка»: кнопка «Скрыть…» рядом с «Источником». Отмеченные приложения «Авто» никогда
   не выбирает (например, браузер с YouTube); в списке «Источник» они помечены «скрыт в «Авто»».

@@ -1,49 +1,52 @@
-# Свои скины
+# Own skins
 
-Скин — это обычный `.css` файл в папке скинов. `overlay.html` менять не нужно: плагин сам находит
-файлы и показывает их в списке **«Тема»** как «Свой: <название>». Форма (прямоугольник, квадрат, круг) выбирается отдельным списком.
+**English** | [Русский](SKINS.ru.md)
 
-## Где лежат скины
+A skin is a plain `.css` file in the skins folder. No need to edit `overlay.html`: the plugin finds the
+files by itself and lists them under **Theme** as "Own: <name>". The shape (rectangle, square, circle)
+is chosen in its own list.
 
-- **Свои:** `%APPDATA%\obs-studio\plugin_config\obs-vk-music\skins` (Windows). Кнопка
-  **«Открыть папку своих скинов»** в свойствах источника открывает её. Папка создаётся при первом
-  открытии свойств, туда же кладётся шаблон `_template.css`.
-- **Встроенные примеры:** папка `data/skins` плагина (в репозитории — `data/skins/`), например `neon.css`.
-  Если имена совпадают, свой файл важнее встроенного.
+## Where skins live
 
-Файлы, имя которых начинается с `_` или `.`, в список не попадают (так лежит шаблон). Имя файла без
-`.css` — до 64 байт, без `/ \ : + * ? " < > |`.
+- **Your own:** `%APPDATA%\obs-studio\plugin_config\obs-vk-music\skins` (Windows). The
+  **Open own skins folder** button in the source properties opens it. The folder is created the first
+  time you open the properties, and the template `_template.css` is put there.
+- **Built-in examples:** the plugin's `data/skins` folder (`data/skins/` in the repository), for example
+  `neon.css`. If names match, your own file wins over the built-in one.
 
-## Как добавить скин
+Files whose names start with `_` or `.` are not listed (that is how the template stays hidden). The
+file name without `.css` is up to 64 bytes, without `/ \ : + * ? " < > |`.
 
-1. Скопируйте `_template.css` или `neon.css` под своим именем, например `Неон.css`.
-2. Положите файл в папку своих скинов.
-3. Нажмите **«Перечитать папку скинов»** в свойствах источника (или откройте свойства заново) и выберите
-   тему. После правки файла снова нажмите «Перечитать папку скинов».
+## Adding a skin
 
-## Заголовок файла
+1. Copy `_template.css` or `neon.css` under your own name, for example `Neon.css`.
+2. Put the file into your skins folder.
+3. Click **Rescan skins folder** in the source properties (or reopen the properties) and pick the theme.
+   After editing the file, click **Rescan skins folder** again.
 
-Комментарий в самом начале файла задаёт название и основу:
+## File header
+
+A comment at the very start of the file sets the name and the base:
 
 ```css
-/* name: Неон
+/* name: Neon
    base: classic */
 ```
 
-- `name` — название в списке (по умолчанию — имя файла);
-- `base` — встроенная тема, поверх которой рисуется скин: `classic`, `nord`, `forest`, `fantasy`,
-  `glass`, `corporate`, `police` или `retro` (по умолчанию `classic`); с «+» на конце (`nord+`) — поверх
-  подробного варианта. Можно взять тему и поменять только цвета.
+- `name`: the name in the list (the file name by default);
+- `base`: the built-in theme the skin is drawn over: `classic`, `nord`, `forest`, `fantasy`, `glass`,
+  `corporate`, `police` or `retro` (`classic` by default); with "+" at the end (`nord+`) it is drawn
+  over the detailed variant. You can take a theme and change only the colors.
 
-Классы, атрибуты и переменные карточки описаны в `data/skins/_template.css`.
+The card's classes, attributes and variables are described in `data/skins/_template.css`.
 
-## Ограничения и безопасность
+## Limits and security
 
-- Плагин читает только `.css` файлы из этих двух папок, до 256 КБ, без нулевых байтов.
-- CSS попадает в поле CSS браузерного источника — стандартный способ OBS менять вид страницы.
-  HTTP-сервер плагина файлы с диска не отдаёт.
-- Политика безопасности страницы не пускает внешние ресурсы: картинки только `data:` URI,
-  шрифты только системные, запросов наружу нет. Скрипты в CSS не выполняются.
+- The plugin reads only `.css` files from these two folders, up to 256 KB, with no NUL bytes.
+- The CSS goes into the browser source's CSS field, the standard OBS way to restyle a page.
+  The plugin's HTTP server does not serve files from disk.
+- The page's security policy blocks external resources: images only as `data:` URIs, system fonts only,
+  no outgoing requests. CSS cannot run scripts.
 
-Чтобы поделиться скином, достаточно передать один `.css` файл. Удачный скин можно предложить
-в репозиторий как встроенную тему (см. CONTRIBUTING.md).
+To share a skin, send one `.css` file. A good skin can be proposed to the repository as a built-in
+theme (see [CONTRIBUTING.md](../CONTRIBUTING.md)).

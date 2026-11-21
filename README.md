@@ -1,98 +1,106 @@
-# Music Now Playing — плагин OBS (VK Музыка, Яндекс Музыка, Spotify)
+# Music Now Playing: OBS plugin (VK Music, Yandex Music, Spotify)
 
-Показывает зрителям обложку, исполнителя и название трека, который сейчас играет, и даёт вам
-в OBS док-панель управления: выбор источника и ⏮ ⏯ ⏭.
+**English** | [Русский](README.ru.md)
 
-Трек плагин берёт из медиаэлементов Windows (System Media Transport Controls): туда публикуют музыку
-браузеры (Chrome, Edge, Firefox — VK Музыка, Яндекс Музыка, Spotify в любой вкладке) и приложения
-Spotify / Яндекс Музыка. В браузер ничего ставить не нужно.
+Shows your viewers the cover, artist and title of the track that is playing, and gives you a control
+dock in OBS: source picker and ⏮ ⏯ ⏭.
+
+The plugin takes the track from Windows media sessions (System Media Transport Controls). Browsers
+(Chrome, Edge, Firefox: VK Music, Yandex Music, Spotify in any tab) and the Spotify / Yandex Music apps
+publish music there. Nothing needs to be installed in the browser.
 
 ```
-браузер / Spotify / Яндекс Музыка ──► медиаэлементы Windows ──► плагин в OBS
+browser / Spotify / Yandex Music ──► Windows media sessions ──► plugin in OBS
                     ▲                                              │
-                    └──────────── ⏮ ⏯ ⏭ ◄── док-панель «Музыка» ◄───┤ (видите только вы)
-                                                                   └──► источник «Музыка: сейчас играет» (видят зрители)
+                    └──────────── ⏮ ⏯ ⏭ ◄────── "Music" dock ◄─────┤ (only you see it)
+                                                                   └──► "Music: now playing" source (viewers see it)
 ```
 
-Плагин поднимает маленький локальный сервер внутри OBS только для чтения (страница оверлея,
-трек, обложка). Он слушает `127.0.0.1`, снаружи недоступен, команд не принимает, а сайты в браузере
-не могут читать его данные. Подробно — в [SECURITY.md](SECURITY.md).
+The plugin runs a small read-only local server inside OBS (overlay page, track, cover). It listens on
+`127.0.0.1`, cannot be reached from other computers, accepts no commands, and websites open in your
+browser cannot read its data. Details: [SECURITY.md](SECURITY.md).
 
-## Внешний вид
+## Appearance
 
-В свойствах источника «Музыка: сейчас играет»:
-- **Тема:** «Классика», «Северные викинги», «Лес», «Эльфийская», «Стекло», «Корпоративная»,
-  «Полиция», «Ретровейв». У каждой есть подробный вариант со знаком «+» («Классика+», «Северные викинги+»…):
-  у викингов — доски, плетение, руны, щит с секирами; у полиции — мигалка и жетон; у ретровейва — солнце,
-  горы и бегущая сетка; у остальных — свои орнаменты и анимация. Темы — это CSS и нарисованные в коде SVG
-  в `data/web/overlay.html`, без сторонних шрифтов и картинок.
-- **Форма:** прямоугольник, квадрат (обложка на весь фон) или круг (обложка в круге, прогресс кольцом, текст под ним).
-- **Чёткость 3×:** страница всегда рисуется втрое крупнее и уменьшается обратно,
-  поэтому не мылится при увеличении источника.
-- **Непрозрачность фона** 0–100 %: текст и обложка остаются непрозрачными.
-- **Свои цвета** (акцент, фон, текст) вместо цветов темы.
-- **Цвет** классической темы из палитры: список с цветными плитками в свойствах источника.
-- **Свои скины:** `.css` файлы в папке скинов сами появляются в списке «Тема», `overlay.html` менять не нужно.
-  См. [docs/SKINS.md](docs/SKINS.md), шаблон `data/skins/_template.css` и пример `data/skins/neon.css`.
-- **Картинка фона**: PNG, JPEG, GIF, WebP или BMP до 10 МБ; её можно убрать кнопкой, уложить
-  (заполнить, вписать, растянуть, плиткой), сдвинуть и увеличить. Плагин читает только выбранный файл
-  и отдаёт его оверлею из памяти по `/background?id=…`; путей к файлам сервер не принимает.
+In the properties of the "Music: now playing" source:
+- **Theme:** Classic, Nordic vikings, Forest, Elven, Glass, Corporate, Police, Retrowave. Each has a
+  detailed variant marked "+" (Classic+, Nordic vikings+…): planks, knotwork, runes and a shield with
+  axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
+  ornaments and animation for the others. Themes are CSS and SVG drawn in code in
+  `data/web/overlay.html`, with no third-party fonts or images.
+- **Shape:** rectangle, square (cover fills the background) or circle (round cover, progress as a ring,
+  text below).
+- **3× sharpness:** the page is always rendered three times larger and scaled down, so it stays sharp
+  when you enlarge the source.
+- **Background opacity** 0–100 %: text and cover stay opaque.
+- **Own colors** (accent, background, text) instead of the theme colors.
+- **Color** of the classic theme from a palette: a list with color tiles in the source properties.
+- **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
+  edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
+  the example `data/skins/neon.css`.
+- **Background image:** PNG, JPEG, GIF, WebP or BMP up to 10 MB; remove it with a button, choose the
+  layout (fill, fit, stretch, tile), move and zoom it. The plugin reads only the chosen file and serves
+  it to the overlay from memory at `/background?id=…`; the server accepts no file paths.
 
-## Установка
+## Install
 
-Сборка `package` даёт два архива, в каждом инструкция на русском `obs-vk-music-INSTALL.txt`:
+Download an archive from [Releases](https://github.com/iTemik/obs-vk-music/releases) (or build it
+yourself, see "Build"). Each archive has install guides `obs-vk-music-INSTALL.txt` (English) and
+`obs-vk-music-INSTALL-ru.txt` (Russian).
 
-| Архив | OBS | Куда распаковать |
+| Archive | OBS | Extract into |
 |---|---|---|
-| `obs-vk-music-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` (портативный OBS: папка `plugins` в его папке) |
-| `obs-vk-music-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (портативный OBS: его папка) |
+| `obs-vk-music-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` (portable OBS: the `plugins` folder in its folder) |
+| `obs-vk-music-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (portable OBS: its folder) |
 
-С OBS 33 плагины из `C:\Program Files\obs-studio\obs-plugins` считаются устаревшими: они ещё работают,
-но в менеджере плагинов помечены «Legacy», а с OBS 34 загружаться не будут
+Since OBS 33, plugins in `C:\Program Files\obs-studio\obs-plugins` are legacy: they still work but are
+marked "Legacy" in the Plugin Manager, and OBS 34 will not load them
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
-Новая раскладка: `plugins\obs-vk-music\obs-vk-music.dll` и `plugins\obs-vk-music\data\…`.
+New layout: `plugins\obs-vk-music\obs-vk-music.dll` and `plugins\obs-vk-music\data\…`.
 
-Инструкции: [`packaging/INSTALL.txt`](packaging/INSTALL.txt) (OBS 33+) и
-[`packaging/INSTALL-legacy.txt`](packaging/INSTALL-legacy.txt) (OBS 30–32).
+Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
+[`packaging/INSTALL-legacy.en.txt`](packaging/INSTALL-legacy.en.txt) (OBS 30–32).
 
-## Как это работает
+## How it works
 
-- `src/smtc.cpp` раз в секунду читает сессии `GlobalSystemMediaTransportControlsSessionManager`
-  (C++/WinRT): название, исполнитель, альбом, обложка, статус, позиция. Каждая сессия — отдельный
-  плеер с id `sys:<AppUserModelId>`; кнопки панели выполняются через `TryPlay/Pause/SkipNext…`.
-- «Источник» в панели: «Авто» (играющий плеер; из нескольких — запущенный последним)
-  или конкретное приложение. Кнопка «Скрыть…» убирает отмеченные приложения из «Авто»
-  (например, браузер с YouTube). Выбор и список скрытых хранятся в `settings.json` в папке настроек плагина.
-- Браузер отдаёт Windows одну вкладку с медиа, поэтому YouTube и музыку лучше держать в разных браузерах.
-- Источник — это обёртка над встроенным Browser Source OBS, показывающая страницу
-  `http://127.0.0.1:8765/overlay`. Внешний вид меняется в `data/web/overlay.html`.
+- `src/smtc.cpp` reads `GlobalSystemMediaTransportControlsSessionManager` sessions once a second
+  (C++/WinRT): title, artist, album, cover, status, position. Each session is a separate player with
+  id `sys:<AppUserModelId>`; the dock buttons call `TryPlay/Pause/SkipNext…`.
+- "Source" in the dock: "Auto" (the playing player; if several play, the one started last) or one
+  specific app. "Hide…" removes ticked apps from "Auto" (for example the browser with YouTube). The
+  choice and the hidden list are stored in `settings.json` in the plugin's settings folder.
+- A browser gives Windows only one tab with media, so keep YouTube and music in different browsers.
+- The source wraps the built-in OBS Browser Source showing `http://127.0.0.1:8765/overlay`.
+  The look is defined in `data/web/overlay.html`.
 
-## Сборка
+## Build
 
-### Windows: сборка и архив для установки
+### Windows: build and install archives
 
-Нужны Visual Studio 2022 («Разработка классических приложений на C++» + Windows 11 SDK) и CMake 3.28+.
-При первой настройке CMake сам скачает исходники OBS, obs-deps и Qt6.
+You need Visual Studio 2022 ("Desktop development with C++" + Windows 11 SDK) and CMake 3.28+.
+On the first configure CMake downloads the OBS sources, obs-deps and Qt6 by itself.
 
 ```
 cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Получатся два архива в `release/` (см. «Установка»): `obs-vk-music-<версия>-windows-x64.zip`
-для OBS 33+ и `obs-vk-music-<версия>-windows-x64-legacy.zip` для OBS 30–32. Второй собирает CPack
-по правилам установки, первый — `packaging/make-packages.cmake` из тех же файлов. В VS Code (CMake Tools) выберите build preset «Windows x64: package».
+This makes two archives in `release/` (see "Install"): `obs-vk-music-<version>-windows-x64.zip` for
+OBS 33+ and `obs-vk-music-<version>-windows-x64-legacy.zip` for OBS 30–32. CPack builds the second one
+from the install rules; `packaging/make-packages.cmake` builds the first one from the same files.
+In VS Code (CMake Tools) pick the build preset "Windows x64: package".
 
-Установить сразу в OBS, без архива, в старой раскладке (OBS закрыт, консоль от имени администратора; для OBS 33+ лучше архив):
+Install straight into OBS without an archive, in the legacy layout (OBS closed, console as
+administrator; for OBS 33+ prefer the archive):
 
 ```
 cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs-studio"
 ```
 
-### Тесты
+### Tests
 
-Логика без OBS (`src/core`: состояние плееров, JSON, HTTP-сервер) и страница оверлея покрыты тестами.
-Нужны только CMake и компилятор C++17 (Node.js — для тестов страницы):
+The logic that does not need OBS (`src/core`: player state, JSON, HTTP server) and the overlay page
+are covered by tests. You only need CMake and a C++17 compiler (Node.js for the page tests):
 
 ```
 cmake -S tests -B build-tests
@@ -100,18 +108,30 @@ cmake --build build-tests
 ctest --test-dir build-tests --output-on-failure
 ```
 
-Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Итоги ревью перед публикацией —
-[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
+How to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md). Repository settings:
+[docs/MAINTAINING.md](docs/MAINTAINING.md). The pre-release review report
+[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md) and the [changelog](CHANGELOG.md) are in Russian.
 
 ### CI
 
-Проект основан на [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate).
-Сборка для Windows / macOS / Ubuntu, тесты (Linux с ASan/UBSan, Windows MSVC), проверка
-форматирования и CodeQL идут в GitHub Actions на каждый pull request и push в `main`;
-тег вида `0.1.0` создаёт черновик релиза с `SHA256SUMS.txt` и аттестацией происхождения.
+The project is based on [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate).
+Builds for Windows / macOS / Ubuntu, tests (Linux with ASan/UBSan, Windows MSVC), format checks and
+CodeQL run in GitHub Actions on every pull request and push to `main`; a tag like `0.1.0` creates a
+draft release with `SHA256SUMS.txt` and a build provenance attestation.
 
-Локально на Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, затем
+Locally on Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, then
 `cmake -S . -B build && cmake --build build`.
 
-HTTP-сервер: [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), лежит в `deps/httplib`
-(версия и SHA-256 — в `deps/httplib/README.md`).
+HTTP server: [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), in `deps/httplib`
+(version and SHA-256 in `deps/httplib/README.md`).
+
+## License
+
+The plugin is free and open source: [GNU GPL version 2 or later](LICENSE), the same as OBS Studio.
+Anyone can use it anywhere, including on paid and commercial streams, with no limits and no fees.
+You may also change the code and share your own versions; the one condition is that if you
+distribute a changed version, you publish its source code under the same license.
+
+Third-party components and their licenses: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+"VK", "Yandex Music", "Spotify" and "OBS" are trademarks of their owners; this project is not
+affiliated with them.

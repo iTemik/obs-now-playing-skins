@@ -1,34 +1,38 @@
-# Сопровождение публичного репозитория
+# Maintaining the public repository
 
-Как держать качество и безопасность, когда в проект приходят чужие pull request'ы.
-Правила для контрибьюторов — в [CONTRIBUTING.md](../CONTRIBUTING.md), приём уязвимостей — в
-[SECURITY.md](../SECURITY.md). Здесь — что настроить на GitHub и как выпускать релизы.
+**English** | [Русский](MAINTAINING.ru.md)
 
-## Перед тем как открыть репозиторий
+How to keep quality and security when other people send pull requests.
+Rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md), vulnerability reports in
+[SECURITY.md](../SECURITY.md). This page covers GitHub settings and releases.
 
-1. Проверить историю на секреты и личные данные: `git log -p | grep -iE "token|secret|password|@gmail"`.
-   Сейчас в истории только заглушка `noreply@example.com` в `buildspec.json` — это нормально.
-2. Закрепить сторонние actions по SHA коммита (сейчас стоят теги `@v4`, `@v3`):
-   `pinact run` или `npx pin-github-action .github/workflows/*.yaml`. Dependabot потом будет
-   обновлять SHA сам.
-3. Первый прогон CI: убедиться, что Windows-сборка (`smtc.cpp` ещё ни разу не собирался под MSVC)
-   и тесты зелёные.
+## Before making the repository public
 
-## Настройки GitHub (Settings)
+1. Check the history for secrets and personal data: `git log -p | grep -iE "token|secret|password|@gmail"`.
+   Right now the history only has the placeholder `noreply@example.com` in `buildspec.json`, which is fine.
+2. Pin third-party actions to commit SHAs (they use tags like `@v4`, `@v3` now):
+   `pinact run` or `npx pin-github-action .github/workflows/*.yaml`. Dependabot then keeps the SHAs updated.
+3. First CI run: make sure the Windows build (`smtc.cpp` has never been built with MSVC in CI yet)
+   and the tests are green.
+4. Docs come in two languages: English in `README.md`, `docs/*.md`, `CONTRIBUTING.md`, `SECURITY.md`;
+   Russian in the same names with `.ru.md`. Each file starts with a link to the other language.
+   When you change one, change the other too.
+
+## GitHub settings
 
 **General**
-- Pull Requests: включить только *Squash merging*; *Always suggest updating pull request branches*;
+- Pull Requests: allow only *Squash merging*; *Always suggest updating pull request branches*;
   *Automatically delete head branches*.
-- Features: Issues — да; Discussions — по желанию; Wiki — выкл.
+- Features: Issues on; Discussions optional; Wiki off.
 
 **Actions → General**
-- *Allow actions created by GitHub and select non-GitHub actions*: разрешить `softprops/action-gh-release`,
+- *Allow actions created by GitHub and select non-GitHub actions*: allow `softprops/action-gh-release`,
   `ossf/scorecard-action`.
-- *Workflow permissions*: **Read repository contents** (по умолчанию только чтение; нужные права
-  workflow запрашивают сами).
+- *Workflow permissions*: **Read repository contents** (read-only by default; workflows request the
+  permissions they need).
 - *Fork pull request workflows*: **Require approval for all external contributors**.
 
-**Branches → Ruleset для `main`** (Rules → Rulesets → New branch ruleset)
+**Branches → ruleset for `main`** (Rules → Rulesets → New branch ruleset)
 - Restrict deletions, Block force pushes.
 - Require a pull request before merging: 1 approval, *Dismiss stale approvals when new commits are pushed*,
   *Require review from Code Owners*, *Require conversation resolution*.
@@ -36,37 +40,40 @@
   `Tests 🧪 / Unit tests (ubuntu-asan) 🧪`, `Tests 🧪 / Unit tests (windows-msvc) 🧪`,
   `Check Formatting 🔍 / clang-format`, `Build Project 🧱 / Build for Windows 🪟`,
   `Analyze (c-cpp) 🔬`, `Analyze (actions) 🔬`.
-- Require signed commits — по желанию (для себя удобно включить подпись через SSH-ключ).
-- Bypass: никому, включая админа. Свои изменения тоже через PR: CI и история ревью видны всем.
+- Require signed commits: optional (signing with an SSH key is convenient).
+- Bypass: nobody, the admin included. Your own changes go through PRs too, so CI and review history are public.
 
-**Rulesets для тегов `*`**: Restrict creations/updates/deletions — только владелец. Релиз собирается
-из тега, поэтому тег = выпуск.
+**Rulesets for tags `*`**: Restrict creations/updates/deletions to the owner only. Releases are built
+from tags, so a tag is a release.
 
 **Code security**
-- Private vulnerability reporting — **вкл** (на это ссылается SECURITY.md).
-- Dependabot alerts и security updates — вкл.
-- Secret scanning и **Push protection** — вкл.
-- Code scanning — CodeQL уже в `.github/workflows/codeql.yaml` (не включать ещё и «default setup»).
+- Private vulnerability reporting: **on** (SECURITY.md points to it).
+- Dependabot alerts and security updates: on.
+- Secret scanning and **Push protection**: on.
+- Code scanning: CodeQL is already in `.github/workflows/codeql.yaml` (do not also enable "default setup").
 
-## Ревью чужих PR
+## Reviewing other people's PRs
 
-- Смотреть дифф целиком, особенно `.github/`, `cmake/`, `deps/`, `buildspec.json` — там изменения
-  влияют на то, что и откуда скачивается при сборке и что попадёт в релиз.
-- Новые сетевые маршруты, POST, CORS, адрес/порт сервера — по умолчанию отклонять (см. CONTRIBUTING).
-- Обновление `deps/httplib`: самому скачать файл с тега upstream и сравнить SHA-256.
-- Хэши в `buildspec.json` (исходники OBS, obs-deps, Qt): менять только вместе с версией и проверять
-  по официальным релизам obsproject.
-- Перед ревью кода от новых людей — запустить их CI только после просмотра изменений workflow.
+- Read the whole diff, especially `.github/`, `cmake/`, `deps/`, `buildspec.json`: changes there affect
+  what is downloaded during the build, from where, and what ends up in the release.
+- New network routes, POST, CORS, a different server address or port: reject by default (see CONTRIBUTING).
+- Updating `deps/httplib`: download the file from the upstream tag yourself and compare SHA-256.
+- Hashes in `buildspec.json` (OBS sources, obs-deps, Qt): change them only together with the version and
+  check them against official obsproject releases.
+- For code from new contributors, approve their CI run only after reviewing workflow changes.
 
-## Выпуск релиза
+## Releasing
 
-1. Все изменения в `main`, CI зелёный. Версия в `buildspec.json` и запись в `CHANGELOG.md` готовы.
-2. Тег с версией: `git tag -s 0.7.0 -m "0.7.0" && git push origin 0.7.0` (подписанный тег).
-3. Workflow `Push` собирает Windows/macOS/Linux, создаёт **черновик** релиза с файлами,
-   `SHA256SUMS.txt` и аттестацией происхождения (`gh attestation verify …`).
-4. Скачать Windows-архив из черновика, проверить в OBS, опубликовать черновик.
+1. Everything is in `main`, CI is green. The version in `buildspec.json` and the `CHANGELOG.md` entry are ready.
+2. Version tag: `git tag -s 0.7.0 -m "0.7.0" && git push origin 0.7.0` (signed tag).
+3. The `Push` workflow builds Windows/macOS/Linux and creates a **draft** release with the files,
+   `SHA256SUMS.txt` and a build provenance attestation (`gh attestation verify …`).
+4. Download the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
+   `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. If the draft has only one Windows
+   archive, fix the file pattern in `.github/workflows/push.yaml` (the `windows-x64;zip|exe` line) so both
+   are included.
 
-**Подпись exe/dll (Authenticode).** Без неё Windows SmartScreen и антивирусы иногда ругаются на DLL.
-Бесплатный вариант для open source — [SignPath Foundation](https://signpath.org/); платный —
-Azure Trusted Signing. Подключается отдельным шагом в `build-project.yaml` после сборки Windows.
-Ключи — только в GitHub Secrets окружения `release`, доступного лишь workflow по тегу.
+**Signing the exe/dll (Authenticode).** Without it Windows SmartScreen and antivirus tools sometimes
+complain about the DLL. Free for open source: [SignPath Foundation](https://signpath.org/); paid:
+Azure Trusted Signing. It is added as a separate step in `build-project.yaml` after the Windows build.
+Keys go only into GitHub Secrets of the `release` environment, available only to the tag workflow.

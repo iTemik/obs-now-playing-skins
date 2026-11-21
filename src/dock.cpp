@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Artem
 // Native Qt dock: source picker, current track, prev / play-pause / next.
 // Only the streamer sees it; viewers see the overlay source.
 #include "plugin.hpp"

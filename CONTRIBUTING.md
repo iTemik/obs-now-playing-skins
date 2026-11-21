@@ -1,5 +1,7 @@
 # Contributing
 
+**English** | [Русский](CONTRIBUTING.ru.md)
+
 Thanks for helping! This plugin runs inside OBS on streamers' PCs while they are live, so
 stability and safety come first. The rules below keep it that way.
 
@@ -8,7 +10,9 @@ stability and safety come first. The rules below keep it that way.
 - **Bugs and features:** open an issue first for anything bigger than a small fix, so we can agree
   on the approach before you spend time on it.
 - **Security problems:** never in a public issue or pull request; see [SECURITY.md](SECURITY.md).
-- Docs and UI texts are in Russian for now; code, comments and commit messages are in English.
+- Docs are in English and Russian (`*.md` and `*.ru.md`): when you change one, change the other
+  (or ask in the pull request for help with the translation). UI texts live in `data/locale/en-US.ini`
+  and `ru-RU.ini`. Code, comments and commit messages are in English.
 
 ## Project layout
 
@@ -35,7 +39,7 @@ ctest --test-dir build-tests --output-on-failure
 On Linux/macOS add `-DVKM_SANITIZE=ON` to the first command to run with AddressSanitizer and
 UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test tests/web/overlay.test.mjs`.
 
-The plugin itself (Windows, Visual Studio 2022 + CMake): see "Сборка" in [README.md](README.md).
+The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md).
 
 ## Pull request rules
 

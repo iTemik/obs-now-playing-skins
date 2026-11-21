@@ -19,10 +19,15 @@
 !CMakePresets.json
 !LICENSE
 !README.md
+!README.ru.md
 !CHANGELOG.md
 !CLAUDE.md
 !CONTRIBUTING.md
+!CONTRIBUTING.ru.md
 !SECURITY.md
+!SECURITY.ru.md
+!THIRD-PARTY-NOTICES.md
+!THIRD-PARTY-NOTICES.ru.md
 !CODE_OF_CONDUCT.md
 
 # Exclude lock files

@@ -1,5 +1,7 @@
 # Security policy
 
+**English** | [Русский](SECURITY.ru.md)
+
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report privately through GitHub:
@@ -22,7 +24,8 @@ The plugin runs inside OBS on the streamer's PC (Windows). It:
   clicks the OBS dock buttons**;
 - runs a small **read-only HTTP server on `127.0.0.1:8765`** so the OBS browser source can show
   the overlay page (`/overlay`, `/api/state`, `/cover`);
-- stores one setting (the selected player) in the OBS plugin config folder.
+- stores its settings (the selected player and the players hidden from "Auto") in the OBS plugin
+  config folder.
 
 It does not make outgoing network connections, does not read browser data, cookies or files
 outside its own folders, and has no telemetry.
@@ -55,7 +58,7 @@ Release builds are made only by GitHub Actions from a version tag. Each release 
 `SHA256SUMS.txt` and a signed build provenance attestation:
 
 ```
-gh attestation verify obs-vk-music-<version>-windows-x64.zip --repo iTemik/obs-vk-music
+gh attestation verify obs-vk-music-<version>-windows-x64.zip   # or …-windows-x64-legacy.zip --repo iTemik/obs-vk-music
 ```
 
 (`certutil -hashfile <file> SHA256` on Windows prints the hash to compare with `SHA256SUMS.txt`.)

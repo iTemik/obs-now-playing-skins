@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
 VK Music Now Playing for OBS
 Copyright (C) 2026 Artem
