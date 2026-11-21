@@ -39,8 +39,8 @@ In the properties of the "Music: now playing" source:
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.
 - **Audio visualizer** (on/off), moving to the sound, in four styles: spectrum bars (bass, mids,
-  highs), smooth waves, a waveform line (pulse) and a spectrogram (frequency over time, colored by a
-  gradient). Placement follows the shape: right of the text in the rectangle, a strip above the text
+  highs), smooth waves, a waveform line (pulse) and fire (flames rising from the spectrum: louder
+  bands burn higher). Placement follows the shape: right of the text in the rectangle, a strip above the text
   in the square, rays around the cover (like a sun) in the circle. The browser source cannot hear the
   sound itself, so the plugin listens to an OBS audio source (Desktop audio by default), computes the
   spectrum and sends it to the overlay at `/api/audio`. Desktop audio also contains the game and

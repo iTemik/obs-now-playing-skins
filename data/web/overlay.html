@@ -24,7 +24,7 @@
      ?tint=red        - classic theme color: blue | red | green | purple | orange | pink | teal | gold
      ?service=0       - do not show the service name (Spotify / Yandex Music)
      ?lang=ru         - card texts in Russian (English by default)
-     ?viz=bars&vizid=3 - audio visualizer: bars | wave | line | spectrogram; data from /api/audio?id=3
+     ?viz=bars&vizid=3 - audio visualizer: bars | wave | line | fire; data from /api/audio?id=3
      ?demo=1          - demo card for positioning */
   /* Skins: classic, Nordic vikings, forest, elven (fantasy), glass, corporate, police, retrowave.
      CSS and generated SVG only, no external fonts or images.
@@ -327,7 +327,7 @@
   [data-shape="circle"][data-skin="glass"] .card { backdrop-filter: none; }
   [data-shape="circle"][data-skin="glass"] .meta::before { backdrop-filter: blur(18px) saturate(1.6); }
   [data-shape="circle"] .line.scroll span { padding-right: 32px; }
-  /* Audio visualizer (?viz=bars|wave|line|spectrogram&vizid=N): a canvas drawn from the plugin's
+  /* Audio visualizer (?viz=bars|wave|line|fire&vizid=N): a canvas drawn from the plugin's
      /api/audio stream. Rectangle: right of the text; square: a strip above the text;
      circle: rays around the cover, like a sun. */
   .viz { display: none; pointer-events: none; }
@@ -553,11 +553,11 @@
     requestAnimationFrame(tick);
   }
 
-  // ---- Audio visualizer (?viz=bars|wave|line|spectrogram&vizid=N) ----
+  // ---- Audio visualizer (?viz=bars|wave|line|fire&vizid=N) ----
   // The browser source cannot hear the sound: the plugin analyzes an OBS audio source and streams
   // 64 spectrum bands (and with wave=1 a 128-point waveform) as server-sent events from /api/audio.
   // With ?demo=1 and no sound coming, the data is made up here, so it can be positioned without music.
-  const VIZ = ['bars', 'wave', 'line', 'spectrogram'];
+  const VIZ = ['bars', 'wave', 'line', 'fire'];
   const vizStyle = VIZ.includes(q.get('viz')) ? q.get('viz') : '';
   const vizId = /^[0-9]{1,9}$/.test(q.get('vizid') || '') ? q.get('vizid') : '';
   const isDemo = q.get('demo') === '1';
@@ -609,8 +609,8 @@
     const g = canvas.getContext && canvas.getContext('2d');
     if (!g) return;
     const zoom = ['2', '3'].includes(q.get('scale')) ? Number(q.get('scale')) : 1;
-    let px = 1, cw = 0, ch = 0, last = performance.now(), agc = 0.5, waveGain = 1, scroll = 0;
-    let buf = null; // spectrogram copy (circle)
+    let px = 1, cw = 0, ch = 0, last = performance.now(), agc = 0.5, waveGain = 1;
+    let heat = null, heatW = 0, heatH = 0, heatAcc = 0, heatImg = null, heatCanvas = null;
     let colors = null;
 
     function rgb(css, fallback) {
@@ -626,19 +626,21 @@
       const st = getComputedStyle(canvas);
       const accent = rgb(st.getPropertyValue('--accent'), '#2787f5');
       const light = mix(accent, [255, 255, 255], 0.55);
-      // spectrogram palette: transparent -> dark accent -> accent -> warm light -> white
-      const pal = [];
-      const stops = [[0, mix(accent, [0, 0, 0], 0.55), 0], [0.3, mix(accent, [0, 0, 0], 0.3), 0.85],
-        [0.6, accent, 1], [0.85, mix(accent, [255, 224, 138], 0.65), 1], [1, [255, 255, 255], 1]];
+      // fire palette, by heat: transparent -> dark red -> red -> orange -> yellow -> pale white
+      const rgba = new Uint8ClampedArray(256 * 4), pal = [];
+      const stops = [[0, [60, 0, 0], 0], [0.18, [130, 12, 0], 0.5], [0.38, [215, 45, 0], 0.9],
+        [0.6, [255, 125, 10], 1], [0.8, [255, 205, 60], 1], [1, [255, 248, 215], 1]];
       for (let i = 0; i < 256; i++) {
         const v = i / 255;
         let k = 0;
         while (k < stops.length - 2 && v > stops[k + 1][0]) k++;
         const [v0, c0, a0] = stops[k], [v1, c1, a1] = stops[k + 1];
         const t = Math.min(1, Math.max(0, (v - v0) / (v1 - v0)));
-        pal.push(css(mix(c0, c1, t), (a0 + (a1 - a0) * t).toFixed(3)));
+        const c = mix(c0, c1, t), a = a0 + (a1 - a0) * t;
+        rgba.set([c[0], c[1], c[2], Math.round(a * 255)], i * 4);
+        pal.push(css(c, a.toFixed(3)));
       }
-      colors = { accent, light, pal };
+      colors = { accent, light, fire: rgba, firePal: pal };
     }
 
     function fit() {
@@ -648,7 +650,7 @@
       cw = w; ch = h; px = p;
       canvas.width = Math.max(1, Math.round(w * p));
       canvas.height = Math.max(1, Math.round(h * p));
-      buf = null;
+      heat = null;
     }
 
     // `count` values from the bands, louder of each group; the top bands rarely move, skip them
@@ -745,23 +747,52 @@
       g.shadowBlur = 0;
     }
 
-    function spectrogramLine(dt) {
-      // device pixels: shift left, then paint the new column(s) on the right edge
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      const W = canvas.width, H = canvas.height;
-      scroll += dt * (shape === 'rect' ? 40 : 60) * px;
-      const dx = Math.floor(scroll);
-      if (dx < 1) return;
-      scroll -= dx;
-      g.globalCompositeOperation = 'copy';
-      g.drawImage(canvas, -dx, 0);
-      g.globalCompositeOperation = 'source-over';
-      const rows = 48, rh = H / rows;
-      for (let r = 0; r < rows; r++) {
-        const v = lv(level[Math.min(NB - 1, Math.floor(r * 58 / rows))]);
-        g.fillStyle = colors.pal[Math.round(v * 255)];
-        g.fillRect(W - dx, H - (r + 1) * rh, dx, Math.ceil(rh));
+    // ---- fire: a small heat grid. The bottom row is fed by the spectrum (bass on the left in the
+    //      rectangle and square, on top in the circle), heat rises row by row, cools at random and
+    //      drifts sideways, so louder bands make taller flames. ----
+    function fireStep(cols, rows, wrap, source) {
+      if (!heat || heatW !== cols || heatH !== rows) { heat = new Float32Array(cols * rows); heatW = cols; heatH = rows; }
+      for (let x = 0; x < cols; x++) // row 0 is the base of the flames, flickering a little
+        heat[x] = Math.min(1, 0.08 + lv(source(x)) * (0.85 + 0.3 * Math.random()));
+      const cool = 1.5 / rows; // on average a full-heat flame reaches about 4/3 of the height
+      for (let y = rows - 1; y > 0; y--)
+        for (let x = 0; x < cols; x++) {
+          let sx = x + Math.floor(Math.random() * 3) - 1;
+          if (wrap) sx = (sx + cols) % cols; else sx = Math.max(0, Math.min(cols - 1, sx));
+          const below = heat[(y - 1) * cols + sx], side = heat[(y - 1) * cols + (wrap ? (sx + 1) % cols : Math.min(cols - 1, sx + 1))];
+          heat[y * cols + x] = Math.max(0, (below * 0.7 + side * 0.3) - Math.random() * cool);
+        }
+    }
+    // the grid painted into a tiny canvas (row 0 at the bottom); stretched with smoothing it gives soft flames
+    function heatToCanvas(cols, rows) {
+      if (!heatCanvas || heatCanvas.width !== cols || heatCanvas.height !== rows) {
+        heatCanvas = document.createElement('canvas'); heatCanvas.width = cols; heatCanvas.height = rows;
+        heatImg = heatCanvas.getContext('2d').createImageData(cols, rows);
       }
+      const d = heatImg.data;
+      for (let y = 0; y < rows; y++)
+        for (let x = 0; x < cols; x++) {
+          const k = Math.round(Math.min(1, heat[y * cols + x]) * 255) * 4, o = ((rows - 1 - y) * cols + x) * 4;
+          d[o] = colors.fire[k]; d[o + 1] = colors.fire[k + 1]; d[o + 2] = colors.fire[k + 2]; d[o + 3] = colors.fire[k + 3];
+        }
+      heatCanvas.getContext('2d').putImageData(heatImg, 0, 0);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+    }
+    function fireTicks(dt) { // the grid moves at a steady 40 steps per second, whatever the frame rate
+      heatAcc = Math.min(0.1, heatAcc + dt);
+      let n = 0;
+      for (; heatAcc >= 0.025; heatAcc -= 0.025) n++;
+      return n;
+    }
+
+    function fireLine(w, h, dt) {
+      const cols = shape === 'rect' ? 56 : 96, rows = 30;
+      for (let n = fireTicks(dt); n > 0; n--)
+        fireStep(cols, rows, false, (x) => level[Math.min(NB - 1, Math.floor(x * 56 / cols))]);
+      if (!heat) return;
+      heatToCanvas(cols, rows);
+      g.drawImage(heatCanvas, 0, 0, w, h);
     }
 
     // ---- circle: around the cover ring (radius 120 in the 296 px canvas) ----
@@ -822,32 +853,25 @@
       g.shadowBlur = 0;
     }
 
-    function spectrogramCircle(c, dt) {
-      // rings move outwards and fade: the newest sound is next to the cover
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      if (!buf) { buf = document.createElement('canvas'); buf.width = canvas.width; buf.height = canvas.height; }
-      const b = buf.getContext('2d');
-      b.globalCompositeOperation = 'copy';
-      b.drawImage(canvas, 0, 0);
-      const C = c * px, grow = 1 + (18 * dt) / R0;
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      g.globalAlpha = Math.pow(0.12, dt / 1.2);
-      g.drawImage(buf, C - C * grow, C - C * grow, canvas.width * grow, canvas.height * grow);
-      g.globalAlpha = 1;
+    function fireCircle(c, dt) {
+      // the same grid bent around the cover: each column is a thin slice standing on the ring
+      const cols = 160, rows = 16, half = cols / 2;
+      for (let n = fireTicks(dt); n > 0; n--)
+        fireStep(cols, rows, true, (x) => {
+          const i = x < half ? x : cols - 1 - x; // mirrored: bass on top, highs at the bottom
+          return level[Math.floor(i * 56 / half)];
+        });
+      if (!heat) return;
+      heatToCanvas(cols, rows);
+      const step = Math.PI * 2 / cols, wdt = step * (R0 + LEN) + 0.6;
+      for (let x = 0; x < cols; x++) {
+        const a = -Math.PI / 2 + (x + 0.5) * step;
+        g.setTransform(px, 0, 0, px, 0, 0);
+        g.translate(c, c);
+        g.rotate(a + Math.PI / 2); // the slice points away from the center
+        g.drawImage(heatCanvas, x, 0, 1, rows, -wdt / 2, -(R0 + LEN + 2), wdt, LEN + 2);
+      }
       g.setTransform(px, 0, 0, px, 0, 0);
-      const n = 48;
-      g.lineWidth = 3;
-      for (let side = 0; side < 2; side++)
-        for (let i = 0; i < n; i++) {
-          const v = lv(level[Math.floor(i * 56 / n)]), a = ang(i, n, side), half = Math.PI / n / 2 + 0.01;
-          g.strokeStyle = colors.pal[Math.round(v * 255)];
-          g.beginPath(); g.arc(c, c, R0 + 1.5, a - half, a + half); g.stroke();
-        }
-      // keep the rays area only: nothing over the cover, nothing past the ray length
-      g.globalCompositeOperation = 'destination-out';
-      g.beginPath(); g.arc(c, c, R0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.rect(0, 0, cw, ch); g.arc(c, c, R0 + LEN + 2, 0, Math.PI * 2, true); g.fill('evenodd');
-      g.globalCompositeOperation = 'source-over';
     }
 
     let wasShown = false;
@@ -867,21 +891,18 @@
       fit();
       smooth(dt);
       const t = now / 1000;
-      if (vizStyle === 'spectrogram') {
-        if (shape === 'circle') spectrogramCircle(cw / 2, dt); else spectrogramLine(dt);
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        return;
-      }
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.setTransform(px, 0, 0, px, 0, 0);
       if (shape === 'circle') {
         const c = cw / 2;
         if (vizStyle === 'bars') barsCircle(c);
+        else if (vizStyle === 'fire') fireCircle(c, dt);
         else if (vizStyle === 'wave') wavesCircle(c, t);
         else pulseCircle(c);
       } else {
         if (vizStyle === 'bars') barsLine(cw, ch);
+        else if (vizStyle === 'fire') fireLine(cw, ch, dt);
         else if (vizStyle === 'wave') wavesLine(cw, ch, t);
         else pulseLine(cw, ch);
       }

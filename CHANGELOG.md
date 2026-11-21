@@ -7,7 +7,8 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 ## 0.21.0 — 2026-11-21
 - Audio visualizer: a new "Audio visualizer" checkbox in the source properties. It moves to the sound
   in one of four styles: spectrum bars (bass, mids, highs), smooth waves, a waveform line (pulse) and
-  a spectrogram (frequency over time, colored by a gradient from the theme's accent color).
+  fire (flames rising from the spectrum: bass on the left, highs on the right; louder bands burn
+  higher; in the circle the flames go around the cover).
 - Placement follows the shape: right of the text in the rectangle, a strip above the text in the
   square, rays around the cover (like a sun) in the circle. Turning it on in the circle raises the
   default source height from 390 to 420 so the rays fit (a height set by hand is kept).

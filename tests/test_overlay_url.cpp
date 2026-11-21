@@ -25,10 +25,10 @@ TEST(visualizer)
 {
 	OverlayOptions o;
 	CHECK(overlay_url(o, 1).find("viz") == std::string::npos);
-	o.viz = "spectrogram";
+	o.viz = "fire";
 	CHECK(overlay_url(o, 1).find("viz") == std::string::npos); // no analyzer id: off
 	o.viz_id = 7;
-	CHECK(overlay_url(o, 1).find("&viz=spectrogram&vizid=7") != std::string::npos);
+	CHECK(overlay_url(o, 1).find("&viz=fire&vizid=7") != std::string::npos);
 	o.viz = "x&evil=1";
 	CHECK(overlay_url(o, 1).find("&viz=bars&vizid=7") != std::string::npos);
 	CHECK(overlay_url(o, 1).find("evil") == std::string::npos);

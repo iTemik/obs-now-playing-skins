@@ -57,7 +57,7 @@ int band_of(double hz)
 TEST(viz_style_names)
 {
 	CHECK_EQ(normalize_viz_style("bars"), std::string("bars"));
-	CHECK_EQ(normalize_viz_style("spectrogram"), std::string("spectrogram"));
+	CHECK_EQ(normalize_viz_style("fire"), std::string("fire"));
 	CHECK_EQ(normalize_viz_style("line"), std::string("line"));
 	CHECK_EQ(normalize_viz_style("wave"), std::string("wave"));
 	CHECK_EQ(normalize_viz_style("<script>"), std::string("bars"));

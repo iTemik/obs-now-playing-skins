@@ -319,7 +319,7 @@ test('visualizer streams only from same-origin /api/audio', async () => {
   const line = await run('?x=1&viz=line&vizid=12&shape=circle', track());
   assert.deepEqual(line.sources, ['/api/audio?id=12&wave=1']);
   assert.equal(line.moved[0][0], 'ring');
-  const sq = await run('?x=1&viz=spectrogram&vizid=1&shape=square', track());
+  const sq = await run('?x=1&viz=fire&vizid=1&shape=square', track());
   assert.equal(sq.moved[0][0], 'meta');
 });
 
