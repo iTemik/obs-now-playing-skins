@@ -1,7 +1,5 @@
 # Maintaining the public repository
 
-**English** | [Русский](MAINTAINING.ru.md)
-
 How to keep quality and security when other people send pull requests.
 Rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md), vulnerability reports in
 [SECURITY.md](../SECURITY.md). This page covers GitHub settings and releases.
@@ -14,9 +12,8 @@ Rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md), vulnerabili
    `pinact run` or `npx pin-github-action .github/workflows/*.yaml`. Dependabot then keeps the SHAs updated.
 3. First CI run: make sure the Windows build (`smtc.cpp` has never been built with MSVC in CI yet)
    and the tests are green.
-4. Docs come in two languages: English in `README.md`, `docs/*.md`, `CONTRIBUTING.md`, `SECURITY.md`;
-   Russian in the same names with `.ru.md`. Each file starts with a link to the other language.
-   When you change one, change the other too.
+4. Docs are in English. Only the README (`README.md` / `README.ru.md`, with a language link at the top)
+   and the install guides (`packaging/INSTALL*.en.txt` / `.ru.txt`) have Russian versions; keep both in sync.
 
 ## GitHub settings
 

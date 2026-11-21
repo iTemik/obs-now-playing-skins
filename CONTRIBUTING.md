@@ -1,7 +1,5 @@
 # Contributing
 
-**English** | [Русский](CONTRIBUTING.ru.md)
-
 Thanks for helping! This plugin runs inside OBS on streamers' PCs while they are live, so
 stability and safety come first. The rules below keep it that way.
 
@@ -10,9 +8,10 @@ stability and safety come first. The rules below keep it that way.
 - **Bugs and features:** open an issue first for anything bigger than a small fix, so we can agree
   on the approach before you spend time on it.
 - **Security problems:** never in a public issue or pull request; see [SECURITY.md](SECURITY.md).
-- Docs are in English and Russian (`*.md` and `*.ru.md`): when you change one, change the other
-  (or ask in the pull request for help with the translation). UI texts live in `data/locale/en-US.ini`
-  and `ru-RU.ini`. Code, comments and commit messages are in English.
+- Code, comments, docs and commit messages are in English. Only the README and the install guides
+  also have Russian versions (`README.ru.md`, `packaging/INSTALL*.ru.txt`): when you change one, update
+  the other (or ask for help with the translation in the pull request). UI texts live in
+  `data/locale/en-US.ini` and `ru-RU.ini`; overlay card texts in the `TEXT` table of `data/web/overlay.html`.
 
 ## Project layout
 

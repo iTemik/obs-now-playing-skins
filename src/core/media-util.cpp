@@ -25,7 +25,7 @@ AppInfo app_info(const std::string &aumid)
 	if (has(a, "spotify"))
 		return {"Spotify", "Spotify"};
 	if (has(a, "yandex") && has(a, "music"))
-		return {"Яндекс Музыка", "Яндекс Музыка"};
+		return {"Yandex Music", "Yandex Music"}; // the overlay shows "Яндекс Музыка" with ?lang=ru
 	if (has(a, "chrome"))
 		return {"", "Google Chrome"};
 	if (has(a, "msedge") || has(a, "microsoftedge"))
@@ -36,7 +36,7 @@ AppInfo app_info(const std::string &aumid)
 	if (has(a, "opera"))
 		return {"", "Opera"};
 	if (has(a, "yandex"))
-		return {"", "Яндекс Браузер"};
+		return {"", "Yandex Browser"};
 	return {"", aumid};
 }
 

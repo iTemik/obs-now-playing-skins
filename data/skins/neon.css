@@ -1,8 +1,8 @@
-/* name: Неон (пример своего скина)
+/* name: Neon (example skin)
    base: classic
 
-   Пример скина из папки skins. Скопируйте его в папку своих скинов под другим именем и меняйте.
-   Описание всех классов и переменных — в _template.css. */
+   Example skin from the skins folder. Copy it into your own skins folder under another name and edit it.
+   All classes and variables are described in _template.css. */
 
 :root, [data-skin] {
   --accent: #ff4fd8;

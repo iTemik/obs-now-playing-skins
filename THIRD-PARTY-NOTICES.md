@@ -1,7 +1,5 @@
 # Third-party notices
 
-**English** | [Русский](THIRD-PARTY-NOTICES.ru.md)
-
 obs-vk-music is licensed under the GNU General Public License, version 2 or (at your option)
 any later version ([LICENSE](LICENSE)). It uses or is built with the following third-party software.
 
@@ -16,5 +14,5 @@ any later version ([LICENSE](LICENSE)). It uses or is built with the following t
 The overlay page (`data/web/overlay.html`), its themes and all drawings are original work of this
 project, under the same GPL-2.0-or-later license. It loads no web fonts, images or scripts from other sites.
 
-"VK", "VK Музыка", "Яндекс Музыка", "Spotify", "YouTube" and "OBS" are trademarks of their owners.
+"VK", "VK Music", "Yandex Music", "Spotify", "YouTube" and "OBS" are trademarks of their owners.
 This project is not affiliated with or endorsed by them; the names only describe what the plugin works with.

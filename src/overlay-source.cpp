@@ -235,6 +235,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
 	o.opacity = (int)obs_data_get_int(s, "opacity");
 	o.tint = obs_data_get_string(s, "tint");
+	o.lang = obs_get_locale() ? obs_get_locale() : "";
 	if (ctx->has_bg) {
 		o.background_id = ctx->bg_id;
 		o.background_version = ctx->bg_version;
@@ -425,8 +426,8 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
-// "Классика", "Классика+", "Северные викинги", "Северные викинги+", ..., then the own skins
-// found in the skins folders, "Свой: Неон", ... ("+" = detailed: ornaments, art, animation).
+// "Classic", "Classic+", "Nordic vikings", "Nordic vikings+", ..., then the own skins
+// found in the skins folders, "Own: Neon", ... ("+" = detailed: ornaments, art, animation).
 static void fill_theme_list(obs_property_t *list)
 {
 	obs_property_list_clear(list);

@@ -1,59 +1,60 @@
-/* name: Мой скин
+/* name: My skin
    base: classic
 
-   Шаблон своего скина для «Музыка: сейчас играет». Файлы, имя которых начинается с «_»,
-   в список не попадают — скопируйте этот файл под своим именем, например «Неон.css».
+   Template for your own "Music: now playing" skin. Files whose names start with "_" are not
+   listed, so copy this file under your own name, for example "Neon.css".
 
-   Как подключить:
-   1. Свойства источника → «Открыть папку своих скинов» (это obs-studio/plugin_config/obs-vk-music/skins).
-   2. Положите туда .css файл.
-   3. Нажмите «Перечитать папку скинов» (или откройте свойства заново): в списке «Тема» появятся
-      «Свой: <имя>». Форма выбирается отдельным списком «Форма».
-   После правки файла нажмите «Перечитать папку скинов», чтобы источник подхватил изменения.
+   How to use it:
+   1. Source properties → "Open own skins folder" (obs-studio/plugin_config/obs-vk-music/skins).
+   2. Put the .css file there.
+   3. Click "Rescan skins folder" (or reopen the properties): "Own: <name>" appears in the Theme list.
+      The shape is chosen in the separate Shape list.
+   After editing the file, click "Rescan skins folder" so the source picks up the changes.
 
-   Первые строки этого комментария — заголовок скина:
-     name: — название в списке (иначе имя файла);
-     base: — встроенная тема, поверх которой рисуется скин: classic | nord | forest | fantasy |
-             glass | corporate | police | retro; с «+» на конце (nord+) — поверх подробного варианта.
-             Можно взять тему за основу и поменять только цвета.
+   The first lines of this comment are the skin header:
+     name: - the name in the list (the file name otherwise);
+     base: - the built-in theme the skin is drawn over: classic | nord | forest | fantasy |
+             glass | corporate | police | retro; with "+" at the end (nord+) - over the detailed variant.
+             You can take a theme as the base and change only the colors.
 
-   Что можно: любой CSS, картинки только как data: URI (url("data:image/svg+xml,...") или base64),
-   шрифты только установленные в системе. Внешние ссылки (http://, https://) страница не загрузит:
-   так задумано для безопасности. Размер файла — до 256 КБ.
+   Allowed: any CSS, images only as data: URIs (url("data:image/svg+xml,...") or base64),
+   only fonts installed on the system. External links (http://, https://) are not loaded by the page,
+   by design, for security. File size up to 256 KB.
 
-   Атрибуты на <html>, по которым можно выбирать:
-     data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   — выбранная тема
-     data-shape="rect|square|circle"                                  — форма
-     data-detail="simple|rich"                                        — детализация
-   Классы на <body>: .custom (включены свои цвета), .has-bgimg (есть картинка фона),
-     .noprogress (без полоски прогресса), .right (прижато вправо).
+   Attributes on <html> you can select on:
+     data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   - chosen theme
+     data-shape="rect|square|circle"                                  - shape
+     data-detail="simple|rich"                                        - detail level
+     lang="en|ru"                                                     - card text language
+   Classes on <body>: .custom (own colors on), .has-bgimg (background image set),
+     .noprogress (no progress bar), .right (aligned right).
 
-   Устройство карточки:
-     .card                       — карточка; .card.show — когда видна
-       .fill                     — фон темы (прозрачность берётся из --alpha)
-       .bgimg > i                — картинка фона пользователя
-       .deco                     — рамка и орнамент темы
-       .art.art-<тема>           — рисунки подробной версии
-       .ring                     — кольцо прогресса (только в круге)
-       img.cover                 — обложка
-       .meta                     — текст: .label («Сейчас играет»), .title, .artist, .bar > i (прогресс)
+   Card structure:
+     .card                       - the card; .card.show when visible
+       .fill                     - theme background (opacity from --alpha)
+       .bgimg > i                - user background image
+       .deco                     - theme frame and ornament
+       .art.art-<theme>          - drawings of the detailed variant
+       .ring                     - progress ring (circle only)
+       img.cover                 - cover
+       .meta                     - text: .label ("Now playing"), .title, .artist, .bar > i (progress)
 */
 
 :root {
-  --accent: #ff3b5c;      /* цвет подписи и прогресса */
-  --fg: #ffffff;          /* цвет текста */
-  --radius: 14px;         /* скругление карточки */
-  --cover-radius: 8px;    /* скругление обложки */
-  --panel: #14111c;       /* подложка текста в квадрате и круге */
+  --accent: #ff3b5c;      /* label and progress color */
+  --fg: #ffffff;          /* text color */
+  --radius: 14px;         /* card corner radius */
+  --cover-radius: 8px;    /* cover corner radius */
+  --panel: #14111c;       /* text backdrop in square and circle */
   --font: "Segoe UI", system-ui, sans-serif;
 }
 
-/* Пример: свой фон и рамка поверх любой темы. Удалите или поменяйте. */
+/* Example: own background and frame over any theme. Remove or change it. */
 .fill { background: linear-gradient(135deg, #2a0f2e, #120a1c 70%) !important; }
 .deco { border: 1px solid rgba(255, 59, 92, .55); box-shadow: inset 0 0 18px rgba(255, 59, 92, .25); background-image: none !important; }
 .title { letter-spacing: .02em; }
 .bar i { box-shadow: 0 0 8px var(--accent); }
 
-/* Пример условия: только для круга
+/* Example of a condition: circle only
 [data-shape="circle"] .ring { box-shadow: 0 0 0 3px var(--accent); }
 */

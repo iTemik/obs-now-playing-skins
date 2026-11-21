@@ -109,8 +109,8 @@ ctest --test-dir build-tests --output-on-failure
 ```
 
 How to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md). Repository settings:
-[docs/MAINTAINING.md](docs/MAINTAINING.md). The pre-release review report
-[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md) and the [changelog](CHANGELOG.md) are in Russian.
+[docs/MAINTAINING.md](docs/MAINTAINING.md). Pre-release review report:
+[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ### CI
 

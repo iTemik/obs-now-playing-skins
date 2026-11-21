@@ -23,7 +23,7 @@ struct TrackInfo {
 	std::string album;
 	std::string cover;        // same-origin URL "/cover?tab=...&v=N", or empty
 	std::string status;       // playing | paused | stopped
-	std::string service_name; // shown to viewers: "Spotify", "Яндекс Музыка"; empty for browsers
+	std::string service_name; // shown to viewers: "Spotify", "Yandex Music"; empty for browsers
 	std::string app;          // player app: "Google Chrome", "Spotify", ...
 	double position = 0;
 	double duration = 0;

@@ -20,7 +20,7 @@ bool is_valid_skin_name(const std::string &name);
 std::string skin_name_from_file(const std::string &file_name);
 
 // Header comment of a skin file, e.g.
-//   /* name: Неон
+//   /* name: Neon
 //      base: classic */
 // `name` is shown in the theme list (default: the file name), `base` is the built-in skin
 // it is drawn on top of (default: classic).

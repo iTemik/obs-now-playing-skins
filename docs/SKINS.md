@@ -1,7 +1,5 @@
 # Own skins
 
-**English** | [Русский](SKINS.ru.md)
-
 A skin is a plain `.css` file in the skins folder. No need to edit `overlay.html`: the plugin finds the
 files by itself and lists them under **Theme** as "Own: <name>". The shape (rectangle, square, circle)
 is chosen in its own list.

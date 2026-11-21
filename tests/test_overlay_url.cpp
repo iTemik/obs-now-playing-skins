@@ -11,6 +11,16 @@ TEST(defaults)
 		 std::string("http://127.0.0.1:8765/overlay?x=1&skin=classic&opacity=80"));
 }
 
+TEST(lang_ru_only_for_russian_obs)
+{
+	OverlayOptions o;
+	CHECK(overlay_url(o, 1).find("lang=") == std::string::npos);
+	o.lang = "en-US";
+	CHECK(overlay_url(o, 1).find("lang=") == std::string::npos);
+	o.lang = "ru-RU";
+	CHECK(overlay_url(o, 1).find("&lang=ru") != std::string::npos);
+}
+
 TEST(all_options)
 {
 	OverlayOptions o;

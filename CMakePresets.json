@@ -166,8 +166,8 @@
     {
       "name": "windows-x64-package",
       "configurePreset": "windows-x64",
-      "displayName": "Windows x64: package (zip для установки)",
-      "description": "Собирает плагин и упаковывает release/obs-vk-music-<версия>-windows-x64.zip",
+      "displayName": "Windows x64: package (install zips)",
+      "description": "Builds the plugin and packs release/obs-vk-music-<version>-windows-x64.zip and -legacy.zip",
       "configuration": "RelWithDebInfo",
       "targets": [
         "PACKAGE"

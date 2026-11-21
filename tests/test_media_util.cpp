@@ -15,8 +15,8 @@ TEST(app_names_from_aumid)
 	CHECK_EQ(app_info("Chrome").service_name, std::string(""));
 	CHECK_EQ(app_info("MSEdge").app, std::string("Microsoft Edge"));
 	CHECK_EQ(app_info("308046B0AF4A39CB").app, std::string("Firefox"));
-	CHECK_EQ(app_info("Yandex.Music_xyz!App").service_name, std::string("Яндекс Музыка"));
-	CHECK_EQ(app_info("Yandex.LU6Z").app, std::string("Яндекс Браузер"));
+	CHECK_EQ(app_info("Yandex.Music_xyz!App").service_name, std::string("Yandex Music"));
+	CHECK_EQ(app_info("Yandex.LU6Z").app, std::string("Yandex Browser"));
 	CHECK_EQ(app_info("Opera.1234").app, std::string("Opera"));
 	// Unknown apps keep their id; "browser" alone no longer means Yandex Browser.
 	CHECK_EQ(app_info("Brave.Browser").app, std::string("Brave.Browser"));

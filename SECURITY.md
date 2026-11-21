@@ -1,7 +1,5 @@
 # Security policy
 
-**English** | [Русский](SECURITY.ru.md)
-
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report privately through GitHub:

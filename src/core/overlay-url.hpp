@@ -83,6 +83,8 @@ struct OverlayOptions {
 	int background_id = 0;
 	int background_version = 0;
 	std::string bg_fit = "cover";
+	// OBS UI language ("ru-RU", "en-US", ...): card texts are Russian for "ru*", English otherwise.
+	std::string lang;
 	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
 	int bg_zoom = 100;         // percent, 100..400
 	std::string tint = "blue"; // classic skin only

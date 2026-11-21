@@ -1,240 +1,250 @@
 # Changelog
 
-Версия плагина хранится в одном месте: `"version"` в `buildspec.json`
-(оттуда она попадает в CMake, `PLUGIN_VERSION`, лог OBS и имя архива `release/*.zip`).
-Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
+The plugin version lives in one place: `"version"` in `buildspec.json`
+(from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
+Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
+
+## 0.20.0 — 2026-11-21
+- The overlay card follows the OBS UI language: "Now playing" in English, "Сейчас играет" when OBS
+  is in Russian (`?lang=ru`, passed by the plugin). The service name "Yandex Music" is shown as
+  "Яндекс Музыка" in Russian. The demo card texts follow the language too.
+- English everywhere else: comments in the code and the overlay, the skin template and the Neon
+  example skin, CMake presets, this changelog and the review report. Russian copies are kept only
+  for the README (`README.ru.md`) and the install guides (`packaging/INSTALL*.ru.txt`).
+- The dock shows "Yandex Browser" instead of the Russian name.
 
 ## 0.19.1 — 2026-11-21
-- Подготовка к публикации: лицензия осталась GPL-2.0-or-later (как у OBS, бесплатно и без ограничений
-  на использование). Во всех исходниках строка `SPDX-License-Identifier`, добавлен `THIRD-PARTY-NOTICES.md`
-  (cpp-httplib MIT, OBS, Qt, шаблон плагина, товарные знаки), раздел «Лицензия» в README.
-- В оба архива теперь входят `LICENSE.txt`, `THIRD-PARTY-NOTICES.md` и лицензия cpp-httplib (в папке data плагина).
-- Документация на двух языках с переключателем в начале файла: `README.md` (английский) и `README.ru.md`,
-  так же `docs/SKINS`, `docs/MAINTAINING`, `CONTRIBUTING`, `SECURITY`, `THIRD-PARTY-NOTICES`.
-- Инструкции установки на английском и русском: в архивах `obs-vk-music-INSTALL.txt` (English)
-  и `obs-vk-music-INSTALL-ru.txt`; исходники `packaging/INSTALL[-legacy].{en,ru}.txt`.
+- Prepared for publishing. The license stays GPL-2.0-or-later (like OBS: free, with no limits on use).
+  Every source file has an `SPDX-License-Identifier` line; added `THIRD-PARTY-NOTICES.md`
+  (cpp-httplib MIT, OBS, Qt, the plugin template, trademarks) and a License section in the README.
+- Both archives now include `LICENSE.txt`, `THIRD-PARTY-NOTICES.md` and the cpp-httplib license
+  (in the plugin's data folder).
+- Docs in two languages with a switch at the top: `README.md` (English) and `README.ru.md`.
+- Install guides in English and Russian: `obs-vk-music-INSTALL.txt` (English) and
+  `obs-vk-music-INSTALL-ru.txt` in the archives; sources in `packaging/INSTALL[-legacy].{en,ru}.txt`.
 
 ## 0.19.0 — 2026-11-21
-- Док «Музыка»: кнопка «Скрыть…» рядом с «Источником». Отмеченные приложения «Авто» никогда
-  не выбирает (например, браузер с YouTube); в списке «Источник» они помечены «скрыт в «Авто»».
-  Закреплённое приложение показывается, даже если скрыто. Список хранится в `settings.json` (`excluded_players`).
-- Два архива вместо одного:
-  - `obs-vk-music-<версия>-windows-x64.zip` — для OBS 33 и новее, новая раскладка
+- Music dock: a "Hide…" button next to "Source". Ticked apps are never picked by "Auto" (for example
+  the browser with YouTube); they are marked "hidden in Auto" in the Source list. A pinned app is shown
+  even if hidden. The list is stored in `settings.json` (`excluded_players`).
+- Two archives instead of one:
+  - `obs-vk-music-<version>-windows-x64.zip` for OBS 33 and newer, new layout
     (`C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll` + `data\`),
-    подходит и для портативного OBS (папка `plugins` в его папке);
-  - `obs-vk-music-<версия>-windows-x64-legacy.zip` — прежняя раскладка для `C:\Program Files\obs-studio`
-    (OBS 30–32; OBS 33 помечает такие плагины «Legacy», OBS 34 их не загрузит).
-- Инструкции: `packaging/INSTALL.txt` (OBS 33+) и `packaging/INSTALL-legacy.txt`.
+    also for portable OBS (the `plugins` folder in its folder);
+  - `obs-vk-music-<version>-windows-x64-legacy.zip`, the old layout for `C:\Program Files\obs-studio`
+    (OBS 30–32; OBS 33 marks such plugins "Legacy", OBS 34 will not load them).
+- Install guides for both layouts.
 
 ## 0.18.0 — 2026-11-18
-- «Европейский лес» переименован в «Лес» (Forest).
-- «Лес+» в круге: светлячки летают поверх обложки, как в прямоугольнике и квадрате.
-- «Корпоративная+» в квадрате: бегущий график убран, не подходит к этой форме.
+- "European forest" renamed to "Forest".
+- Forest+ in the circle shape: fireflies fly over the cover, as in the rectangle and square.
+- Corporate+ in the square shape: the scrolling chart is removed, it did not fit that shape.
 
 ## 0.17.0 — 2026-11-18
-- «Корпоративная+»: справа бесконечно бежит биржевой график справа налево, без затуханий и рывков.
-- «Классика+»: справа нота в цвете акцента «качает» в ритм, два удара в секунду.
-- В квадрате график и нота в правом верхнем углу; в круге, как и раньше, без украшений.
-- В этих двух темах длинное название обрезается чуть раньше, чтобы не налезать на картинку.
+- Corporate+: a stock chart scrolls endlessly from right to left on the right side, with no fading or jumps.
+- Classic+: a note in the accent color pumps to the beat on the right side, two beats per second.
+- In the square shape the chart and the note sit in the top right corner; the circle has no decorations, as before.
+- In these two themes a long title is cut a bit earlier so it does not run into the drawing.
 
 ## 0.16.0 — 2026-11-18
-- «Тема» теперь объединяет стиль и детализацию: «Классика» и «Классика+» (подробный вариант),
-  «Северные викинги» и «Северные викинги+» и так далее. Отдельной «Детализации» больше нет.
-- «Форма» снова отдельным списком: прямоугольник, квадрат, круг.
-- Старые настройки (тема с формой и детализация) переносятся сами при загрузке сцены.
-- Свои скины: `base: nord+` в заголовке — поверх подробного варианта.
-- Названия тем короче: «Классика», «Эльфийская», «Корпоративная».
-- Палитра переехала из дока в свойства источника: у каждого пункта списка «Цвет» цветная плитка
-  (акцент и фон карточки). Ряд плиток в доке «Музыка» убран.
+- "Theme" now combines the style and the detail level: "Classic" and "Classic+" (detailed variant),
+  "Nordic vikings" and "Nordic vikings+", and so on. There is no separate "Detail" setting any more.
+- "Shape" is a separate list again: rectangle, square, circle.
+- Old settings (theme with shape, and detail) are migrated automatically when the scene loads.
+- Own skins: `base: nord+` in the header draws over the detailed variant.
+- Shorter theme names: "Classic", "Elven", "Corporate".
+- The palette moved from the dock to the source properties: every item of the "Color" list has a color
+  tile (accent and card background). The tile row in the Music dock is removed.
 
 ## 0.15.0 — 2026-11-17
-- Палитра классической темы плитками, как в промо-ролике: в доке «Музыка» ряд из 8 цветных образцов
-  (акцент и фон карточки), выбранный обведён. Клик меняет цвет у всех источников «Музыка: сейчас играет».
-  Список «Цвет» в свойствах источника остался: показывать значки в списках свойств OBS не умеет.
+- Classic theme palette as tiles, like in the promo video: a row of 8 color swatches in the Music dock
+  (accent and card background), the selected one outlined. A click changes the color of all
+  "Music: now playing" sources. The "Color" list in the source properties stays: OBS property lists
+  cannot show icons.
 
 ## 0.14.4 — 2026-11-17
-- Настройка «Выравнивание» убрана из свойств источника: карточка всегда прижата влево,
-  положение задаётся на сцене OBS.
+- The "Alignment" setting is removed from the source properties: the card is always aligned left,
+  its position is set in the OBS scene.
 
 ## 0.14.3 — 2026-11-17
-- Исправлено: ползунки «левее ↔ правее» и «выше ↔ ниже» не двигали картинку фона, если при укладке
-  «Заполнить» лишней ширины (или высоты) не оставалось. Теперь они сдвигают саму картинку:
-  50 — по центру, 0 и 100 — на половину карточки в одну или другую сторону.
+- Fixed: the "left ↔ right" and "up ↔ down" sliders did not move the background image when the
+  "Fill" layout left no spare width (or height). They now move the image itself:
+  50 is centered, 0 and 100 move it by half a card either way.
 
 ## 0.14.2 — 2026-11-17
-- Исправлено: нижний край карточки и тень обрезались во всех темах. Размеры источника по умолчанию
-  стали 480×170 (прямоугольник), 300×320 (квадрат) и 300×390 (круг). У существующих источников
-  старый размер по умолчанию (130, 300, 380 по высоте) меняется сам; высота, заданная вручную, остаётся.
+- Fixed: the bottom edge of the card and its shadow were cut off in all themes. Default source sizes
+  are now 480×170 (rectangle), 300×320 (square) and 300×390 (circle). Existing sources with the old
+  default size (height 130, 300, 380) are resized automatically; a height set by hand is kept.
 
 ## 0.14.1 — 2026-11-17
-- Настройка «Чёткость» убрана: оверлей всегда рисуется в 3× и выводится в прежнем размере.
+- The "Sharpness" setting is removed: the overlay is always rendered at 3× and shown at the original size.
 
 ## 0.14.0 — 2026-11-17
-- Новая тема «Ретровейв (синтвейв, аутран)»: закатный фиолетово-розовый фон, неоновая рамка,
-  хромированный наклонный заголовок, градиентный прогресс. Подробная версия — полосатое солнце,
-  неоновые горы, бегущая перспективная сетка, звёзды и линии развёртки. Есть квадрат и круг.
+- New theme "Retrowave (synthwave, outrun)": sunset purple-pink background, neon frame, chrome slanted
+  title, gradient progress. The detailed variant adds a striped sun, neon hills, a moving perspective
+  grid, stars and scan lines. Square and circle shapes are supported.
 
 ## 0.13.0 — 2026-11-17
-- Свои скины из папки вместо выбора одного файла: все `.css` из папки своих скинов
-  (`obs-studio/plugin_config/obs-vk-music/skins`) и из `data/skins` плагина сами появляются в списке «Тема»
-  как «Свой: <название>» в трёх формах. `overlay.html` менять не нужно.
-- Заголовок скина `/* name: …  base: … */`: название в списке и встроенная тема-основа.
-- Кнопки «Открыть папку своих скинов» и «Перечитать папку скинов».
-- Пример скина `data/skins/neon.css` («Неон»), шаблон — `data/skins/_template.css`
-  (копируется в папку своих скинов при первом запуске). Инструкция — `docs/SKINS.md`.
+- Own skins from a folder instead of picking one file: all `.css` files in the own skins folder
+  (`obs-studio/plugin_config/obs-vk-music/skins`) and in the plugin's `data/skins` show up in the Theme
+  list as "Own: <name>" in three shapes. No need to edit `overlay.html`.
+- Skin header `/* name: …  base: … */`: the name in the list and the built-in base theme.
+- Buttons "Open own skins folder" and "Rescan skins folder".
+- Example skin `data/skins/neon.css` ("Neon"), template `data/skins/_template.css`
+  (copied into the own skins folder on first run). Guide: `docs/SKINS.md`.
 
 ## 0.12.0 — 2026-11-17
-- Картинка фона:
-  - кнопка «Убрать картинку фона»;
-  - «Как уложить картинку»: заполнить (края обрезаются), вписать целиком, растянуть, плиткой;
-  - ползунки «левее ↔ правее» и «выше ↔ ниже» (какая часть картинки видна) и «Увеличение» 100–400 %.
-  Настройки картинки видны, только когда она выбрана.
-- Классическая тема: «Цвет» из палитры (синий, красный, зелёный, фиолетовый, оранжевый, розовый,
-  бирюзовый, золотой) — красит акцент, прогресс, фон и свечение.
-- Свои скины: «Свой скин (.css файл)» в свойствах источника, поверх выбранной темы. Шаблон с описанием
-  классов — `data/skins/template.css`, инструкция — `docs/SKINS.md`.
-- Новая тема «Полиция»: тёмно-синяя карточка, красно-синяя мигалка сверху, клетчатая лента снизу;
-  в подробной версии — мигающие отсветы и звезда-жетон (без настоящих гербов и надписей).
-- «Стекло» без радужной полоски сверху; в классической и корпоративной темах нет эквалайзера
-  (у подробной классики вместо него тонкие волны цвета акцента).
-- Викинги: секиры перерисованы массивнее — толстые топорища с обмоткой, тяжёлые бородовидные лезвия
-  с заточенной кромкой, обух с шипом.
+- Background image:
+  - a "Remove background image" button;
+  - "Image layout": fill (edges cropped), fit whole image, stretch, tile;
+  - "left ↔ right" and "up ↔ down" sliders (which part of the image is visible) and "Zoom" 100–400 %.
+  The image settings are shown only when an image is chosen.
+- Classic theme: "Color" from a palette (blue, red, green, purple, orange, pink, teal, gold); it colors
+  the accent, progress, background and glow.
+- Own skins: "Own skin (.css file)" in the source properties, drawn over the chosen theme. Template with
+  the class reference: `data/skins/template.css`, guide: `docs/SKINS.md`.
+- New theme "Police": dark blue card, red-blue light bar on top, checkered band at the bottom; the
+  detailed variant adds flashing light beams and a star badge (no real emblems or lettering).
+- "Glass" without the rainbow line on top; no equalizer in the classic and corporate themes
+  (detailed classic has thin accent-colored waves instead).
+- Vikings: the axes are redrawn heavier: thick wrapped hafts, heavy bearded blades with a sharpened
+  edge, a spiked back.
 
 ## 0.11.0 — 2026-11-17
-- «Скин» и «Форма» объединены в один список «Тема»: «Северные викинги», «Северные викинги + квадрат»,
-  «Северные викинги + круг» и так же для остальных. Старые настройки источников переносятся сами.
-- «Чёткость» 1× / 2× / 3× (по умолчанию 2×): страница рисуется в 2–3 раза крупнее (`?scale=`),
-  а плагин выводит её обратно в прежнем размере, поэтому текст и рисунки не мылятся при увеличении
-  источника на сцене. Размер источника на сцене не меняется.
-- «Северные викинги» нарисованы заново, без фигур:
-  - простая: тёмные доски, кованая рамка с заклёпками, бронзовое плетение с перехлёстом сверху и снизу;
-  - подробная: доски с текстурой дерева, кованые уголки, плетёная лента, гравированные руны
-    старшего футарка, круглый щит (красно-костяные сектора, железный обод с заклёпками, умбон)
-    на двух бородовидных секирах; в квадрате — малый щит, в круге — железный обод с заклёпками вокруг обложки.
-  Мьёльнир и молния убраны.
+- "Skin" and "Shape" merged into one "Theme" list: "Nordic vikings", "Nordic vikings + square",
+  "Nordic vikings + circle" and the same for the others. Old source settings are migrated automatically.
+- "Sharpness" 1× / 2× / 3× (2× by default): the page is rendered 2–3 times larger (`?scale=`) and the
+  plugin shows it back at the original size, so text and drawings stay sharp when the source is enlarged
+  in the scene. The source size in the scene does not change.
+- "Nordic vikings" redrawn from scratch, without figures:
+  - simple: dark planks, a wrought frame with rivets, bronze knotwork with overlaps at the top and bottom;
+  - detailed: planks with wood texture, iron corners, a knotwork band, engraved Elder Futhark runes,
+    a round shield (red and bone sectors, iron rim with rivets, boss) on two bearded axes; a small shield
+    in the square, an iron rim with rivets around the cover in the circle.
+  Mjolnir and the lightning are removed.
 
 ## 0.10.2 — 2026-11-17
-- Подробные «Северные викинги» возвращены к варианту 0.10.0, но без Одина и воронов:
-  полосы рун старшего футарка, Мьёльнир и молния Тора. Кольцо рун и валькнут из 0.10.1 убраны.
-  Исправление сдвига обложки в квадрате и круге из 0.10.1 сохранено.
+- Detailed "Nordic vikings" returned to the 0.10.0 version but without Odin and the ravens:
+  bands of Elder Futhark runes, Mjolnir and Thor's lightning. The rune ring and valknut from 0.10.1 are
+  removed. The fix for the cover offset in square and circle from 0.10.1 is kept.
 
 ## 0.10.1 — 2026-11-17
-- Подробные «Северные викинги» перерисованы по референсам (свои рисунки, не копии):
-  Один-странник в капюшоне, с повязкой, длинной бородой и посохом с рунами, ворон на плече
-  и ворон в полёте, Мьёльнир с молнией. В квадрате — валькнут, ворон и Мьёльнир по углам.
-  В круге — кольцо из 24 рун вокруг обложки, два ворона друг напротив друга, Мьёльнир внизу.
-- Исправлено: в форме «Круг» и «Квадрат» отступы подробного скина сдвигали обложку.
+- Detailed "Nordic vikings" redrawn from references (own drawings, not copies): Odin the wanderer in a
+  hood, with an eye patch, a long beard and a rune staff, a raven on his shoulder and a raven in flight,
+  Mjolnir with lightning. The square has a valknut, a raven and Mjolnir in the corners. The circle has a
+  ring of 24 runes around the cover, two ravens facing each other, Mjolnir at the bottom.
+- Fixed: in the circle and square shapes the detailed skin's padding shifted the cover.
 
 ## 0.10.0 — 2026-11-17
-- «Форма» в свойствах источника:
-  - «Прямоугольник» — как раньше;
-  - «Квадрат» — обложка на весь квадрат, название и исполнитель поверх снизу на подложке цвета скина;
-  - «Круг» — обложка в круге, прогресс трека кольцом вокруг, текст под кругом.
-  При смене формы размер источника подбирается сам (480×130, 300×300, 300×380); потом его можно менять.
-- Пример карточки (`demo`) показывает нарисованную обложку, чтобы было видно, как выглядят квадрат и круг.
+- "Shape" in the source properties:
+  - "Rectangle", as before;
+  - "Square": the cover fills the square, title and artist on top at the bottom on a backdrop in the skin color;
+  - "Circle": round cover, track progress as a ring around it, text below the circle.
+  When the shape changes, the source size is set automatically (480×130, 300×300, 300×380); it can be
+  changed afterwards.
+- The demo card shows a drawn cover so you can see what square and circle look like.
 
 ## 0.9.0 — 2026-11-17
-- «Детализация» в свойствах источника: простая или подробная. Подробные варианты всех скинов:
-  - «Северные викинги»: полоса из 24 рун старшего футарка, Мьёльнир и молния Тора
-    (Один и вороны убраны в 0.10.2);
-  - «Европейский лес»: опушка с елями и буками, папоротник, грибы, светлячки;
-  - «Эльфийский»: лоза с листьями по краям, звёзды, полумесяц, камни;
-  - «Стекло»: блики, капли, радужная кромка; «Корпоративная»: сетка, шапка, эквалайзер;
-  - «Классический»: свечение и эквалайзер.
-  Всё нарисовано в коде (встроенный SVG и CSS), без внешних картинок и шрифтов.
+- "Detail" in the source properties: simple or detailed. Detailed variants of all skins:
+  - "Nordic vikings": a band of 24 Elder Futhark runes, Mjolnir and Thor's lightning
+    (Odin and the ravens removed in 0.10.2);
+  - "European forest": a forest edge with firs and beeches, fern, mushrooms, fireflies;
+  - "Elven": a leafy vine along the edges, stars, crescent moon, gems;
+  - "Glass": highlights, drops, a rainbow edge; "Corporate": grid, header, equalizer;
+  - "Classic": glow and equalizer.
+  Everything is drawn in code (inline SVG and CSS), with no external images or fonts.
 
 ## 0.8.0 — 2026-11-17
-- Скины оверлея в свойствах источника: «Классический», «Северные викинги», «Европейский лес»,
-  «Эльфийский (фэнтези)», «Стекло», «Корпоративная классика». Только CSS и SVG, нарисованные
-  в коде: без внешних шрифтов и картинок.
-- Непрозрачность фона карточки (0–100 %), текст и обложка остаются непрозрачными.
-- Свои цвета акцента, фона и текста вместо цветов скина (галочка «Свои цвета»).
-  Если раньше был изменён цвет акцента, галочка считается включённой.
-- Своя картинка фона (PNG/JPEG/GIF/WebP/BMP до 10 МБ). Сервер отдаёт её из памяти по
-  `/background?id=N`, путей к файлам не принимает; тип проверяется по содержимому.
-- Тесты: URL оверлея, фон в состоянии и на сервере, скины/цвета/прозрачность на странице.
+- Overlay skins in the source properties: "Classic", "Nordic vikings", "European forest",
+  "Elven (fantasy)", "Glass", "Corporate classic". CSS and SVG drawn in code only, no external fonts or images.
+- Card background opacity (0–100 %); text and cover stay opaque.
+- Own accent, background and text colors instead of the skin colors ("Own colors" checkbox).
+  If the accent color was changed before, the checkbox counts as on.
+- Own background image (PNG/JPEG/GIF/WebP/BMP up to 10 MB). The server serves it from memory at
+  `/background?id=N` and accepts no file paths; the type is checked by content.
+- Tests: overlay URL, background in the state and on the server, skins/colors/opacity on the page.
 
 ## 0.7.0 — 2026-11-17
-Подготовка к публикации: ревью кода и безопасности, тесты, правила для контрибьюторов.
-Отчёт — `docs/REVIEW-2026-11.md`.
+Prepared for publishing: code and security review, tests, contributor rules.
+Report: `docs/REVIEW-2026-11.md`.
 
-Безопасность (локальный сервер и оверлей):
-- Сайты в браузере больше не могут читать, что играет: убраны CORS-заголовки
-  (`Access-Control-Allow-Origin: *`, `Allow-Private-Network`), запросы с чужих сайтов → 403.
-- Защита от DNS rebinding: принимаются только `Host: 127.0.0.1:8765` / `localhost:8765`.
-- Порт занимается эксклюзивно: другая программа не может встать на тот же порт и подменить оверлей.
-- Обложка отдаётся только как картинка (тип по содержимому), с `nosniff` и `CSP: sandbox`.
-- Страница оверлея: строгий Content-Security-Policy; данные только с того же адреса
-  (убраны `?relay=`, `?tuna=` и режим открытия как файла); `?accent=` — только 6 hex-цифр.
-- Только GET/HEAD, тайм-ауты и лимиты на размер запросов, число плееров и очередь команд.
+Security (local server and overlay):
+- Websites in the browser can no longer read what is playing: CORS headers removed
+  (`Access-Control-Allow-Origin: *`, `Allow-Private-Network`), requests from other sites → 403.
+- DNS rebinding protection: only `Host: 127.0.0.1:8765` / `localhost:8765` is accepted.
+- The port is bound exclusively: another program cannot bind the same port and replace the overlay.
+- The cover is served only as an image (type by content), with `nosniff` and `CSP: sandbox`.
+- Overlay page: strict Content-Security-Policy; data only from the same origin
+  (`?relay=`, `?tuna=` and opening as a file removed); `?accent=` only 6 hex digits.
+- Only GET/HEAD, timeouts and limits on request size, number of players and the command queue.
 
-Стабильность:
-- Если медиаэлементы Windows временно недоступны, плагин переподключается сам (раньше — до перезапуска OBS).
-- Нажатие кнопки при закрытом закреплённом плеере не срабатывает позже, при его запуске.
-- Монотонное время в `/api/state`: перевод часов не прячет и не «залипает» трек.
-- Приложения со словом «browser» в id (например, Brave) больше не называются «Яндекс Браузер».
+Stability:
+- If Windows media sessions are temporarily unavailable, the plugin reconnects by itself (before: until OBS restarted).
+- A button press while the pinned player is closed no longer fires later when it starts.
+- Monotonic time in `/api/state`: changing the clock no longer hides or freezes the track.
+- Apps with "browser" in their id (for example Brave) are no longer called Yandex Browser.
 
-Код и инфраструктура:
-- Логика без OBS вынесена в `src/core/` (состояние, JSON, HTTP-сервер) и покрыта тестами
-  `tests/` (C++ без внешних библиотек + `node --test` для оверлея).
-- CI: тесты (Linux с ASan/UBSan, Windows MSVC), CodeQL, OpenSSF Scorecard, Dependabot для actions,
-  проверка SHA-256 вложенного cpp-httplib; в релизе `SHA256SUMS.txt` и аттестация происхождения.
-- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, шаблоны PR и issue, `CODEOWNERS`,
-  `docs/MAINTAINING.md` (настройки GitHub и выпуск релизов).
+Code and infrastructure:
+- The logic that does not need OBS moved to `src/core/` (state, JSON, HTTP server) and is covered by
+  tests in `tests/` (C++ without external libraries + `node --test` for the overlay).
+- CI: tests (Linux with ASan/UBSan, Windows MSVC), CodeQL, OpenSSF Scorecard, Dependabot for actions,
+  SHA-256 check of the vendored cpp-httplib; releases get `SHA256SUMS.txt` and a provenance attestation.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, PR and issue templates, `CODEOWNERS`,
+  `docs/MAINTAINING.md` (GitHub settings and releases).
 
 ## 0.6.1 — 2026-11-17
-- Инструкция в архиве сокращена: сначала установка и настройка, в конце «как это работает»;
-  убраны упоминания старых версий.
+- The install guide in the archive is shorter: install and setup first, "how it works" at the end;
+  mentions of old versions removed.
 
 ## 0.6.0 — 2026-11-17
-- Юзерскрипт и Tampermonkey убраны полностью: трек берётся только из медиаэлементов Windows.
-  Удалены поиск в панели, браузерная панель `/dock`, пункт «Сервис → Установить юзерскрипт»,
-  кнопка в свойствах источника и галочка «Системные плееры Windows» (теперь всегда включено).
-- «Источник» в панели: «Авто» или конкретное приложение (Google Chrome, Firefox, Spotify…),
-  список строится по запущенным плеерам; закреплённое, но закрытое приложение помечено «не запущен».
-  Старый выбор VK / Яндекс / Spotify сбрасывается на «Авто».
-- Локальный сервер стал только для чтения: остались `GET /api/state`, `/cover`, `/overlay`.
-  POST-команд больше нет, поэтому сайты в браузере не могут управлять плеером через плагин.
-- Интеграция с tuna (была в юзерскрипте) пропала.
+- The userscript and Tampermonkey are removed completely: the track comes only from Windows media sessions.
+  Removed: search in the dock, the `/dock` browser panel, the "Tools → Install userscript" menu item,
+  the button in the source properties and the "Windows system players" checkbox (now always on).
+- "Source" in the dock: "Auto" or a specific app (Google Chrome, Firefox, Spotify…); the list is built
+  from running players; a pinned but closed app is marked "not running". The old VK / Yandex / Spotify
+  choice is reset to "Auto".
+- The local server is read-only: only `GET /api/state`, `/cover`, `/overlay` remain. There are no POST
+  commands any more, so websites in the browser cannot control the player through the plugin.
+- The tuna integration (it lived in the userscript) is gone.
 
 ## 0.5.0 — 2026-11-17
-- Работа без Tampermonkey: плагин читает медиаэлементы Windows (SMTC) — браузеры и приложения
-  Spotify / Яндекс Музыка: трек, исполнитель, альбом, обложка (`/cover`), статус, позиция;
-  ⏮ ⏯ ⏭ через систему. Галочка «Системные плееры Windows» в панели (сохраняется).
-- Юзерскрипт стал необязательным: нужен для поиска и названия сервиса у вкладок браузера;
-  если он есть, его данные важнее системных. Без него поиск в панели выключен.
-- Сборка Windows: C++20 и `windowsapp` (C++/WinRT). Чтение файлов `data` через `os_quick_read_utf8_file`.
+- Works without Tampermonkey: the plugin reads Windows media sessions (SMTC) from browsers and the
+  Spotify / Yandex Music apps: track, artist, album, cover (`/cover`), status, position; ⏮ ⏯ ⏭ through
+  the system. A "Windows system players" checkbox in the dock (saved).
+- The userscript became optional: it is needed for search and the service name of browser tabs; when it
+  is present, its data wins over the system data. Without it, search in the dock is off.
+- Windows build: C++20 and `windowsapp` (C++/WinRT). `data` files are read with `os_quick_read_utf8_file`.
 
 ## 0.4.0 — 2026-11-17
-- Архив `package` повторяет структуру папки OBS (`obs-plugins\64bit\obs-vk-music.dll`,
-  `data\obs-plugins\obs-vk-music\`): его содержимое копируется прямо в `C:\Program Files\obs-studio`.
-  Так же работает `cmake --install` (по умолчанию в `C:\Program Files\obs-studio`).
-- Инструкция в архиве называется `obs-vk-music-INSTALL.txt`; .pdb в архив больше не кладётся.
-- Если стояла версия из `C:\ProgramData\obs-studio\plugins\obs-vk-music`, её нужно удалить.
+- The `package` archive mirrors the OBS folder (`obs-plugins\64bit\obs-vk-music.dll`,
+  `data\obs-plugins\obs-vk-music\`): its contents are copied straight into `C:\Program Files\obs-studio`.
+  `cmake --install` works the same way (into `C:\Program Files\obs-studio` by default).
+- The install guide in the archive is called `obs-vk-music-INSTALL.txt`; the .pdb is no longer packed.
+- A version installed in `C:\ProgramData\obs-studio\plugins\obs-vk-music` has to be removed.
 
-## 0.3.3 — 2026-11-17 (юзерскрипт 0.2.1)
-- Spotify: поиск из панели включал плейлист из боковой панели «Моя медиатека» вместо найденного.
-  Теперь первый результат ищется только в основной области страницы (Top result, затем список песен).
+## 0.3.3 — 2026-11-17 (userscript 0.2.1)
+- Spotify: search from the dock started a playlist from the "Your Library" sidebar instead of the found
+  track. The first result is now searched only in the main area of the page (Top result, then the song list).
 
 ## 0.3.2 — 2026-11-17
-- Сборка: изменение версии в `buildspec.json` теперь само перезапускает CMake, поэтому версия
-  в плагине и в имени архива `obs-vk-music-<версия>-windows-x64.zip` больше не залипает на старой.
+- Build: changing the version in `buildspec.json` now re-runs CMake by itself, so the version in the
+  plugin and in the archive name `obs-vk-music-<version>-windows-x64.zip` no longer gets stuck.
 
 ## 0.3.1 — 2026-11-17
-- Документация: полная инструкция по установке на русском в `packaging/INSTALL.txt`
-  (кладётся в архив `package`); README ссылается на неё.
+- Docs: a full install guide in Russian in `packaging/INSTALL.txt` (packed into the `package` archive);
+  the README links to it.
 
 ## 0.3.0 — 2026-11-17
-- Панель: выбор «Источник» (Авто / VK / Яндекс / Spotify), сохраняется между запусками OBS.
-- Авто: играющая вкладка важнее приостановленной, из нескольких играющих — запущенная последней.
-  Оверлей больше не мигает, если играют две вкладки.
-- Сервер хранит состояние каждой вкладки отдельно; `GET/POST /api/mode`.
+- Dock: a "Source" choice (Auto / VK / Yandex / Spotify), kept between OBS runs.
+- Auto: a playing tab wins over a paused one; among several playing tabs, the one started last.
+  The overlay no longer flickers when two tabs play.
+- The server keeps the state of each tab separately; `GET/POST /api/mode`.
 
-## 0.2.0 — 2026-11-17 (юзерскрипт 0.2.0)
-- Поддержка Яндекс Музыки и Spotify (веб-версии).
-- Команды из панели уходят только во вкладку, чей трек показан.
-- Название сервиса в оверлее и панели.
+## 0.2.0 — 2026-11-17 (userscript 0.2.0)
+- Yandex Music and Spotify (web versions) support.
+- Commands from the dock go only to the tab whose track is shown.
+- Service name in the overlay and the dock.
 
-## 0.1.0 — 2026-11-15 (юзерскрипт 0.1.0)
-- Первая версия: VK Музыка, источник «сейчас играет», док-панель, сервер на 127.0.0.1:8765,
-  отправка в tuna, сборка архива для установки (`package`).
+## 0.1.0 — 2026-11-15 (userscript 0.1.0)
+- First version: VK Music, "now playing" source, dock, server on 127.0.0.1:8765, sending to tuna,
+  install archive build (`package`).

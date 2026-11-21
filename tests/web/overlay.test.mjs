@@ -80,13 +80,29 @@ test('shows a playing track as text', async () => {
   assert.ok(els.card.classList.contains('show'));
   assert.equal(els.title.firstElementChild.textContent, '<img src=x onerror=alert(1)>');
   assert.equal(els.artist.firstElementChild.textContent, 'Band');
-  assert.equal(els.label.textContent, 'Сейчас играет · Spotify');
+  assert.equal(els.label.textContent, 'Now playing · Spotify');
   assert.equal(els.cover.src, '/cover?tab=sys%3AA&v=1');
 });
 
 test('service=0 hides the service name', async () => {
   const { els } = await run('?service=0', track());
-  assert.equal(els.label.textContent, 'Сейчас играет');
+  assert.equal(els.label.textContent, 'Now playing');
+});
+
+test('lang=ru switches the card texts to Russian, anything else stays English', async () => {
+  let r = await run('?lang=ru', track());
+  assert.equal(r.els.label.textContent, 'Сейчас играет · Spotify');
+  assert.equal(r.root.lang, 'ru');
+  r = await run('?lang=ru', track({ serviceName: 'Yandex Music' }));
+  assert.equal(r.els.label.textContent, 'Сейчас играет · Яндекс Музыка');
+  r = await run('?x=1', track({ serviceName: 'Yandex Music' }));
+  assert.equal(r.els.label.textContent, 'Now playing · Yandex Music');
+  r = await run('?lang=de', track());
+  assert.equal(r.els.label.textContent, 'Now playing · Spotify');
+  r = await run('?demo=1&lang=ru', track());
+  assert.equal(r.els.artist.firstElementChild.textContent, 'Исполнитель');
+  r = await run('?demo=1', track());
+  assert.equal(r.els.artist.firstElementChild.textContent, 'Artist');
 });
 
 test('hides on pause by default, shows with hideOnPause=0', async () => {

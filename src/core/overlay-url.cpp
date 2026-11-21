@@ -165,6 +165,8 @@ std::string overlay_url(const OverlayOptions &o, int port)
 		if (zoom != 100)
 			url += "&bgzoom=" + std::to_string(zoom);
 	}
+	if (o.lang.rfind("ru", 0) == 0)
+		url += "&lang=ru";
 	if (normalize_skin(o.skin) == "classic") {
 		for (const char *t : kTints)
 			if (o.tint == t && o.tint != "blue")
