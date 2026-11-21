@@ -4,6 +4,18 @@
 (оттуда она попадает в CMake, `PLUGIN_VERSION`, лог OBS и имя архива `release/*.zip`).
 Схема [SemVer](https://semver.org/lang/ru/): MAJOR.MINOR.PATCH.
 
+## 0.19.0 — 2026-11-21
+- Док «Музыка»: кнопка «Скрыть…» рядом с «Источником». Отмеченные приложения «Авто» никогда
+  не выбирает (например, браузер с YouTube); в списке «Источник» они помечены «скрыт в «Авто»».
+  Закреплённое приложение показывается, даже если скрыто. Список хранится в `settings.json` (`excluded_players`).
+- Два архива вместо одного:
+  - `obs-vk-music-<версия>-windows-x64.zip` — для OBS 33 и новее, новая раскладка
+    (`C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll` + `data\`),
+    подходит и для портативного OBS (папка `plugins` в его папке);
+  - `obs-vk-music-<версия>-windows-x64-legacy.zip` — прежняя раскладка для `C:\Program Files\obs-studio`
+    (OBS 30–32; OBS 33 помечает такие плагины «Legacy», OBS 34 их не загрузит).
+- Инструкции: `packaging/INSTALL.txt` (OBS 33+) и `packaging/INSTALL-legacy.txt`.
+
 ## 0.18.0 — 2026-11-18
 - «Европейский лес» переименован в «Лес» (Forest).
 - «Лес+» в круге: светлячки летают поверх обложки, как в прямоугольнике и квадрате.

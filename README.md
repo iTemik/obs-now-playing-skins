@@ -40,13 +40,20 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
 
 ## Установка
 
-Полная инструкция на русском: [`packaging/INSTALL.txt`](packaging/INSTALL.txt).
-Этот же файл кладётся в архив `release/obs-vk-music-<версия>-windows-x64.zip` при сборке `package`.
+Сборка `package` даёт два архива, в каждом инструкция на русском `obs-vk-music-INSTALL.txt`:
 
-Коротко:
-1. Закройте OBS и скопируйте всё содержимое архива (папки `obs-plugins` и `data`) в папку OBS,
-   обычно `C:\Program Files\obs-studio`. Архив повторяет её структуру.
-2. Источники → `+` → «Музыка: сейчас играет», меню «Док-панели → Музыка». Включите музыку.
+| Архив | OBS | Куда распаковать |
+|---|---|---|
+| `obs-vk-music-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` (портативный OBS: папка `plugins` в его папке) |
+| `obs-vk-music-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (портативный OBS: его папка) |
+
+С OBS 33 плагины из `C:\Program Files\obs-studio\obs-plugins` считаются устаревшими: они ещё работают,
+но в менеджере плагинов помечены «Legacy», а с OBS 34 загружаться не будут
+([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
+Новая раскладка: `plugins\obs-vk-music\obs-vk-music.dll` и `plugins\obs-vk-music\data\…`.
+
+Инструкции: [`packaging/INSTALL.txt`](packaging/INSTALL.txt) (OBS 33+) и
+[`packaging/INSTALL-legacy.txt`](packaging/INSTALL-legacy.txt) (OBS 30–32).
 
 ## Как это работает
 
@@ -54,7 +61,8 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
   (C++/WinRT): название, исполнитель, альбом, обложка, статус, позиция. Каждая сессия — отдельный
   плеер с id `sys:<AppUserModelId>`; кнопки панели выполняются через `TryPlay/Pause/SkipNext…`.
 - «Источник» в панели: «Авто» (играющий плеер; из нескольких — запущенный последним)
-  или конкретное приложение. Выбор хранится в `settings.json` в папке настроек плагина.
+  или конкретное приложение. Кнопка «Скрыть…» убирает отмеченные приложения из «Авто»
+  (например, браузер с YouTube). Выбор и список скрытых хранятся в `settings.json` в папке настроек плагина.
 - Браузер отдаёт Windows одну вкладку с медиа, поэтому YouTube и музыку лучше держать в разных браузерах.
 - Источник — это обёртка над встроенным Browser Source OBS, показывающая страницу
   `http://127.0.0.1:8765/overlay`. Внешний вид меняется в `data/web/overlay.html`.
@@ -71,10 +79,11 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Получится `release/obs-vk-music-<версия>-windows-x64.zip`: внутри `obs-plugins\64bit\obs-vk-music.dll`, `data\obs-plugins\obs-vk-music\` и `obs-vk-music-INSTALL.txt`
-с короткой инструкцией. В VS Code (CMake Tools) выберите build preset «Windows x64: package».
+Получатся два архива в `release/` (см. «Установка»): `obs-vk-music-<версия>-windows-x64.zip`
+для OBS 33+ и `obs-vk-music-<версия>-windows-x64-legacy.zip` для OBS 30–32. Второй собирает CPack
+по правилам установки, первый — `packaging/make-packages.cmake` из тех же файлов. В VS Code (CMake Tools) выберите build preset «Windows x64: package».
 
-Установить сразу в OBS, без архива (OBS закрыт, консоль от имени администратора):
+Установить сразу в OBS, без архива, в старой раскладке (OBS закрыт, консоль от имени администратора; для OBS 33+ лучше архив):
 
 ```
 cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs-studio"

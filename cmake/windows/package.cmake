@@ -1,8 +1,19 @@
-# Windows: "package" target builds release/<name>-<version>-windows-x64.zip
-#   obs-plugins/64bit/obs-vk-music.dll
-#   data/obs-plugins/obs-vk-music/...
-#   obs-vk-music-INSTALL.txt
-# The archive mirrors the OBS install folder: extract it into C:\Program Files\obs-studio.
+# Windows: "package" target builds two archives in release/:
+#
+#   <name>-<version>-windows-x64.zip  (OBS 33 and newer; the layout OBS recommends now)
+#     obs-vk-music/obs-vk-music.dll
+#     obs-vk-music/data/...
+#     obs-vk-music-INSTALL.txt
+#   Extract into C:\ProgramData\obs-studio\plugins (portable OBS: <OBS folder>\plugins).
+#
+#   <name>-<version>-windows-x64-legacy.zip  (OBS 30-32; OBS 33 loads it too but marks it "Legacy")
+#     obs-plugins/64bit/obs-vk-music.dll
+#     data/obs-plugins/obs-vk-music/...
+#     obs-vk-music-INSTALL.txt
+#   Extract into C:\Program Files\obs-studio.
+#
+# CPack builds the legacy archive from the install rules (cmake/windows/helpers.cmake);
+# packaging/make-packages.cmake runs on the staged files first and also writes the new-layout archive.
 
 include_guard(GLOBAL)
 
@@ -13,10 +24,13 @@ string(REPLACE "\\" "/" CPACK_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 set(CPACK_GENERATOR ZIP)
 set(CPACK_PACKAGE_NAME "${CMAKE_PROJECT_NAME}")
 set(CPACK_PACKAGE_VERSION "${CMAKE_PROJECT_VERSION}")
-set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64")
+set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64-legacy")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 set(CPACK_OUTPUT_FILE_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/release")
+set(CPACK_VKM_PLUGIN "${CMAKE_PROJECT_NAME}")
 set(CPACK_VKM_INSTALL_DOC "${CMAKE_CURRENT_SOURCE_DIR}/packaging/INSTALL.txt")
-set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/add-install-doc.cmake")
+set(CPACK_VKM_INSTALL_DOC_LEGACY "${CMAKE_CURRENT_SOURCE_DIR}/packaging/INSTALL-legacy.txt")
+set(CPACK_VKM_MODERN_ZIP "${CMAKE_CURRENT_SOURCE_DIR}/release/${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64.zip")
+set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/make-packages.cmake")
 
 include(CPack)

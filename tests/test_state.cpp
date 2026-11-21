@@ -120,6 +120,44 @@ TEST(pinned_mode_shows_only_that_player)
 	CHECK_EQ(s.track().title, std::string("B"));
 }
 
+TEST(excluded_players_are_skipped_in_auto)
+{
+	FakeClock c;
+	State s(c.fn());
+	s.set_track("sys:Chrome", track("Music", "playing"));
+	c.now += 10;
+	s.set_track("sys:Edge", track("YouTube", "playing"));
+	CHECK_EQ(s.track().title, std::string("YouTube"));
+	CHECK(s.set_excluded("sys:Edge", true));
+	CHECK(!s.set_excluded("sys:Edge", true));
+	CHECK(s.is_excluded("sys:Edge"));
+	CHECK_EQ(s.track().title, std::string("Music"));
+	// Only the excluded one plays: nothing else to show but the paused/other player.
+	s.remove_player("sys:Chrome");
+	CHECK(s.track().title.empty());
+	// Pinning an excluded player still shows it.
+	CHECK(s.set_mode("sys:Edge"));
+	CHECK_EQ(s.track().title, std::string("YouTube"));
+	CHECK(s.set_mode("auto"));
+	CHECK(s.set_excluded("sys:Edge", false));
+	CHECK_EQ(s.track().title, std::string("YouTube"));
+}
+
+TEST(excluded_list_is_validated)
+{
+	State s;
+	s.set_excluded_list({"sys:A", "auto", "vk", "", "sys:", "sys:" + std::string(600, 'x'), "sys:B", "sys:A"});
+	auto e = s.excluded();
+	CHECK_EQ(e.size(), size_t(2));
+	CHECK_EQ(e[0], std::string("sys:A"));
+	CHECK_EQ(e[1], std::string("sys:B"));
+	for (int i = 0; i < 100; i++)
+		s.set_excluded("sys:x" + std::to_string(i), true);
+	CHECK_EQ(s.excluded().size(), State::kMaxExcluded);
+	s.set_excluded_list({});
+	CHECK(s.excluded().empty());
+}
+
 TEST(mode_is_normalized)
 {
 	CHECK_EQ(State::normalize_mode(""), std::string("auto"));

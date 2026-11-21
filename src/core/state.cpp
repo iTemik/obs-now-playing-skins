@@ -79,6 +79,8 @@ const State::Player *State::selected_locked(int64_t now, std::string *id) const
 		const Player &p = kv.second;
 		if (mode_ != "auto" && kv.first != mode_)
 			continue;
+		if (mode_ == "auto" && excluded_.count(kv.first))
+			continue;
 		bool live = p.track.status == "playing" && now - p.received_at <= kPlayingStaleMs;
 		bool better;
 		if (!best)
@@ -254,6 +256,43 @@ bool State::set_mode(const std::string &mode)
 	mode_ = m;
 	queue_.clear(); // commands were meant for the previously selected player
 	return true;
+}
+
+std::vector<std::string> State::excluded()
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	return {excluded_.begin(), excluded_.end()};
+}
+
+bool State::is_excluded(const std::string &id)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	return excluded_.count(id) > 0;
+}
+
+bool State::set_excluded(const std::string &id, bool excluded)
+{
+	if (normalize_mode(id) != id || id == "auto")
+		return false;
+	std::lock_guard<std::mutex> lock(mtx);
+	if (!excluded)
+		return excluded_.erase(id) > 0;
+	if (excluded_.size() >= kMaxExcluded)
+		return false;
+	bool added = excluded_.insert(id).second;
+	if (added && mode_ == "auto")
+		queue_.clear(); // the selected player may have changed
+	return added;
+}
+
+void State::set_excluded_list(const std::vector<std::string> &ids)
+{
+	{
+		std::lock_guard<std::mutex> lock(mtx);
+		excluded_.clear();
+	}
+	for (auto &id : ids)
+		set_excluded(id, true);
 }
 
 } // namespace vkmusic

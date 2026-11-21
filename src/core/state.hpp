@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,6 +34,8 @@ enum class Command { Play, Pause, Toggle, Next, Prev };
 //   mode "auto" - a playing player wins over paused ones; among playing ones the one
 //                 started most recently; if nothing plays, the last one that changed.
 //   mode "<player id>" - only that player (pinned in the dock).
+// Players marked "excluded" are skipped in "auto" (e.g. a browser that plays YouTube).
+// Pinning an excluded player still shows it: an explicit choice wins.
 class State {
 public:
 	using Clock = std::function<int64_t()>;
@@ -72,12 +75,20 @@ public:
 	bool set_mode(const std::string &mode);
 	static std::string normalize_mode(const std::string &mode);
 
+	// Players hidden from "auto". Only valid player ids ("sys:...") are kept, at most kMaxExcluded.
+	std::vector<std::string> excluded();
+	bool is_excluded(const std::string &id);
+	// Returns true if the set changed.
+	bool set_excluded(const std::string &id, bool excluded);
+	void set_excluded_list(const std::vector<std::string> &ids);
+
 	static int64_t now_ms();
 
 	static constexpr int64_t kPlayingStaleMs = 10000;
 	static constexpr int64_t kCommandTtlMs = 3000;
 	static constexpr size_t kMaxQueue = 20;
 	static constexpr size_t kMaxPlayers = 64;
+	static constexpr size_t kMaxExcluded = 64;
 
 private:
 	struct Player {
@@ -103,6 +114,7 @@ private:
 	std::map<std::string, Cover> covers_;
 	std::map<std::string, Cover> backgrounds_;
 	std::string mode_ = "auto";
+	std::set<std::string> excluded_;
 	std::vector<Queued> queue_;
 };
 

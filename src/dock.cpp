@@ -8,8 +8,10 @@
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -31,6 +33,15 @@ public:
 		source = new QComboBox(this);
 		source->setToolTip(T("Dock.Source.Tip"));
 		srcRow->addWidget(source, 1);
+		// "Hide" menu: players ticked here are skipped by "Auto" (for example a browser with YouTube).
+		auto *hide = new QToolButton(this);
+		hide->setText(T("Dock.Hide"));
+		hide->setToolTip(T("Dock.Hide.Tip"));
+		hide->setPopupMode(QToolButton::InstantPopup);
+		hideMenu = new QMenu(hide);
+		hide->setMenu(hideMenu);
+		connect(hideMenu, &QMenu::aboutToShow, [this] { fill_hide_menu(); });
+		srcRow->addWidget(hide);
 		root->addLayout(srcRow);
 		connect(source, &QComboBox::activated, [this](int i) {
 			if (State::get().set_mode(source->itemData(i).toString().toStdString()))
@@ -75,6 +86,35 @@ private:
 	QLabel *title, *artist;
 	QPushButton *toggle;
 	QComboBox *source;
+	QMenu *hideMenu;
+
+	// Players seen now plus excluded ones that are not running, each a checkable item.
+	void fill_hide_menu()
+	{
+		hideMenu->clear();
+		std::vector<std::pair<std::string, std::string>> list = State::get().players();
+		for (auto &id : State::get().excluded()) {
+			bool seen = false;
+			for (auto &p : list)
+				seen = seen || p.first == id;
+			if (!seen)
+				list.emplace_back(id, id.substr(4) + " — " + obs_module_text("Dock.Source.NotRunning"));
+		}
+		if (list.empty()) {
+			hideMenu->addAction(T("Dock.Hide.Empty"))->setEnabled(false);
+			return;
+		}
+		for (auto &[id, app] : list) {
+			QAction *a = hideMenu->addAction(QString::fromStdString(app.empty() ? id : app));
+			a->setCheckable(true);
+			a->setChecked(State::get().is_excluded(id));
+			std::string pid = id;
+			connect(a, &QAction::toggled, [pid](bool on) {
+				if (State::get().set_excluded(pid, on))
+					save_settings();
+			});
+		}
+	}
 
 	// Rebuild the list only when the set of players changes, so an open popup is not reset.
 	void refresh_sources()
@@ -85,7 +125,10 @@ private:
 		bool pinned_seen = mode == "auto";
 		for (auto &[id, app] : State::get().players()) {
 			ids << QString::fromStdString(id);
-			names << QString::fromStdString(app.empty() ? id : app);
+			QString name = QString::fromStdString(app.empty() ? id : app);
+			if (State::get().is_excluded(id))
+				name += " — " + T("Dock.Hide.Marked");
+			names << name;
 			if (id == mode)
 				pinned_seen = true;
 		}
