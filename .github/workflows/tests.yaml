@@ -1,0 +1,41 @@
+name: Tests
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    name: Unit tests (${{ matrix.name }}) 🧪
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-asan
+            os: ubuntu-24.04
+            cmake_args: -DNOWPLAYING_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+          - name: windows-msvc
+            os: windows-2022
+            cmake_args: ''
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify vendored dependencies 🔒
+        if: runner.os == 'Linux'
+        working-directory: deps/httplib
+        run: sha256sum --check --strict SHA256SUMS
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Configure
+        run: cmake -S tests -B build-tests ${{ matrix.cmake_args }}
+
+      - name: Build
+        run: cmake --build build-tests --config Debug --parallel
+
+      - name: Test
+        run: ctest --test-dir build-tests --build-config Debug --output-on-failure
