@@ -4,6 +4,9 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.25.2 — 2026-11-22
+- Minimal theme: the progress line is twice as thick (4 px), with a bit more room under the text.
+
 ## 0.25.1 — 2026-11-22
 - Minimal theme: the colored dot is gone; progress is a thin accent line along the bottom edge
   ("Show progress" turns it off, the setting is visible again for this theme).
