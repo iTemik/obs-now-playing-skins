@@ -219,9 +219,15 @@ test('background layout: fit, focus and zoom are validated', async () => {
   assert.equal(r.root.props['--bgx'], undefined);
 });
 
-test('palette tint: classic only, known colors only', async () => {
+test('palette tint: classic and minimal only, known colors only', async () => {
   let r = await run('?skin=classic&tint=red', track());
   assert.equal(r.root.dataset.tint, 'red');
+  for (const t of ['mint', 'gray', 'dark', 'light', 'lightyellow']) {
+    r = await run('?skin=classic&tint=' + t, track());
+    assert.equal(r.root.dataset.tint, t, t);
+  }
+  r = await run('?skin=minimal&tint=lightyellow', track());
+  assert.equal(r.root.dataset.tint, 'lightyellow');
   for (const q of ['?skin=nord&tint=red', '?skin=classic&tint=RED', '?skin=classic&tint=' + encodeURIComponent('red"]')]) {
     r = await run(q, track());
     assert.equal(r.root.dataset.tint, undefined, q);
@@ -231,9 +237,32 @@ test('palette tint: classic only, known colors only', async () => {
 test('palette colors match the plugin (dock tiles)', () => {
   const hpp = readFileSync(fileURLToPath(new URL('../../src/core/overlay-url.hpp', import.meta.url)), 'utf8');
   const list = (name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
-  const names = list('kTints'), colors = list('kTintColors');
+  const names = list('kTints'), colors = list('kTintColors'), bases = list('kTintBases');
+  const mix = hpp.match(/kTintMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
   assert.equal(names.length, colors.length);
-  names.forEach((n, i) => assert.ok(html.includes(`[data-tint="${n}"] { --accent: ${colors[i]}; }`), n));
+  assert.equal(names.length, bases.length);
+  assert.equal(names.length, mix.length);
+  names.forEach((n, i) => {
+    assert.ok(html.includes(`[data-tint="${n}"] { --accent: ${colors[i]}; }`), n);
+    // light/own bases are declared on the tint; the default base is the page fallback
+    if (bases[i] !== '#0e1016') assert.ok(html.includes(`[data-tint="${n}"] { --tint-base: ${bases[i]};`), n + ' base');
+    if (mix[i] !== '24') assert.ok(new RegExp(`\\[data-tint="${n}"\\] \\{[^}]*--tint-mix: ${mix[i]}%`).test(html), n + ' mix');
+  });
+});
+
+test('minimal: one line, no detail, shape, scrolling or visualizer', async () => {
+  const r = await run('?skin=minimal&detail=rich&shape=circle&viz=bars&vizid=2', track());
+  assert.equal(r.root.dataset.skin, 'minimal');
+  assert.equal(r.root.dataset.detail, 'simple');
+  assert.equal(r.root.dataset.shape, 'rect');
+  assert.equal(r.root.dataset.viz, undefined);
+  assert.equal(r.sources.length, 0);
+  assert.equal(r.els.title.firstElementChild.textContent, 'Band \u2014 Song');
+  const long = await run('?skin=minimal', track({ title: 'x'.repeat(300) }));
+  assert.ok(!long.els.title.classList.contains('scroll'));
+  const noArtist = await run('?skin=minimal', track({ artist: '' }));
+  assert.equal(noArtist.els.title.firstElementChild.textContent, 'Song');
+  assert.ok(html.includes('[data-skin="minimal"] .card {') && html.includes('transition: none'));
 });
 
 test('no equalizer and no rainbow line', () => {

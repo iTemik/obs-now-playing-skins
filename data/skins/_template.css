@@ -14,7 +14,8 @@
    The first lines of this comment are the skin header:
      name: - the name in the list (the file name otherwise);
      base: - the built-in theme the skin is drawn over: classic | nord | forest | fantasy |
-             glass | corporate | police | retro; with "+" at the end (nord+) - over the detailed variant.
+             glass | corporate | police | retro | minimal; with "+" at the end (nord+) - over the
+             detailed variant (minimal has none).
              You can take a theme as the base and change only the colors.
 
    Allowed: any CSS, images only as data: URIs (url("data:image/svg+xml,...") or base64),

@@ -34,6 +34,9 @@ TEST(meta)
 	m = parse_skin_meta("/* base: retro+ */", "x");
 	CHECK_EQ(m.base, std::string("retro"));
 	CHECK(m.detailed);
+	m = parse_skin_meta("/* base: minimal+ */", "x"); // minimal has no detailed variant
+	CHECK_EQ(m.base, std::string("minimal"));
+	CHECK(!m.detailed);
 	m = parse_skin_meta("/* base: evil+ */", "x");
 	CHECK_EQ(m.base, std::string("classic"));
 	CHECK(!m.detailed);

@@ -8,13 +8,28 @@
 namespace nowplaying {
 
 // Built-in skins of the overlay card (CSS in data/web/overlay.html).
-constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police", "retro"};
+// "minimal" is a one-line strip: no cover, no detailed variant, no shape or visualizer.
+constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police", "retro",
+				  "minimal"};
+// True when the skin has a detailed ("+") variant (all but minimal).
+bool skin_has_detail(const std::string &skin);
+// True when the skin uses the classic palette (?tint=): classic and minimal.
+bool skin_has_tint(const std::string &skin);
+// Browser source size for the minimal skin (one-line strip).
+constexpr int kMinimalWidth = 312, kMinimalHeight = 42;
 
 // Palette of the classic skin (?tint=).
-constexpr const char *kTints[] = {"blue", "red", "green", "purple", "orange", "pink", "teal", "gold"};
+constexpr const char *kTints[] = {"blue", "red",  "green", "purple", "orange", "pink",
+				  "teal", "gold", "mint",  "gray",   "dark",   "light", "lightyellow"};
 // Accent color of each tint, same order; must match [data-tint] in overlay.html (checked by the page tests).
-constexpr const char *kTintColors[] = {"#2787f5", "#f2444b", "#2fc26b", "#9b6bff",
-				       "#ff8a2a", "#ff5fa8", "#1fc7c1", "#e9b949"};
+constexpr const char *kTintColors[] = {"#2787f5", "#f2444b", "#2fc26b", "#9b6bff", "#ff8a2a", "#ff5fa8", "#1fc7c1",
+				       "#e9b949", "#1fa877", "#a3aab4", "#d6dae0", "#4a5160", "#c08a0c"};
+// Card base color of each tint, same order: the dark tints share #0e1016, the light ones have their own
+// (and dark text); must match --tint-base in overlay.html (checked by the page tests).
+constexpr const char *kTintBases[] = {"#0e1016", "#0e1016", "#0e1016", "#0e1016", "#0e1016", "#0e1016", "#0e1016",
+				      "#0e1016", "#e3f6ec", "#2a2d33", "#050506", "#f7f8fa", "#fff6cc"};
+// How much of the accent is mixed into the card base, percent, same order (--tint-mix, default 24).
+constexpr int kTintMix[] = {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 8, 12, 24};
 
 // How the background image is laid out (?bgfit=).
 constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};

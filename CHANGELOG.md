@@ -4,6 +4,15 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.25.0 — 2026-11-22
+- New **Minimal** theme: one short line "Artist — Title" with a small colored dot, a bit taller than
+  the text (source size 312x42, set once when you pick it). No cover, label, progress bar, animation,
+  scrolling text (a long line ends with "…"), "+" variant, shape or visualizer; those settings are
+  hidden while it is picked. Colors come from the classic palette. Own skins can use `base: minimal`.
+- Five more color schemes for the classic (and minimal) theme: Mint, Gray, Dark, Light and Light
+  yellow. Mint, Light and Light yellow are light cards with dark text. The color tiles in the source
+  properties show each scheme's own card color.
+
 ## 0.24.1 — 2026-11-22
 - Tests build with MSVC: a variable in `test_audio_viz.cpp` was named `far`, a macro in the Windows
   headers.

@@ -166,10 +166,17 @@ static void sync_audio_locked(OverlaySource *ctx)
 	obs_source_release(want);
 }
 
+// The minimal skin has no visualizer; the setting is kept for when another skin is picked.
+static bool is_minimal(obs_data_t *s)
+{
+	Style st = parse_style(obs_data_get_string(s, "style"));
+	return st.user_skin.empty() && st.skin == "minimal";
+}
+
 static void update_viz(OverlaySource *ctx, obs_data_t *s)
 {
 	std::lock_guard<std::mutex> lock(ctx->audio_mutex);
-	ctx->viz_on = obs_data_get_bool(s, "viz");
+	ctx->viz_on = obs_data_get_bool(s, "viz") && !is_minimal(s) && ctx->skin_base != "minimal";
 	ctx->audio_want = obs_data_get_string(s, "viz_audio");
 	if (ctx->viz_on)
 		AudioRegistry::get().set(ctx->bg_id, ctx->analyzer);
@@ -521,7 +528,7 @@ static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	bool on = obs_data_get_bool(s, "viz");
 	for (const char *name : {"viz_style", "viz_audio"})
-		obs_property_set_visible(obs_properties_get(p, name), on);
+		obs_property_set_visible(obs_properties_get(p, name), on && !is_minimal(s));
 	// The circle needs more height for the rays; only the default sizes are changed, so a size set
 	// by hand stays. Only when the checkbox really changed (not every time the dialog opens).
 	bool last = obs_data_get_bool(s, "last_viz");
@@ -566,9 +573,27 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 // so a size the user set by hand is kept when the properties are reopened).
 static bool style_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
-	// the palette belongs to the classic theme only
+	// the palette belongs to the classic and minimal skins only
 	Style st = source_style(s);
-	obs_property_set_visible(obs_properties_get(p, "tint"), st.skin == "classic" && st.user_skin.empty());
+	obs_property_set_visible(obs_properties_get(p, "tint"), skin_has_tint(st.skin) && st.user_skin.empty());
+	// minimal: one line, no shape, progress or visualizer
+	bool minimal = is_minimal(s);
+	for (const char *name : {"shape", "viz", "show_progress"})
+		obs_property_set_visible(obs_properties_get(p, name), !minimal);
+	bool viz = obs_data_get_bool(s, "viz");
+	for (const char *name : {"viz_style", "viz_audio"})
+		obs_property_set_visible(obs_properties_get(p, name), viz && !minimal);
+	// Switching to or from minimal picks a fitting size, once (not every time the dialog opens).
+	if (!obs_data_has_user_value(s, "last_minimal")) {
+		obs_data_set_bool(s, "last_minimal", minimal);
+		return true;
+	}
+	if (minimal != obs_data_get_bool(s, "last_minimal")) {
+		Size sz = minimal ? Size{kMinimalWidth, kMinimalHeight} : shape_size(source_shape(s), viz);
+		obs_data_set_int(s, "width", sz.width);
+		obs_data_set_int(s, "height", sz.height);
+		obs_data_set_bool(s, "last_minimal", minimal);
+	}
 	return true;
 }
 
@@ -580,7 +605,7 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 		obs_data_set_string(s, "last_shape", shape.c_str());
 		return true;
 	}
-	if (shape == last)
+	if (shape == last || is_minimal(s))
 		return true;
 	Size sz = shape_size(shape, obs_data_get_bool(s, "viz"));
 	obs_data_set_int(s, "width", sz.width);
@@ -596,6 +621,8 @@ static void fill_theme_list(obs_property_t *list)
 	obs_property_list_clear(list);
 	for (const char *sk : kSkins)
 		for (bool detailed : {false, true}) {
+			if (detailed && !skin_has_detail(sk))
+				continue;
 			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
 			if (detailed)
 				name += "+";

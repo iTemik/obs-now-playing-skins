@@ -18,6 +18,17 @@ std::string normalize_skin(const std::string &skin)
 	return "classic";
 }
 
+bool skin_has_detail(const std::string &skin)
+{
+	return normalize_skin(skin) != "minimal";
+}
+
+bool skin_has_tint(const std::string &skin)
+{
+	std::string s = normalize_skin(skin);
+	return s == "classic" || s == "minimal";
+}
+
 std::string normalize_shape(const std::string &shape)
 {
 	for (const char *s : kShapes)
@@ -89,14 +100,14 @@ Style parse_style(const std::string &style)
 		skin.pop_back();
 	}
 	s.skin = normalize_skin(skin);
-	if (s.skin != skin)
-		s.detailed = false; // unknown skin: plain classic
+	if (s.skin != skin || !skin_has_detail(s.skin))
+		s.detailed = false; // unknown skin: plain classic; minimal has no "+"
 	return s;
 }
 
 std::string style_id(const std::string &skin, bool detailed)
 {
-	return normalize_skin(skin) + (detailed ? "+" : "");
+	return normalize_skin(skin) + (detailed && skin_has_detail(skin) ? "+" : "");
 }
 
 std::string user_style_id(const std::string &user_skin)
@@ -131,17 +142,19 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	std::string url = "http://127.0.0.1:" + std::to_string(port) + "/overlay?x=1";
 	if (!o.hide_on_pause)
 		url += "&hideOnPause=0";
-	if (!o.show_progress)
+	if (!o.show_progress && normalize_skin(o.skin) != "minimal")
 		url += "&progress=0";
 	if (o.align_right)
 		url += "&align=right";
 	if (o.demo)
 		url += "&demo=1";
-	url += "&skin=" + normalize_skin(o.skin);
+	std::string skin = normalize_skin(o.skin);
+	bool minimal = skin == "minimal"; // one line: no shape, detail, progress or visualizer
+	url += "&skin=" + skin;
 	std::string shape = normalize_shape(o.shape);
-	if (shape != "rect")
+	if (shape != "rect" && !minimal)
 		url += "&shape=" + shape;
-	if (o.detailed)
+	if (o.detailed && !minimal)
 		url += "&detail=rich";
 	if (o.custom_colors) {
 		url += "&accent=" + abgr_hex(o.accent_abgr);
@@ -168,12 +181,12 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	}
 	if (o.lang.rfind("ru", 0) == 0)
 		url += "&lang=ru";
-	if (normalize_skin(o.skin) == "classic") {
+	if (skin_has_tint(skin)) {
 		for (const char *t : kTints)
 			if (o.tint == t && o.tint != "blue")
 				url += "&tint=" + o.tint;
 	}
-	if (!o.viz.empty() && o.viz_id > 0)
+	if (!o.viz.empty() && o.viz_id > 0 && !minimal)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);
 	return url;
 }

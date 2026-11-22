@@ -11,7 +11,7 @@
      ?hideOnPause=0   - keep the card visible while paused (hidden by default)
      ?progress=0      - no progress bar
      ?align=right     - align to the right edge
-     ?skin=nord       - skin: classic | nord | forest | fantasy | glass | corporate | police | retro
+     ?skin=nord       - skin: classic | nord | forest | fantasy | glass | corporate | police | retro | minimal
      ?detail=rich     - detailed variant of the skin (runes, ornaments, animation)
      ?scale=2         - render 2 or 3 times larger for sharpness (the plugin scales it back)
      ?shape=square    - shape: rect (default) | square | circle
@@ -21,12 +21,13 @@
      ?bgfit=cover     - image layout: cover (fill and crop) | contain | fill | tile
      ?bgx=50&bgy=50   - image offset, 0..100: 50 centered, 0 = left/up by half a card, 100 = right/down
      ?bgzoom=150      - image zoom, 100..400 %
-     ?tint=red        - classic theme color: blue | red | green | purple | orange | pink | teal | gold
+     ?tint=red        - classic and minimal color: blue | red | green | purple | orange | pink | teal | gold |
+                        mint | gray | dark | light | lightyellow
      ?service=0       - do not show the service name (Spotify / Yandex Music)
      ?lang=ru         - card texts in Russian (English by default)
      ?viz=bars&vizid=3 - audio visualizer: bars | line | fire; data from /api/audio?id=3
      ?demo=1          - demo card for positioning */
-  /* Skins: classic, Vikings, forest, elven (fantasy), glass, corporate, police, retrowave.
+  /* Skins: classic, Vikings, forest, elven (fantasy), glass, corporate, police, retrowave, minimal.
      CSS and generated SVG only, no external fonts or images.
      Card layers: .fill (skin background) and .bgimg (user image) with opacity --alpha,
      .deco is the skin frame and ornament; cover and text are on top. */
@@ -185,8 +186,31 @@
   [data-tint="green"] { --accent: #2fc26b; } [data-tint="purple"] { --accent: #9b6bff; }
   [data-tint="orange"] { --accent: #ff8a2a; } [data-tint="pink"] { --accent: #ff5fa8; }
   [data-tint="teal"] { --accent: #1fc7c1; } [data-tint="gold"] { --accent: #e9b949; }
-  [data-tint] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, #0e1016), #0e1016 75%); }
-  [data-tint] { --panel: color-mix(in srgb, var(--accent) 18%, #0e1016); }
+  [data-tint="mint"] { --accent: #1fa877; } [data-tint="gray"] { --accent: #a3aab4; }
+  [data-tint="dark"] { --accent: #d6dae0; } [data-tint="light"] { --accent: #4a5160; }
+  [data-tint="lightyellow"] { --accent: #c08a0c; }
+  /* Card base (--tint-base, default #0e1016) and how much accent goes into it (--tint-mix, default 24%);
+     the light schemes have dark text. Must match kTintBases / kTintMix in overlay-url.hpp. */
+  [data-tint="mint"] { --tint-base: #e3f6ec; --fg: #10261c; }
+  [data-tint="gray"] { --tint-base: #2a2d33; --fg: #f1f2f4; }
+  [data-tint="dark"] { --tint-base: #050506; --tint-mix: 8%; --fg: #f4f5f7; }
+  [data-tint="light"] { --tint-base: #f7f8fa; --tint-mix: 12%; --fg: #1b1e24; }
+  [data-tint="lightyellow"] { --tint-base: #fff6cc; --fg: #3a2c05; }
+  [data-tint] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--tint-mix, 24%), var(--tint-base, #0e1016)), var(--tint-base, #0e1016) 75%); }
+  [data-tint] { --panel: color-mix(in srgb, var(--accent) 18%, var(--tint-base, #0e1016)); }
+
+  /* Minimal: one line "Artist - Title", a bit taller than the text, no cover, label, progress,
+     animation or detailed variant; colors from the classic palette (?tint=). */
+  [data-skin="minimal"] { --radius: 7px; }
+  [data-skin="minimal"] body { padding: 6px; }
+  [data-skin="minimal"] .card { width: max-content; max-width: min(300px, calc(100vw - 12px)); gap: 8px;
+    padding: 5px 10px 5px 9px; box-shadow: none; transition: none; transform: none; }
+  [data-skin="minimal"] .cover, [data-skin="minimal"] .label, [data-skin="minimal"] .artist,
+  [data-skin="minimal"] .bar, [data-skin="minimal"] .art, [data-skin="minimal"] .ring,
+  [data-skin="minimal"] .viz { display: none !important; }
+  [data-skin="minimal"] .card::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  [data-skin="minimal"] .title { font-size: 15px; font-weight: 600; line-height: 20px; }
+  [data-skin="minimal"] .line span { display: block; overflow: hidden; text-overflow: ellipsis; }
 
   /* Detailed variants (?detail=rich): the skin's own .art layer */
   .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; display: none; }
@@ -441,11 +465,14 @@
   if (q.get('align') === 'right') document.body.classList.add('right');
   const root = document.documentElement;
   const hex = (name) => { const v = (q.get(name) || '').replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
-  const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'];
-  const TINTS = ['blue', 'red', 'green', 'purple', 'orange', 'pink', 'teal', 'gold'];
+  const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro', 'minimal'];
+  const TINTS = ['blue', 'red', 'green', 'purple', 'orange', 'pink', 'teal', 'gold',
+    'mint', 'gray', 'dark', 'light', 'lightyellow'];
   root.dataset.skin = SKINS.includes(q.get('skin')) ? q.get('skin') : 'classic';
-  root.dataset.detail = q.get('detail') === 'rich' ? 'rich' : 'simple';
-  root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) ? q.get('shape') : 'rect';
+  // minimal: one line, no detail, shape or visualizer
+  const MINIMAL = root.dataset.skin === 'minimal';
+  root.dataset.detail = q.get('detail') === 'rich' && !MINIMAL ? 'rich' : 'simple';
+  root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) && !MINIMAL ? q.get('shape') : 'rect';
   // ?scale=2|3: the plugin gives the browser a scale× larger frame and draws it back at 1/scale,
   // so the card stays the same size on the scene but text and art stay sharp when enlarged.
   if (['2', '3'].includes(q.get('scale'))) root.style.zoom = q.get('scale');
@@ -469,7 +496,7 @@
     if (pct('bgzoom', 100, 400) !== null) root.style.setProperty('--bgzoom', String(pct('bgzoom', 100, 400) / 100));
   }
   // Classic theme color from the palette (own colors, when on, still win).
-  if (TINTS.includes(q.get('tint')) && root.dataset.skin === 'classic') root.dataset.tint = q.get('tint');
+  if (TINTS.includes(q.get('tint')) && ['classic', 'minimal'].includes(root.dataset.skin)) root.dataset.tint = q.get('tint');
 
   const $ = (id) => document.getElementById(id);
   const card = $('card'), cover = $('cover'), bar = $('bar');
@@ -492,6 +519,7 @@
     if (span.textContent === text) return;
     span.textContent = text;
     el.classList.remove('scroll');
+    if (MINIMAL) return; // no scrolling text: a long line ends with "..."
     requestAnimationFrame(() => {
       const over = span.scrollWidth - el.clientWidth;
       if (over > 2) {
@@ -511,7 +539,7 @@
       shownKey = key;
       const service = RU && t.serviceName === 'Yandex Music' ? 'Яндекс Музыка' : t.serviceName;
       $('label').textContent = TEXT.label + (showService && service ? ' · ' + service : '');
-      setLine($('title'), t.title);
+      setLine($('title'), MINIMAL && t.artist ? t.artist + ' \u2014 ' + t.title : t.title);
       setLine($('artist'), t.artist || '');
       cover.src = safeCover(t.cover) || (t.demo ? DEMO_COVER : BLANK);
     }
@@ -558,7 +586,7 @@
   // 64 spectrum bands (and with wave=1 a 128-point waveform) as server-sent events from /api/audio.
   // With ?demo=1 and no sound coming, the data is made up here, so it can be positioned without music.
   const VIZ = ['bars', 'line', 'fire'];
-  const vizStyle = VIZ.includes(q.get('viz')) ? q.get('viz') : '';
+  const vizStyle = VIZ.includes(q.get('viz')) && !MINIMAL ? q.get('viz') : '';
   const vizId = /^[0-9]{1,9}$/.test(q.get('vizid') || '') ? q.get('vizid') : '';
   const isDemo = q.get('demo') === '1';
   const NB = 64, NW = 128;

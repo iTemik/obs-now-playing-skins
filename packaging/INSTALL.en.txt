@@ -34,7 +34,7 @@ SETUP
 2. Docks → Music: the control panel (only you see it).
 3. Start music in a browser or in the Spotify / Yandex Music app.
 4. Appearance: double-click the source. Theme (classic, vikings, forest, elven, glass,
-   corporate, police, retrowave; "+" is the detailed variant), shape (rectangle / square / circle),
+   corporate, police, retrowave, minimal; "+" is the detailed variant), shape (rectangle / square / circle),
    background opacity, own colors, background image (remove, fit, move, zoom), own skins:
    .css files in the folder that "Open own skins folder" opens show up in the Theme list
    (_template.css there is a starting point).

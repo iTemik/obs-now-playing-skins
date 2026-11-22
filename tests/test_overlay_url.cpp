@@ -3,6 +3,8 @@
 #include "core/overlay-url.hpp"
 #include "test.hpp"
 
+#include <iterator>
+
 using namespace nowplaying;
 
 TEST(defaults)
@@ -179,6 +181,37 @@ TEST(tint_only_for_classic)
 	CHECK(normalize_skin("police") == "police");
 }
 
+TEST(new_tints_and_minimal_skin)
+{
+	CHECK_EQ(std::size(kTints), std::size(kTintColors));
+	CHECK_EQ(std::size(kTints), std::size(kTintBases));
+	CHECK_EQ(std::size(kTints), std::size(kTintMix));
+	OverlayOptions o;
+	for (const char *t : {"mint", "gray", "dark", "light", "lightyellow"}) {
+		o.tint = t;
+		CHECK(overlay_url(o, 8765).find(std::string("&tint=") + t) != std::string::npos);
+	}
+	// minimal: classic palette, one line, so no shape, detail, progress setting or visualizer
+	o.skin = "minimal";
+	o.tint = "mint";
+	o.shape = "circle";
+	o.detailed = true;
+	o.show_progress = false;
+	o.viz = "bars";
+	o.viz_id = 3;
+	std::string u = overlay_url(o, 8765);
+	CHECK(u.find("&skin=minimal") != std::string::npos);
+	CHECK(u.find("&tint=mint") != std::string::npos);
+	for (const char *no : {"shape=", "detail=", "progress=", "viz="})
+		CHECK(u.find(no) == std::string::npos);
+	CHECK(skin_has_tint("minimal") && skin_has_tint("classic") && !skin_has_tint("nord"));
+	CHECK(!skin_has_detail("minimal") && skin_has_detail("classic"));
+	CHECK_EQ(style_id("minimal", true), std::string("minimal"));
+	CHECK(!parse_style("minimal+").detailed);
+	CHECK_EQ(parse_style("minimal+").skin, std::string("minimal"));
+	CHECK(kMinimalHeight < shape_size("rect").height && kMinimalWidth < shape_size("rect").width);
+}
+
 TEST(user_themes)
 {
 	Theme t = parse_theme("user:Неон+circle");
@@ -212,7 +245,7 @@ TEST(styles)
 		for (bool d : {false, true}) {
 			Style r = parse_style(style_id(sk, d));
 			CHECK_EQ(r.skin, std::string(sk));
-			CHECK_EQ(r.detailed, d);
+			CHECK_EQ(r.detailed, d && skin_has_detail(sk));
 		}
 	CHECK_EQ(style_id(parse_style("user:Neon")), std::string("user:Neon"));
 }

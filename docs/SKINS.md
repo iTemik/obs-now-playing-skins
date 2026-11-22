@@ -33,8 +33,8 @@ A comment at the very start of the file sets the name and the base:
 
 - `name`: the name in the list (the file name by default);
 - `base`: the built-in theme the skin is drawn over: `classic`, `nord`, `forest`, `fantasy`, `glass`,
-  `corporate`, `police` or `retro` (`classic` by default); with "+" at the end (`nord+`) it is drawn
-  over the detailed variant. You can take a theme and change only the colors.
+  `corporate`, `police`, `retro` or `minimal` (`classic` by default); with "+" at the end (`nord+`) it is
+  drawn over the detailed variant (`minimal` has none). You can take a theme and change only the colors.
 
 The card's classes, attributes and variables are described in `data/skins/_template.css`.
 

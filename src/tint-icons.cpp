@@ -18,12 +18,12 @@
 namespace nowplaying {
 
 // The accent color in the top-left half, the tinted card background in the other
-// (the mix the overlay uses: 24 % accent over #0e1016).
-static QIcon tint_icon(const QColor &accent, int size, qreal dpr)
+// (the mix the overlay uses: kTintMix % accent over the tint's base, kTintBases).
+static QIcon tint_icon(const QColor &accent, const QColor &base, int mix_percent, int size, qreal dpr)
 {
-	QColor base(0x0e, 0x10, 0x16);
-	QColor bg(int(accent.red() * .24 + base.red() * .76), int(accent.green() * .24 + base.green() * .76),
-		  int(accent.blue() * .24 + base.blue() * .76));
+	double m = mix_percent / 100.0;
+	QColor bg(int(accent.red() * m + base.red() * (1 - m)), int(accent.green() * m + base.green() * (1 - m)),
+		  int(accent.blue() * m + base.blue() * (1 - m)));
 	QPixmap pm(int(size * dpr), int(size * dpr));
 	pm.setDevicePixelRatio(dpr);
 	pm.fill(Qt::transparent);
@@ -65,7 +65,8 @@ protected:
 				c->setIconSize(QSize(size, size));
 				for (int i = 0; i < c->count(); i++)
 					c->setItemIcon(i,
-						       tint_icon(QColor(kTintColors[i]), size, c->devicePixelRatioF()));
+						       tint_icon(QColor(kTintColors[i]), QColor(kTintBases[i]), kTintMix[i],
+								 size, c->devicePixelRatioF()));
 			}
 		}
 		return false;
