@@ -45,7 +45,6 @@ struct OverlaySource {
 	std::mutex audio_mutex;  // guards the fields below: update (UI thread) and tick (graphics thread)
 	bool viz_on = false;
 	std::string audio_want;  // UUID of the audio source to listen to; "" = Desktop Audio
-	std::atomic<bool> audio_desktop{true}; // audio_want is "" (read by the audio thread)
 	obs_weak_source_t *audio_weak = nullptr; // the source the callback is attached to
 	float audio_check = 0;   // seconds since the attachment was last checked
 };
@@ -111,18 +110,23 @@ static void audio_captured(void *param, obs_source_t *, const struct audio_data 
 	const float *planes[MAX_AV_PLANES] = {};
 	for (size_t c = 0; c < channels; c++)
 		planes[c] = reinterpret_cast<const float *>(data->data[c]);
-	// Desktop Audio muted in the mixer: the stream is silent, so is the visualizer. A source picked
-	// by hand is followed even when muted: an Application Audio Capture of the player can stay
-	// muted, so the music is not heard twice (it is already in Desktop Audio).
-	ctx->analyzer->push(planes, channels, data->frames, audio_output_get_sample_rate(audio),
-			    muted && ctx->audio_desktop.load(), viz_now_ms());
+	// The mute button in the mixer is ignored: many streamers keep Desktop Audio muted (or an
+	// Application Audio Capture muted so the music is not heard twice), and the visualizer should
+	// still follow the music that plays.
+	(void)muted;
+	ctx->analyzer->push(planes, channels, data->frames, audio_output_get_sample_rate(audio), false, viz_now_ms());
 }
 
 // The wanted audio source, with a reference (release it), or null.
 static obs_source_t *find_audio_source(const std::string &want)
 {
-	if (want.empty())
-		return obs_get_output_source(1); // channel 1 = "Desktop Audio" in Settings > Audio
+	if (want.empty()) {
+		// Settings > Audio: channels 1 and 2 are "Desktop Audio" and "Desktop Audio 2"
+		for (uint32_t ch : {1u, 2u})
+			if (obs_source_t *s = obs_get_output_source(ch))
+				return s;
+		return nullptr;
+	}
 	return obs_get_source_by_uuid(want.c_str());
 }
 
@@ -155,6 +159,7 @@ static void sync_audio_locked(OverlaySource *ctx)
 		if (want) {
 			obs_source_add_audio_capture_callback(want, audio_captured, ctx);
 			ctx->audio_weak = obs_source_get_weak_source(want);
+			obs_log(LOG_INFO, "visualizer listens to \"%s\"", obs_source_get_name(want));
 		}
 	}
 	obs_source_release(have);
@@ -166,7 +171,6 @@ static void update_viz(OverlaySource *ctx, obs_data_t *s)
 	std::lock_guard<std::mutex> lock(ctx->audio_mutex);
 	ctx->viz_on = obs_data_get_bool(s, "viz");
 	ctx->audio_want = obs_data_get_string(s, "viz_audio");
-	ctx->audio_desktop = ctx->audio_want.empty();
 	if (ctx->viz_on)
 		AudioRegistry::get().set(ctx->bg_id, ctx->analyzer);
 	else
@@ -585,7 +589,7 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
-// "Classic", "Classic+", "Nordic vikings", "Nordic vikings+", ..., then the own skins
+// "Classic", "Classic+", "Vikings", "Vikings+", ..., then the own skins
 // found in the skins folders, "Own: Neon", ... ("+" = detailed: ornaments, art, animation).
 static void fill_theme_list(obs_property_t *list)
 {
@@ -636,6 +640,18 @@ static obs_properties_t *src_properties(void *data)
 	for (const char *id : kShapes)
 		obs_property_list_add_string(shape, obs_module_text((std::string("Source.Shape.") + id).c_str()), id);
 	obs_property_set_modified_callback(shape, shape_changed);
+	obs_property_t *viz = obs_properties_add_bool(p, "viz", obs_module_text("Source.Viz"));
+	obs_property_set_long_description(viz, obs_module_text("Source.Viz.Tip"));
+	obs_property_set_modified_callback(viz, viz_changed);
+	obs_property_t *viz_style = obs_properties_add_list(p, "viz_style", obs_module_text("Source.VizStyle"),
+							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	for (const char *id : kVizStyles)
+		obs_property_list_add_string(viz_style, obs_module_text((std::string("Source.VizStyle.") + id).c_str()),
+					     id);
+	obs_property_t *viz_audio = obs_properties_add_list(p, "viz_audio", obs_module_text("Source.VizAudio"),
+							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+	fill_audio_list(viz_audio);
+	obs_property_set_long_description(viz_audio, obs_module_text("Source.VizAudio.Tip"));
 	obs_properties_add_button2(p, "skins_open", obs_module_text("Source.SkinsOpen"), skins_open_clicked, data);
 	obs_properties_add_button2(p, "skins_refresh", obs_module_text("Source.SkinsRefresh"), skins_refresh_clicked,
 				   data);
@@ -663,18 +679,6 @@ static obs_properties_t *src_properties(void *data)
 
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));
-	obs_property_t *viz = obs_properties_add_bool(p, "viz", obs_module_text("Source.Viz"));
-	obs_property_set_long_description(viz, obs_module_text("Source.Viz.Tip"));
-	obs_property_set_modified_callback(viz, viz_changed);
-	obs_property_t *viz_style = obs_properties_add_list(p, "viz_style", obs_module_text("Source.VizStyle"),
-							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	for (const char *id : kVizStyles)
-		obs_property_list_add_string(viz_style, obs_module_text((std::string("Source.VizStyle.") + id).c_str()),
-					     id);
-	obs_property_t *viz_audio = obs_properties_add_list(p, "viz_audio", obs_module_text("Source.VizAudio"),
-							    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	fill_audio_list(viz_audio);
-	obs_property_set_long_description(viz_audio, obs_module_text("Source.VizAudio.Tip"));
 	obs_properties_add_bool(p, "demo", obs_module_text("Source.Demo"));
 	obs_properties_add_text(p, "info", obs_module_text("Source.Info"), OBS_TEXT_INFO);
 	return p;

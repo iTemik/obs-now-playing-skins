@@ -23,8 +23,8 @@ browser cannot read its data. Details: [SECURITY.md](SECURITY.md).
 ## Appearance
 
 In the properties of the "Music: now playing" source:
-- **Theme:** Classic, Nordic vikings, Forest, Elven, Glass, Corporate, Police, Retrowave. Each has a
-  detailed variant marked "+" (Classic+, Nordic vikings+…): planks, knotwork, runes and a shield with
+- **Theme:** Classic, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave. Each has a
+  detailed variant marked "+" (Classic+, Vikings+…): planks, knotwork, runes and a shield with
   axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
   ornaments and animation for the others. Themes are CSS and SVG drawn in code in
   `data/web/overlay.html`, with no third-party fonts or images.
@@ -38,8 +38,8 @@ In the properties of the "Music: now playing" source:
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.
-- **Audio visualizer** (on/off), moving to the sound, in four styles: spectrum bars (bass, mids,
-  highs), smooth waves, a waveform line (pulse) and fire (flames rising from the spectrum: louder
+- **Audio visualizer** (on/off), moving to the sound, in three styles: spectrum bars (bass, mids,
+  highs), a waveform line (pulse) and fire (flames rising from the spectrum: louder
   bands burn higher). Placement follows the shape: right of the text in the rectangle, a strip above the text
   in the square, rays around the cover (like a sun) in the circle. The browser source cannot hear the
   sound itself, so the plugin listens to an OBS audio source (Desktop audio by default), computes the

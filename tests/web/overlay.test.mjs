@@ -333,7 +333,7 @@ test('visualizer ignores bad parameters', async () => {
 });
 
 test('demo card shows the visualizer without a stream', async () => {
-  const { root, sources } = await run('?x=1&demo=1&viz=wave', track());
-  assert.equal(root.dataset.viz, 'wave');
+  const { root, sources } = await run('?x=1&demo=1&viz=fire', track());
+  assert.equal(root.dataset.viz, 'fire');
   assert.equal(sources.length, 0);
 });

@@ -4,9 +4,18 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.21.1 — 2026-11-22
+- Visualizer: "Desktop audio (default)" now works the same as picking the device by hand. The
+  mixer's mute button no longer stops the visualizer (Desktop audio is often kept muted in OBS);
+  if "Desktop Audio" is not set in Settings > Audio, "Desktop Audio 2" is used. The OBS log says
+  which source the visualizer listens to.
+- The visualizer settings sit right under "Shape" in the source properties.
+- The "Smooth waves" style is removed; a source that had it shows spectrum bars.
+- "Nordic vikings" theme renamed to "Vikings".
+
 ## 0.21.0 — 2026-11-21
 - Audio visualizer: a new "Audio visualizer" checkbox in the source properties. It moves to the sound
-  in one of four styles: spectrum bars (bass, mids, highs), smooth waves, a waveform line (pulse) and
+  in one of three styles: spectrum bars (bass, mids, highs), a waveform line (pulse) and
   fire (flames rising from the spectrum: bass on the left, highs on the right; louder bands burn
   higher; in the circle the flames go around the cover).
 - Placement follows the shape: right of the text in the rectangle, a strip above the text in the

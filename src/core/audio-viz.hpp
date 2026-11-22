@@ -16,8 +16,8 @@
 
 namespace vkmusic {
 
-// Visualizer styles (?viz=): spectrum bars, smooth waves, waveform line, fire.
-constexpr const char *kVizStyles[] = {"bars", "wave", "line", "fire"};
+// Visualizer styles (?viz=): spectrum bars, waveform line, fire.
+constexpr const char *kVizStyles[] = {"bars", "line", "fire"};
 // Milliseconds of std::chrono::steady_clock: the one clock for push() and analyze().
 uint64_t viz_now_ms();
 
