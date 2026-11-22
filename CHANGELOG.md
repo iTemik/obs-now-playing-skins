@@ -4,6 +4,11 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.22.1 — 2026-11-22
+- The name OBS shows for the plugin is now "Now Playing - Widget" (the plugin reports it with
+  `obs_module_name`; also in the README and install guide titles). Files and folders keep the
+  name obs-now-playing-skins.
+
 ## 0.22.0 — 2026-11-22
 - The plugin is renamed **obs-now-playing-skins** ("Now Playing Skins"): it works with any player
   that shows up in Windows media controls, not only VK Music. New names of the DLL, the plugin and

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-Now Playing Skins for OBS
+Now Playing - Widget for OBS
 Copyright (C) 2026 Artem
 
 This program is free software; you can redistribute it and/or modify
@@ -16,6 +16,12 @@ the Free Software Foundation; either version 2 of the License, or
 
 OBS_DECLARE_MODULE()
 OBS_MODULE_USE_DEFAULT_LOCALE(PLUGIN_NAME, "en-US")
+
+// The name OBS shows for the plugin (Tools > Plugin Manager); the files keep obs-now-playing-skins.
+MODULE_EXPORT const char *obs_module_name(void)
+{
+	return "Now Playing - Widget";
+}
 
 MODULE_EXPORT const char *obs_module_description(void)
 {

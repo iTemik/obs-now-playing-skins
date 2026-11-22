@@ -1,5 +1,5 @@
-﻿Now Playing Skins — плагин OBS
-==============================
+﻿Now Playing - Widget — плагин OBS
+=================================
 English: obs-now-playing-skins-INSTALL.txt
 
 Показывает зрителям обложку, исполнителя и название играющего трека.

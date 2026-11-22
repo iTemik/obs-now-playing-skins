@@ -1,5 +1,5 @@
-﻿Now Playing Skins - OBS plugin
-==============================
+﻿Now Playing - Widget - OBS plugin
+=================================
 По-русски: obs-now-playing-skins-INSTALL-ru.txt
 
 Shows viewers the cover, artist and title of the track that is playing.

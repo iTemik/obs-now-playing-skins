@@ -1,4 +1,4 @@
-# Now Playing Skins — плагин OBS (VK Музыка, Яндекс Музыка, Spotify и другие)
+# Now Playing - Widget — плагин OBS (VK Музыка, Яндекс Музыка, Spotify и другие)
 
 [English](README.md) | **Русский**
 

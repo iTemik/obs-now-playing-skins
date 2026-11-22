@@ -1,4 +1,4 @@
-# Now Playing Skins: OBS plugin (VK Music, Yandex Music, Spotify and more)
+# Now Playing - Widget: OBS plugin (VK Music, Yandex Music, Spotify and more)
 
 **English** | [Русский](README.ru.md)
 
