@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace vkmusic {
+namespace nowplaying {
 
 constexpr int kPort = 8765;
 
@@ -122,4 +122,4 @@ private:
 
 const char *command_name(Command c);
 
-} // namespace vkmusic
+} // namespace nowplaying

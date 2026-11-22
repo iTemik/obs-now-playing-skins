@@ -7,7 +7,7 @@
 #include <cmath>
 #include <complex>
 
-namespace vkmusic {
+namespace nowplaying {
 
 namespace {
 
@@ -230,4 +230,4 @@ bool AudioRegistry::contains(const std::shared_ptr<AudioAnalyzer> &analyzer) con
 	return false;
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

@@ -6,7 +6,7 @@
 
 #include "core/state.hpp"
 
-namespace vkmusic {
+namespace nowplaying {
 
 bool start_server();
 void stop_server();
@@ -15,8 +15,7 @@ void register_dock();
 void register_tint_icons();
 void start_system_media(); // Windows: polls GlobalSystemMediaTransportControlsSessionManager
 void stop_system_media();
-void migrate_legacy_config(); // plugin_config/obs-vk-music -> the new folder, once
 void load_settings(); // the dock's "Source" choice, from <OBS config>/plugin_config/.../settings.json
 void save_settings();
 
-} // namespace vkmusic
+} // namespace nowplaying

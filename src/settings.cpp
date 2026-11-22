@@ -3,8 +3,6 @@
 // Persists the dock's "Source" choice and the players hidden from "Auto" in the plugin's config folder.
 #include "plugin.hpp"
 
-#include "core/skins.hpp"
-#include <plugin-support.h>
 
 #include <obs-module.h>
 #include <util/platform.h>
@@ -12,40 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace vkmusic {
-
-// The plugin was renamed from obs-vk-music (0.22.0). Its settings and own skins are copied once
-// from plugin_config/obs-vk-music, when the new folder does not exist yet. The old folder is left
-// as it is, so going back to the old version still works.
-void migrate_legacy_config()
-{
-	char *dir = obs_module_config_path("");
-	std::string now = dir ? dir : "";
-	bfree(dir);
-	std::string old = legacy_config_dir(now);
-	if (now.empty() || old.empty() || os_file_exists(now.c_str()) || !os_file_exists(old.c_str()))
-		return;
-	while (!now.empty() && (now.back() == '/' || now.back() == '\\'))
-		now.pop_back();
-	os_mkdirs((now + "/skins").c_str());
-	int copied = 0;
-	if (os_file_exists((old + "/settings.json").c_str()) &&
-	    os_copyfile((old + "/settings.json").c_str(), (now + "/settings.json").c_str()) == 0)
-		copied++;
-	if (os_dir_t *d = os_opendir((old + "/skins").c_str())) {
-		while (os_dirent *ent = os_readdir(d)) {
-			if (ent->directory)
-				continue;
-			std::string name = ent->d_name;
-			if (name.size() < 5 || name.compare(name.size() - 4, 4, ".css") != 0)
-				continue;
-			if (os_copyfile((old + "/skins/" + name).c_str(), (now + "/skins/" + name).c_str()) == 0)
-				copied++;
-		}
-		os_closedir(d);
-	}
-	obs_log(LOG_INFO, "copied %d file(s) from the old settings folder %s", copied, old.c_str());
-}
+namespace nowplaying {
 
 void load_settings()
 {
@@ -95,4 +60,4 @@ void save_settings()
 	bfree(path);
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

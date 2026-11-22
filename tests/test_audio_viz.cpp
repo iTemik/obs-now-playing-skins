@@ -17,7 +17,7 @@
 #include <thread>
 #include <vector>
 
-using namespace vkmusic;
+using namespace nowplaying;
 
 namespace {
 

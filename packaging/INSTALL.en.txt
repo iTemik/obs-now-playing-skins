@@ -41,23 +41,6 @@ SETUP
    "Show demo card" helps to place the card without music.
 
 
-UPDATING FROM obs-vk-music (0.21 AND OLDER)
--------------------------------------------
-The plugin used to be called obs-vk-music. Two copies must not be installed together.
-1. Close OBS.
-2. Delete the old plugin:
-    C:\ProgramData\obs-studio\plugins\obs-vk-music
-   (portable OBS: plugins\obs-vk-music in its folder).
-   If you also used the other archive type, check both places:
-       C:\ProgramData\obs-studio\plugins\obs-vk-music
-       C:\Program Files\obs-studio\obs-plugins\64bit\obs-vk-music.dll and data\obs-plugins\obs-vk-music
-3. Install this version as described above and start OBS.
-Your scenes keep the "Music: now playing" sources with all their settings, the Music dock stays
-where it was, and the dock settings and own skins are copied once from plugin_config\obs-vk-music
-to plugin_config\obs-now-playing-skins. The old settings folder is not touched; delete it when
-you no longer need it.
-
-
 UPDATE AND REMOVE
 -----------------
 Update: close OBS and copy the obs-now-playing-skins folder from the new archive over the old one, replacing files.

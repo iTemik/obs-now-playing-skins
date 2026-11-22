@@ -30,20 +30,19 @@ MODULE_EXPORT const char *obs_module_description(void)
 
 bool obs_module_load(void)
 {
-	vkmusic::migrate_legacy_config();
-	vkmusic::load_settings();
-	vkmusic::start_server();
-	vkmusic::start_system_media();
-	vkmusic::register_overlay_source();
-	vkmusic::register_dock();
-	vkmusic::register_tint_icons();
+	nowplaying::load_settings();
+	nowplaying::start_server();
+	nowplaying::start_system_media();
+	nowplaying::register_overlay_source();
+	nowplaying::register_dock();
+	nowplaying::register_tint_icons();
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
 	return true;
 }
 
 void obs_module_unload(void)
 {
-	vkmusic::stop_system_media();
-	vkmusic::stop_server();
+	nowplaying::stop_system_media();
+	nowplaying::stop_server();
 	obs_log(LOG_INFO, "plugin unloaded");
 }

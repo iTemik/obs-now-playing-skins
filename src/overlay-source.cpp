@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
-// "Music: now playing" source (type id "vk_music_now_playing", kept from the first versions so scenes still load). Wraps a private browser source that shows
+// "Music: now playing" source (type id "now_playing_widget"). Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
 #include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
@@ -26,7 +26,7 @@
 #include <cstring>
 #include <string>
 
-namespace vkmusic {
+namespace nowplaying {
 
 struct OverlaySource {
 	obs_source_t *self = nullptr;
@@ -433,7 +433,7 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	update_viz(ctx, settings);
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
-	ctx->browser = obs_source_create_private("browser_source", "vk-music-overlay-browser", bs);
+	ctx->browser = obs_source_create_private("browser_source", "now-playing-widget-browser", bs);
 	obs_data_release(bs);
 	if (!ctx->browser)
 		obs_log(LOG_ERROR, "browser_source is not available (obs-browser plugin missing?)");
@@ -687,7 +687,7 @@ static obs_properties_t *src_properties(void *data)
 void register_overlay_source()
 {
 	obs_source_info info = {};
-	info.id = "vk_music_now_playing";
+	info.id = "now_playing_widget";
 	info.type = OBS_SOURCE_TYPE_INPUT;
 	info.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_DO_NOT_DUPLICATE;
 	info.icon_type = OBS_ICON_TYPE_AUDIO_OUTPUT;
@@ -706,4 +706,4 @@ void register_overlay_source()
 	obs_register_source(&info);
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

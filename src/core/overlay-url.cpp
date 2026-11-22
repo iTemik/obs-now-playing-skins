@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cstdio>
 
-namespace vkmusic {
+namespace nowplaying {
 
 std::string normalize_skin(const std::string &skin)
 {
@@ -178,4 +178,4 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	return url;
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

@@ -11,7 +11,7 @@
 #include "core/state.hpp"
 #include "test.hpp"
 
-using namespace vkmusic;
+using namespace nowplaying;
 
 namespace {
 const std::string kPng("\x89PNG\r\n\x1a\n0000", 12);

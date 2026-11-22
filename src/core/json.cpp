@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 
-namespace vkmusic {
+namespace nowplaying {
 
 namespace {
 
@@ -128,4 +128,4 @@ std::string json_number(double v)
 	return out;
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

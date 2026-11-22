@@ -18,7 +18,7 @@
 #include <cctype>
 #include <chrono>
 
-namespace vkmusic {
+namespace nowplaying {
 
 static std::string lower(std::string s)
 {
@@ -198,4 +198,4 @@ void HttpServer::stop()
 	port_ = 0;
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

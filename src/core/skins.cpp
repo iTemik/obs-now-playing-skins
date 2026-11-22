@@ -6,7 +6,7 @@
 
 #include <cctype>
 
-namespace vkmusic {
+namespace nowplaying {
 
 bool is_valid_skin_name(const std::string &name)
 {
@@ -111,15 +111,4 @@ bool clean_skin_css(std::string &css)
 	return css.find('\0') == std::string::npos;
 }
 
-std::string legacy_config_dir(const std::string &config_dir)
-{
-	std::string d = config_dir;
-	while (!d.empty() && (d.back() == '/' || d.back() == '\\'))
-		d.pop_back();
-	size_t cut = d.find_last_of("/\\");
-	if (cut == std::string::npos || cut == 0)
-		return "";
-	return d.substr(0, cut + 1) + kLegacyModuleName;
-}
-
-} // namespace vkmusic
+} // namespace nowplaying

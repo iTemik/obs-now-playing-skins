@@ -4,23 +4,21 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.23.0 — 2026-11-22
+- New internal ids: source type `now_playing_widget`, dock `now-playing-widget-dock`. Sources and the
+  dock from older versions are not recognized: reinstall cleanly and add the source again.
+- Code: the C++ namespace is `nowplaying`.
+
 ## 0.22.1 — 2026-11-22
 - The name OBS shows for the plugin is now "Now Playing - Widget" (the plugin reports it with
   `obs_module_name`; also in the README and install guide titles). Files and folders keep the
   name obs-now-playing-skins.
 
 ## 0.22.0 — 2026-11-22
-- The plugin is renamed **obs-now-playing-skins** ("Now Playing Skins"): it works with any player
-  that shows up in Windows media controls, not only VK Music. New names of the DLL, the plugin and
-  data folders, the archives (`obs-now-playing-skins-<version>-windows-x64[-legacy].zip`), the install
+- The plugin is renamed **obs-now-playing-skins**: it works with any player that shows up in Windows
+  media controls (VK Music, Yandex Music, Spotify and others). New names of the DLL, the plugin and data
+  folders, the archives (`obs-now-playing-skins-<version>-windows-x64[-legacy].zip`), the install
   guides and the repository link (github.com/iTemik/obs-now-playing-skins).
-- Kept on purpose, so nothing breaks for existing users: the source type id `vk_music_now_playing`
-  (scenes keep their sources and settings), the dock id `vk-music-dock` (the dock stays where it was)
-  and port 8765.
-- On first start the dock settings (`settings.json`) and own skins are copied once from
-  `plugin_config/obs-vk-music` to `plugin_config/obs-now-playing-skins`; the old folder is left as is.
-- Install guides: "Updating from obs-vk-music" — remove the old plugin first, both copies must not be
-  installed together.
 
 ## 0.21.1 — 2026-11-22
 - Visualizer: "Desktop audio (default)" now works the same as picking the device by hand. The
@@ -64,18 +62,18 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 - Both archives now include `LICENSE.txt`, `THIRD-PARTY-NOTICES.md` and the cpp-httplib license
   (in the plugin's data folder).
 - Docs in two languages with a switch at the top: `README.md` (English) and `README.ru.md`.
-- Install guides in English and Russian: `obs-vk-music-INSTALL.txt` (English) and
-  `obs-vk-music-INSTALL-ru.txt` in the archives; sources in `packaging/INSTALL[-legacy].{en,ru}.txt`.
+- Install guides in English and Russian: `obs-now-playing-skins-INSTALL.txt` (English) and
+  `obs-now-playing-skins-INSTALL-ru.txt` in the archives; sources in `packaging/INSTALL[-legacy].{en,ru}.txt`.
 
 ## 0.19.0 — 2026-11-21
 - Music dock: a "Hide…" button next to "Source". Ticked apps are never picked by "Auto" (for example
   the browser with YouTube); they are marked "hidden in Auto" in the Source list. A pinned app is shown
   even if hidden. The list is stored in `settings.json` (`excluded_players`).
 - Two archives instead of one:
-  - `obs-vk-music-<version>-windows-x64.zip` for OBS 33 and newer, new layout
-    (`C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll` + `data\`),
+  - `obs-now-playing-skins-<version>-windows-x64.zip` for OBS 33 and newer, new layout
+    (`C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll` + `data\`),
     also for portable OBS (the `plugins` folder in its folder);
-  - `obs-vk-music-<version>-windows-x64-legacy.zip`, the old layout for `C:\Program Files\obs-studio`
+  - `obs-now-playing-skins-<version>-windows-x64-legacy.zip`, the old layout for `C:\Program Files\obs-studio`
     (OBS 30–32; OBS 33 marks such plugins "Legacy", OBS 34 will not load them).
 - Install guides for both layouts.
 
@@ -130,7 +128,7 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
 ## 0.13.0 — 2026-11-17
 - Own skins from a folder instead of picking one file: all `.css` files in the own skins folder
-  (`obs-studio/plugin_config/obs-vk-music/skins`) and in the plugin's `data/skins` show up in the Theme
+  (`obs-studio/plugin_config/obs-now-playing-skins/skins`) and in the plugin's `data/skins` show up in the Theme
   list as "Own: <name>" in three shapes. No need to edit `overlay.html`.
 - Skin header `/* name: …  base: … */`: the name in the list and the built-in base theme.
 - Buttons "Open own skins folder" and "Rescan skins folder".
@@ -260,11 +258,11 @@ Code and infrastructure:
 - Windows build: C++20 and `windowsapp` (C++/WinRT). `data` files are read with `os_quick_read_utf8_file`.
 
 ## 0.4.0 — 2026-11-17
-- The `package` archive mirrors the OBS folder (`obs-plugins\64bit\obs-vk-music.dll`,
-  `data\obs-plugins\obs-vk-music\`): its contents are copied straight into `C:\Program Files\obs-studio`.
+- The `package` archive mirrors the OBS folder (`obs-plugins\64bit\obs-now-playing-skins.dll`,
+  `data\obs-plugins\obs-now-playing-skins\`): its contents are copied straight into `C:\Program Files\obs-studio`.
   `cmake --install` works the same way (into `C:\Program Files\obs-studio` by default).
-- The install guide in the archive is called `obs-vk-music-INSTALL.txt`; the .pdb is no longer packed.
-- A version installed in `C:\ProgramData\obs-studio\plugins\obs-vk-music` has to be removed.
+- The install guide in the archive is called `obs-now-playing-skins-INSTALL.txt`; the .pdb is no longer packed.
+- A version installed in `C:\ProgramData\obs-studio\plugins\obs-now-playing-skins` has to be removed.
 
 ## 0.3.3 — 2026-11-17 (userscript 0.2.1)
 - Spotify: search from the dock started a playlist from the "Your Library" sidebar instead of the found
@@ -272,7 +270,7 @@ Code and infrastructure:
 
 ## 0.3.2 — 2026-11-17
 - Build: changing the version in `buildspec.json` now re-runs CMake by itself, so the version in the
-  plugin and in the archive name `obs-vk-music-<version>-windows-x64.zip` no longer gets stuck.
+  plugin and in the archive name `obs-now-playing-skins-<version>-windows-x64.zip` no longer gets stuck.
 
 ## 0.3.1 — 2026-11-17
 - Docs: a full install guide in Russian in `packaging/INSTALL.txt` (packed into the `package` archive);

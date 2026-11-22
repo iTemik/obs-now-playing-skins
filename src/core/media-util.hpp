@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace vkmusic {
+namespace nowplaying {
 
 struct AppInfo {
 	std::string service_name; // shown to viewers; empty for browsers (the site is unknown)
@@ -31,4 +31,4 @@ const char *sniff_image_type(std::string_view bytes);
 
 constexpr size_t kMaxCoverBytes = 10 * 1024 * 1024;
 
-} // namespace vkmusic
+} // namespace nowplaying

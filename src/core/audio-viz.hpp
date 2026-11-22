@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace vkmusic {
+namespace nowplaying {
 
 // Visualizer styles (?viz=): spectrum bars, waveform line, fire.
 constexpr const char *kVizStyles[] = {"bars", "line", "fire"};
@@ -76,4 +76,4 @@ private:
 	std::map<int, std::shared_ptr<AudioAnalyzer>> items_;
 };
 
-} // namespace vkmusic
+} // namespace nowplaying

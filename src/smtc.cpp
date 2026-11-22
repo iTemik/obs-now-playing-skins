@@ -37,7 +37,7 @@
 #include <string>
 #include <thread>
 
-namespace vkmusic {
+namespace nowplaying {
 
 using namespace winrt::Windows::Media::Control;
 using winrt::Windows::Storage::Streams::DataReader;
@@ -241,13 +241,13 @@ void stop_system_media()
 		worker.join();
 }
 
-} // namespace vkmusic
+} // namespace nowplaying
 
 #else // not Windows: no media sessions; the plugin only serves the overlay (used for tests)
 
-namespace vkmusic {
+namespace nowplaying {
 void start_system_media() {}
 void stop_system_media() {}
-} // namespace vkmusic
+} // namespace nowplaying
 
 #endif

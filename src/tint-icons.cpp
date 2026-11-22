@@ -15,7 +15,7 @@
 
 #include <iterator>
 
-namespace vkmusic {
+namespace nowplaying {
 
 // The accent color in the top-left half, the tinted card background in the other
 // (the mix the overlay uses: 24 % accent over #0e1016).
@@ -78,4 +78,4 @@ void register_tint_icons()
 		qApp->installEventFilter(new TintIconDecorator(qApp));
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

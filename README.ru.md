@@ -63,11 +63,6 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
 Новая раскладка: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` и `plugins\obs-now-playing-skins\data\…`.
 
-**Переход с obs-vk-music (0.21 и старше):** плагин переименован. Закройте OBS, удалите старую папку
-или DLL `obs-vk-music`, поставьте эту версию. Источники в сценах сохраняют настройки (тип источника
-не менялся), а настройки панели и свои скины один раз копируются из `plugin_config\obs-vk-music`.
-По шагам: раздел «Переход с obs-vk-music» в инструкциях по установке.
-
 Инструкции: [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt) (OBS 33+) и
 [`packaging/INSTALL-legacy.ru.txt`](packaging/INSTALL-legacy.ru.txt) (OBS 30–32).
 

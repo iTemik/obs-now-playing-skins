@@ -5,7 +5,7 @@
 
 #include <thread>
 
-using namespace vkmusic;
+using namespace nowplaying;
 
 namespace {
 struct FakeClock {

@@ -10,7 +10,7 @@
 
 #include <memory>
 
-namespace vkmusic {
+namespace nowplaying {
 
 static std::unique_ptr<HttpServer> server;
 
@@ -48,4 +48,4 @@ void stop_server()
 	server.reset();
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

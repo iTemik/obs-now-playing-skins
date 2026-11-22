@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-namespace vkmusic {
+namespace nowplaying {
 
 // Built-in skins of the overlay card (CSS in data/web/overlay.html).
 constexpr const char *kSkins[] = {"classic", "nord", "forest", "fantasy", "glass", "corporate", "police", "retro"};
@@ -101,4 +101,4 @@ std::string abgr_hex(uint32_t abgr);
 // URL of the overlay page the browser source shows.
 std::string overlay_url(const OverlayOptions &o, int port);
 
-} // namespace vkmusic
+} // namespace nowplaying

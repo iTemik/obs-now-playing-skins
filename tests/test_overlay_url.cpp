@@ -3,7 +3,7 @@
 #include "core/overlay-url.hpp"
 #include "test.hpp"
 
-using namespace vkmusic;
+using namespace nowplaying;
 
 TEST(defaults)
 {

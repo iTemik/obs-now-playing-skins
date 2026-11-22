@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace vkmusic {
+namespace nowplaying {
 
 // Returns `s` as a quoted JSON string literal.
 // - ", \ and control characters are escaped;
@@ -19,4 +19,4 @@ std::string json_quote(std::string_view s);
 // Formats a finite double for JSON (NaN / infinity become 0).
 std::string json_number(double v);
 
-} // namespace vkmusic
+} // namespace nowplaying

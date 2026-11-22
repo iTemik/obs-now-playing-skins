@@ -5,7 +5,7 @@
 
 #include <limits>
 
-using namespace vkmusic;
+using namespace nowplaying;
 
 TEST(app_names_from_aumid)
 {

@@ -5,8 +5,8 @@
 
 #include <cmath>
 
-using vkmusic::json_number;
-using vkmusic::json_quote;
+using nowplaying::json_number;
+using nowplaying::json_quote;
 
 TEST(quotes_plain_text)
 {

@@ -17,7 +17,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-namespace vkmusic {
+namespace nowplaying {
 
 static QString T(const char *key)
 {
@@ -184,8 +184,8 @@ void register_dock()
 {
 	auto *main = static_cast<QWidget *>(obs_frontend_get_main_window());
 	auto *dock = new MusicDock(main);
-	if (!obs_frontend_add_dock_by_id("vk-music-dock", obs_module_text("Dock.Title"), dock))
+	if (!obs_frontend_add_dock_by_id("now-playing-widget-dock", obs_module_text("Dock.Title"), dock))
 		delete dock;
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

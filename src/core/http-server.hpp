@@ -21,7 +21,7 @@ namespace httplib {
 class Server;
 }
 
-namespace vkmusic {
+namespace nowplaying {
 
 class State;
 
@@ -54,4 +54,4 @@ private:
 	std::atomic<bool> running_{false};
 };
 
-} // namespace vkmusic
+} // namespace nowplaying

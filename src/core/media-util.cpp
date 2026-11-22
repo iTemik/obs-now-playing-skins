@@ -6,7 +6,7 @@
 #include <cctype>
 #include <cmath>
 
-namespace vkmusic {
+namespace nowplaying {
 
 static std::string lower(std::string s)
 {
@@ -92,4 +92,4 @@ const char *sniff_image_type(std::string_view b)
 	return "";
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

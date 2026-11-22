@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <chrono>
 
-namespace vkmusic {
+namespace nowplaying {
 
 State::State(Clock clock) : clock_(clock ? std::move(clock) : Clock(&State::now_ms)) {}
 
@@ -297,4 +297,4 @@ void State::set_excluded_list(const std::vector<std::string> &ids)
 		set_excluded(id, true);
 }
 
-} // namespace vkmusic
+} // namespace nowplaying

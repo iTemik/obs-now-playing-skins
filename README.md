@@ -66,11 +66,6 @@ marked "Legacy" in the Plugin Manager, and OBS 34 will not load them
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
 New layout: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` and `plugins\obs-now-playing-skins\data\…`.
 
-**Coming from obs-vk-music (0.21 and older):** the plugin was renamed. Close OBS, delete the old
-`obs-vk-music` plugin folder / DLL, install this one. Sources in your scenes keep their settings
-(the source type id did not change), and the dock settings and own skins are copied once from
-`plugin_config\obs-vk-music`. Step by step: the "Updating from obs-vk-music" part of the install guides.
-
 Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
 [`packaging/INSTALL-legacy.en.txt`](packaging/INSTALL-legacy.en.txt) (OBS 30–32).
 
