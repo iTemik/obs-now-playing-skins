@@ -4,6 +4,12 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.27.0 — 2026-11-22
+- Two new visualizer styles. **Mirrored bars**: bars grow up and down from a center line by the same
+  amount; in the circle, rays grow both ways from a ring around the cover. **LED matrix**: columns of
+  square cells lit from the bottom, green, then yellow, red at the top, unlit cells faintly visible
+  and the peak of each column lingering as one lit cell; in the circle, each ray is a row of cells.
+
 ## 0.26.0 — 2026-11-22
 - Classic palette in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
   silver, gray, dark. Look-alike colors are further apart: orange is purer, gold deeper, light yellow

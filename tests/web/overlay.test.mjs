@@ -351,6 +351,19 @@ test('visualizer streams only from same-origin /api/audio', async () => {
   assert.equal(sq.moved[0][0], 'meta');
 });
 
+test('mirrored bars and LED matrix fit every shape', async () => {
+  for (const style of ['mirror', 'led']) {
+    const rect = await run('?x=1&viz=' + style + '&vizid=2', track());
+    assert.equal(rect.root.dataset.viz, style);
+    assert.deepEqual(rect.sources, ['/api/audio?id=2']); // spectrum only, no waveform
+    assert.equal(rect.moved.length, 0);
+    const sq = await run('?x=1&viz=' + style + '&vizid=2&shape=square', track());
+    assert.equal(sq.moved[0][0], 'meta');
+    const circle = await run('?x=1&viz=' + style + '&vizid=2&shape=circle', track());
+    assert.equal(circle.moved[0][0], 'ring');
+  }
+});
+
 test('visualizer ignores bad parameters', async () => {
   for (const qs of ['?x=1&viz=bars', '?x=1&viz=bars&vizid=1%26evil', '?x=1&viz=bars&vizid=http://evil.example',
     '?x=1&viz=<b>&vizid=1', '?x=1&viz=bars&vizid=1234567890']) {

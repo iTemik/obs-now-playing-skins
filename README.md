@@ -43,8 +43,9 @@ In the properties of the "Music: now playing" source:
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.
-- **Audio visualizer** (on/off), moving to the sound, in three styles: spectrum bars (bass, mids,
-  highs), a waveform line (pulse) and fire (flames rising from the spectrum: louder
+- **Audio visualizer** (on/off), moving to the sound, in five styles: spectrum bars (bass, mids,
+  highs), mirrored bars (growing up and down from a center line), an LED matrix (columns of square
+  cells lit from the bottom, green to yellow to red), a waveform line (pulse) and fire (flames rising from the spectrum: louder
   bands burn higher). Placement follows the shape: right of the text in the rectangle, a strip above the text
   in the square, rays around the cover (like a sun) in the circle. The browser source cannot hear the
   sound itself, so the plugin listens to an OBS audio source (Desktop audio by default), computes the
