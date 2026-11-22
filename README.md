@@ -1,4 +1,4 @@
-# Music Now Playing: OBS plugin (VK Music, Yandex Music, Spotify)
+# Now Playing Skins: OBS plugin (VK Music, Yandex Music, Spotify and more)
 
 **English** | [Русский](README.ru.md)
 
@@ -52,19 +52,24 @@ In the properties of the "Music: now playing" source:
 
 ## Install
 
-Download an archive from [Releases](https://github.com/iTemik/obs-vk-music/releases) (or build it
-yourself, see "Build"). Each archive has install guides `obs-vk-music-INSTALL.txt` (English) and
-`obs-vk-music-INSTALL-ru.txt` (Russian).
+Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) (or build it
+yourself, see "Build"). Each archive has install guides `obs-now-playing-skins-INSTALL.txt` (English) and
+`obs-now-playing-skins-INSTALL-ru.txt` (Russian).
 
 | Archive | OBS | Extract into |
 |---|---|---|
-| `obs-vk-music-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` (portable OBS: the `plugins` folder in its folder) |
-| `obs-vk-music-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (portable OBS: its folder) |
+| `obs-now-playing-skins-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` (portable OBS: the `plugins` folder in its folder) |
+| `obs-now-playing-skins-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (portable OBS: its folder) |
 
 Since OBS 33, plugins in `C:\Program Files\obs-studio\obs-plugins` are legacy: they still work but are
 marked "Legacy" in the Plugin Manager, and OBS 34 will not load them
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
-New layout: `plugins\obs-vk-music\obs-vk-music.dll` and `plugins\obs-vk-music\data\…`.
+New layout: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` and `plugins\obs-now-playing-skins\data\…`.
+
+**Coming from obs-vk-music (0.21 and older):** the plugin was renamed. Close OBS, delete the old
+`obs-vk-music` plugin folder / DLL, install this one. Sources in your scenes keep their settings
+(the source type id did not change), and the dock settings and own skins are copied once from
+`plugin_config\obs-vk-music`. Step by step: the "Updating from obs-vk-music" part of the install guides.
 
 Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
 [`packaging/INSTALL-legacy.en.txt`](packaging/INSTALL-legacy.en.txt) (OBS 30–32).
@@ -93,8 +98,8 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-This makes two archives in `release/` (see "Install"): `obs-vk-music-<version>-windows-x64.zip` for
-OBS 33+ and `obs-vk-music-<version>-windows-x64-legacy.zip` for OBS 30–32. CPack builds the second one
+This makes two archives in `release/` (see "Install"): `obs-now-playing-skins-<version>-windows-x64.zip` for
+OBS 33+ and `obs-now-playing-skins-<version>-windows-x64-legacy.zip` for OBS 30–32. CPack builds the second one
 from the install rules; `packaging/make-packages.cmake` builds the first one from the same files.
 In VS Code (CMake Tools) pick the build preset "Windows x64: package".
 

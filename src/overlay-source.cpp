@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
-// "VK Music: now playing" source. Wraps a private browser source that shows
+// "Music: now playing" source (type id "vk_music_now_playing", kept from the first versions so scenes still load). Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
 #include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
@@ -215,7 +215,7 @@ static void fill_audio_list(obs_property_t *list)
 }
 
 // Own skins: .css files in the skins folders. The user's folder (OBS config, plugin_config/
-// obs-vk-music/skins) wins over the one shipped with the plugin (data/skins). Only files in these
+// obs-now-playing-skins/skins) wins over the one shipped with the plugin (data/skins). Only files in these
 // folders, with names checked by is_valid_skin_name, are read. The CSS goes into the browser
 // source's own "css" setting (the standard OBS way to restyle a page), so the HTTP server never
 // serves files, and the overlay CSP still blocks external images, fonts and connections.

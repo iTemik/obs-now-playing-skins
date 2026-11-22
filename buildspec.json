@@ -33,13 +33,13 @@
     },
     "platformConfig": {
         "macos": {
-            "bundleId": "com.itemik.obs-vk-music"
+            "bundleId": "com.itemik.obs-now-playing-skins"
         }
     },
-    "name": "obs-vk-music",
-    "displayName": "Music Now Playing (VK / Yandex / Spotify)",
-    "version": "0.21.1",
+    "name": "obs-now-playing-skins",
+    "displayName": "Now Playing Skins",
+    "version": "0.22.0",
     "author": "Artem",
-    "website": "https://github.com/iTemik/obs-vk-music",
+    "website": "https://github.com/iTemik/obs-now-playing-skins",
     "email": "noreply@example.com"
 }

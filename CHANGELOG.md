@@ -4,6 +4,19 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.22.0 — 2026-11-22
+- The plugin is renamed **obs-now-playing-skins** ("Now Playing Skins"): it works with any player
+  that shows up in Windows media controls, not only VK Music. New names of the DLL, the plugin and
+  data folders, the archives (`obs-now-playing-skins-<version>-windows-x64[-legacy].zip`), the install
+  guides and the repository link (github.com/iTemik/obs-now-playing-skins).
+- Kept on purpose, so nothing breaks for existing users: the source type id `vk_music_now_playing`
+  (scenes keep their sources and settings), the dock id `vk-music-dock` (the dock stays where it was)
+  and port 8765.
+- On first start the dock settings (`settings.json`) and own skins are copied once from
+  `plugin_config/obs-vk-music` to `plugin_config/obs-now-playing-skins`; the old folder is left as is.
+- Install guides: "Updating from obs-vk-music" — remove the old plugin first, both copies must not be
+  installed together.
+
 ## 0.21.1 — 2026-11-22
 - Visualizer: "Desktop audio (default)" now works the same as picking the device by hand. The
   mixer's mute button no longer stops the visualizer (Desktop audio is often kept muted in OBS);

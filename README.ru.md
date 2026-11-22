@@ -1,4 +1,4 @@
-# Music Now Playing — плагин OBS (VK Музыка, Яндекс Музыка, Spotify)
+# Now Playing Skins — плагин OBS (VK Музыка, Яндекс Музыка, Spotify и другие)
 
 [English](README.md) | **Русский**
 
@@ -50,18 +50,23 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
 
 ## Установка
 
-Скачайте архив на странице [Releases](https://github.com/iTemik/obs-vk-music/releases) (или соберите сам, см. «Сборка»).
-В каждом архиве инструкции `obs-vk-music-INSTALL-ru.txt` (по-русски) и `obs-vk-music-INSTALL.txt` (по-английски).
+Скачайте архив на странице [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) (или соберите сам, см. «Сборка»).
+В каждом архиве инструкции `obs-now-playing-skins-INSTALL-ru.txt` (по-русски) и `obs-now-playing-skins-INSTALL.txt` (по-английски).
 
 | Архив | OBS | Куда распаковать |
 |---|---|---|
-| `obs-vk-music-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` (портативный OBS: папка `plugins` в его папке) |
-| `obs-vk-music-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (портативный OBS: его папка) |
+| `obs-now-playing-skins-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` (портативный OBS: папка `plugins` в его папке) |
+| `obs-now-playing-skins-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` (портативный OBS: его папка) |
 
 С OBS 33 плагины из `C:\Program Files\obs-studio\obs-plugins` считаются устаревшими: они ещё работают,
 но в менеджере плагинов помечены «Legacy», а с OBS 34 загружаться не будут
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
-Новая раскладка: `plugins\obs-vk-music\obs-vk-music.dll` и `plugins\obs-vk-music\data\…`.
+Новая раскладка: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` и `plugins\obs-now-playing-skins\data\…`.
+
+**Переход с obs-vk-music (0.21 и старше):** плагин переименован. Закройте OBS, удалите старую папку
+или DLL `obs-vk-music`, поставьте эту версию. Источники в сценах сохраняют настройки (тип источника
+не менялся), а настройки панели и свои скины один раз копируются из `plugin_config\obs-vk-music`.
+По шагам: раздел «Переход с obs-vk-music» в инструкциях по установке.
 
 Инструкции: [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt) (OBS 33+) и
 [`packaging/INSTALL-legacy.ru.txt`](packaging/INSTALL-legacy.ru.txt) (OBS 30–32).
@@ -90,8 +95,8 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Получатся два архива в `release/` (см. «Установка»): `obs-vk-music-<версия>-windows-x64.zip`
-для OBS 33+ и `obs-vk-music-<версия>-windows-x64-legacy.zip` для OBS 30–32. Второй собирает CPack
+Получатся два архива в `release/` (см. «Установка»): `obs-now-playing-skins-<версия>-windows-x64.zip`
+для OBS 33+ и `obs-now-playing-skins-<версия>-windows-x64-legacy.zip` для OBS 30–32. Второй собирает CPack
 по правилам установки, первый — `packaging/make-packages.cmake` из тех же файлов. В VS Code (CMake Tools) выберите build preset «Windows x64: package».
 
 Установить сразу в OBS, без архива, в старой раскладке (OBS закрыт, консоль от имени администратора; для OBS 33+ лучше архив):

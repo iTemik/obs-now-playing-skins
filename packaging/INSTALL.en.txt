@@ -1,6 +1,6 @@
-﻿Music Now Playing - OBS plugin
+﻿Now Playing Skins - OBS plugin
 ==============================
-По-русски: obs-vk-music-INSTALL-ru.txt
+По-русски: obs-now-playing-skins-INSTALL-ru.txt
 
 Shows viewers the cover, artist and title of the track that is playing.
 Adds a control panel to OBS: previous, play/pause, next.
@@ -12,20 +12,20 @@ For OBS 30-32 use the archive with "-legacy" in its name.
 INSTALL
 -------
 1. Close OBS.
-2. Copy the obs-vk-music folder from the archive into
+2. Copy the obs-now-playing-skins folder from the archive into
        C:\ProgramData\obs-studio\plugins
    (create the plugins folder if it is missing). You get
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\data\...
+       C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll
+       C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\data\...
    ProgramData is hidden: paste the path into the File Explorer address bar.
-   Portable OBS: copy the obs-vk-music folder into the plugins folder next to bin, data and
+   Portable OBS: copy the obs-now-playing-skins folder into the plugins folder next to bin, data and
    obs-plugins of the portable OBS (create it if it is missing). Portable OBS does not load
    plugins from ProgramData.
 3. Start OBS. In Tools → Plugin Manager the plugin has no "Legacy" mark.
 
 If the plugin was installed in C:\Program Files\obs-studio before, delete the old files there:
-    obs-plugins\64bit\obs-vk-music.dll
-    data\obs-plugins\obs-vk-music
+    obs-plugins\64bit\obs-now-playing-skins.dll
+    data\obs-plugins\obs-now-playing-skins
 
 
 SETUP
@@ -41,23 +41,40 @@ SETUP
    "Show demo card" helps to place the card without music.
 
 
+UPDATING FROM obs-vk-music (0.21 AND OLDER)
+-------------------------------------------
+The plugin used to be called obs-vk-music. Two copies must not be installed together.
+1. Close OBS.
+2. Delete the old plugin:
+    C:\ProgramData\obs-studio\plugins\obs-vk-music
+   (portable OBS: plugins\obs-vk-music in its folder).
+   If you also used the other archive type, check both places:
+       C:\ProgramData\obs-studio\plugins\obs-vk-music
+       C:\Program Files\obs-studio\obs-plugins\64bit\obs-vk-music.dll and data\obs-plugins\obs-vk-music
+3. Install this version as described above and start OBS.
+Your scenes keep the "Music: now playing" sources with all their settings, the Music dock stays
+where it was, and the dock settings and own skins are copied once from plugin_config\obs-vk-music
+to plugin_config\obs-now-playing-skins. The old settings folder is not touched; delete it when
+you no longer need it.
+
+
 UPDATE AND REMOVE
 -----------------
-Update: close OBS and copy the obs-vk-music folder from the new archive over the old one, replacing files.
+Update: close OBS and copy the obs-now-playing-skins folder from the new archive over the old one, replacing files.
 Remove: close OBS and delete the folder
-    C:\ProgramData\obs-studio\plugins\obs-vk-music
-(portable OBS: plugins\obs-vk-music in its folder).
-Own skins and settings are kept separately, in the OBS settings folder (plugin_config\obs-vk-music).
+    C:\ProgramData\obs-studio\plugins\obs-now-playing-skins
+(portable OBS: plugins\obs-now-playing-skins in its folder).
+Own skins and settings are kept separately, in the OBS settings folder (plugin_config\obs-now-playing-skins).
 
 
 IF IT DOES NOT WORK
 -------------------
 - The source is not in the list: check that the file is at
-  C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll and that OBS is 33 or newer.
+  C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll and that OBS is 33 or newer.
 - No track: it has to show in the Windows media pop-up that appears when you press the volume
   keys. If Windows does not show it, the plugin does not see it either.
 - YouTube shows instead of music: see "Source" below.
-- OBS log: Help → Log Files, lines with [obs-vk-music].
+- OBS log: Help → Log Files, lines with [obs-now-playing-skins].
 
 
 HOW IT WORKS
@@ -83,4 +100,4 @@ LICENSE
 Free software under GPL-2.0-or-later: free to use for anyone, including on paid and commercial
 streams, with no limits. If you share a changed version, share its source code too.
 License texts: LICENSE.txt and THIRD-PARTY-NOTICES.md in the plugin's data folder.
-Source code: https://github.com/iTemik/obs-vk-music
+Source code: https://github.com/iTemik/obs-now-playing-skins

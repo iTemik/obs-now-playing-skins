@@ -2,15 +2,15 @@
 # Windows: "package" target builds two archives in release/:
 #
 #   <name>-<version>-windows-x64.zip  (OBS 33 and newer; the layout OBS recommends now)
-#     obs-vk-music/obs-vk-music.dll
-#     obs-vk-music/data/...
-#     obs-vk-music-INSTALL.txt, obs-vk-music-INSTALL-ru.txt
+#     obs-now-playing-skins/obs-now-playing-skins.dll
+#     obs-now-playing-skins/data/...
+#     obs-now-playing-skins-INSTALL.txt, obs-now-playing-skins-INSTALL-ru.txt
 #   Extract into C:\ProgramData\obs-studio\plugins (portable OBS: <OBS folder>\plugins).
 #
 #   <name>-<version>-windows-x64-legacy.zip  (OBS 30-32; OBS 33 loads it too but marks it "Legacy")
-#     obs-plugins/64bit/obs-vk-music.dll
-#     data/obs-plugins/obs-vk-music/...
-#     obs-vk-music-INSTALL.txt, obs-vk-music-INSTALL-ru.txt
+#     obs-plugins/64bit/obs-now-playing-skins.dll
+#     data/obs-plugins/obs-now-playing-skins/...
+#     obs-now-playing-skins-INSTALL.txt, obs-now-playing-skins-INSTALL-ru.txt
 #   Extract into C:\Program Files\obs-studio.
 #
 # CPack builds the legacy archive from the install rules (cmake/windows/helpers.cmake);

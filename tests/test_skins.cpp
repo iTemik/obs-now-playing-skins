@@ -5,6 +5,18 @@
 
 using namespace vkmusic;
 
+TEST(legacy_config_folder)
+{
+	CHECK_EQ(legacy_config_dir("C:/Users/a/AppData/Roaming/obs-studio/plugin_config/obs-now-playing-skins/"),
+		 std::string("C:/Users/a/AppData/Roaming/obs-studio/plugin_config/obs-vk-music"));
+	CHECK_EQ(legacy_config_dir("/home/a/.config/obs-studio/plugin_config/obs-now-playing-skins"),
+		 std::string("/home/a/.config/obs-studio/plugin_config/obs-vk-music"));
+	CHECK_EQ(legacy_config_dir("C:\\obs\\plugin_config\\new\\"), std::string("C:\\obs\\plugin_config\\obs-vk-music"));
+	CHECK_EQ(legacy_config_dir("new"), std::string(""));
+	CHECK_EQ(legacy_config_dir(""), std::string(""));
+	CHECK_EQ(legacy_config_dir("/"), std::string(""));
+}
+
 TEST(names)
 {
 	CHECK(is_valid_skin_name("Neon"));

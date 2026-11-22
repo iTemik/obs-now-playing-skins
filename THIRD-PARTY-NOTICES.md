@@ -1,6 +1,6 @@
 # Third-party notices
 
-obs-vk-music is licensed under the GNU General Public License, version 2 or (at your option)
+obs-now-playing-skins is licensed under the GNU General Public License, version 2 or (at your option)
 any later version ([LICENSE](LICENSE)). It uses or is built with the following third-party software.
 
 | Component | How it is used | License |

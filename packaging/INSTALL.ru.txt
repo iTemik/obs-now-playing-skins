@@ -1,6 +1,6 @@
-﻿Music Now Playing — плагин OBS
+﻿Now Playing Skins — плагин OBS
 ==============================
-English: obs-vk-music-INSTALL.txt
+English: obs-now-playing-skins-INSTALL.txt
 
 Показывает зрителям обложку, исполнителя и название играющего трека.
 В OBS добавляет панель управления: ⏮ ⏯ ⏭.
@@ -12,20 +12,20 @@ English: obs-vk-music-INSTALL.txt
 УСТАНОВКА
 ---------
 1. Закройте OBS.
-2. Скопируйте папку obs-vk-music из архива в
+2. Скопируйте папку obs-now-playing-skins из архива в
        C:\ProgramData\obs-studio\plugins
    (если папки plugins нет — создайте). Получится
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll
-       C:\ProgramData\obs-studio\plugins\obs-vk-music\data\...
+       C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll
+       C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\data\...
    ProgramData скрыта: вставьте путь в адресную строку Проводника.
-   Портативный OBS: скопируйте папку obs-vk-music в папку plugins рядом с bin, data
+   Портативный OBS: скопируйте папку obs-now-playing-skins в папку plugins рядом с bin, data
    и obs-plugins портативного OBS (если её нет — создайте). Плагины из ProgramData
    портативный OBS не загружает.
 3. Запустите OBS. В менеджере плагинов OBS (Tools → Plugin Manager) у плагина нет пометки «Legacy».
 
 Если раньше плагин стоял в C:\Program Files\obs-studio, удалите там старые файлы:
-    obs-plugins\64bit\obs-vk-music.dll
-    data\obs-plugins\obs-vk-music
+    obs-plugins\64bit\obs-now-playing-skins.dll
+    data\obs-plugins\obs-now-playing-skins
 
 
 НАСТРОЙКА
@@ -41,23 +41,40 @@ English: obs-vk-music-INSTALL.txt
    «Показать пример карточки» помогает настроить положение без музыки.
 
 
+ПЕРЕХОД С obs-vk-music (0.21 И СТАРШЕ)
+--------------------------------------
+Раньше плагин назывался obs-vk-music. Обе копии сразу ставить нельзя.
+1. Закройте OBS.
+2. Удалите старый плагин:
+    C:\ProgramData\obs-studio\plugins\obs-vk-music
+   (у портативного OBS — plugins\obs-vk-music в его папке).
+   Если ставили и архив другого типа, проверьте оба места:
+       C:\ProgramData\obs-studio\plugins\obs-vk-music
+       C:\Program Files\obs-studio\obs-plugins\64bit\obs-vk-music.dll и data\obs-plugins\obs-vk-music
+3. Установите эту версию, как написано выше, и запустите OBS.
+Источники «Музыка: сейчас играет» в сценах остаются со всеми настройками, панель «Музыка» —
+на своём месте, а настройки панели и свои скины один раз копируются из plugin_config\obs-vk-music
+в plugin_config\obs-now-playing-skins. Старая папка настроек не трогается; удалите её, когда
+она больше не нужна.
+
+
 ОБНОВЛЕНИЕ И УДАЛЕНИЕ
 ---------------------
-Обновление: закройте OBS и скопируйте папку obs-vk-music из нового архива поверх, с заменой файлов.
+Обновление: закройте OBS и скопируйте папку obs-now-playing-skins из нового архива поверх, с заменой файлов.
 Удаление: закройте OBS и удалите папку
-    C:\ProgramData\obs-studio\plugins\obs-vk-music
-(у портативного OBS — plugins\obs-vk-music в его папке).
-Свои скины и настройки лежат отдельно, в папке настроек OBS (plugin_config\obs-vk-music).
+    C:\ProgramData\obs-studio\plugins\obs-now-playing-skins
+(у портативного OBS — plugins\obs-now-playing-skins в его папке).
+Свои скины и настройки лежат отдельно, в папке настроек OBS (plugin_config\obs-now-playing-skins).
 
 
 ЕСЛИ НЕ РАБОТАЕТ
 ----------------
 - Нет источника в списке: проверьте, что файл лежит в
-  C:\ProgramData\obs-studio\plugins\obs-vk-music\obs-vk-music.dll и что OBS версии 33 или новее.
+  C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll и что OBS версии 33 или новее.
 - Трек не появляется: он должен быть виден во всплывающем окне Windows при нажатии
   клавиш громкости. Если там его нет, плагин его тоже не увидит.
 - Показывается YouTube вместо музыки: см. «Источник» ниже.
-- Лог OBS: «Справка → Файлы журнала» / «Help → Log Files», строки с [obs-vk-music].
+- Лог OBS: «Справка → Файлы журнала» / «Help → Log Files», строки с [obs-now-playing-skins].
 
 
 КАК ЭТО РАБОТАЕТ
@@ -85,4 +102,4 @@ Spotify и любые сайты) и приложения Spotify и Яндек�
 в том числе на платных и коммерческих стримах, без ограничений. Если распространяете изменённую
 версию, откройте и её исходный код.
 Тексты лицензий: LICENSE.txt и THIRD-PARTY-NOTICES.md в папке data плагина.
-Исходный код: https://github.com/iTemik/obs-vk-music
+Исходный код: https://github.com/iTemik/obs-now-playing-skins

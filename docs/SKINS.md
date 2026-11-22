@@ -6,7 +6,7 @@ is chosen in its own list.
 
 ## Where skins live
 
-- **Your own:** `%APPDATA%\obs-studio\plugin_config\obs-vk-music\skins` (Windows). The
+- **Your own:** `%APPDATA%\obs-studio\plugin_config\obs-now-playing-skins\skins` (Windows). The
   **Open own skins folder** button in the source properties opens it. The folder is created the first
   time you open the properties, and the template `_template.css` is put there.
 - **Built-in examples:** the plugin's `data/skins` folder (`data/skins/` in the repository), for example

@@ -35,4 +35,10 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name);
 // Strips a UTF-8 BOM. Returns false if the file must not be used.
 bool clean_skin_css(std::string &css);
 
+// Up to 0.21 the plugin was called obs-vk-music, so its settings and own skins are in
+// plugin_config/obs-vk-music. Given the new config folder (".../plugin_config/<name>/"), returns
+// the old one next to it, or "" when the path has no parent folder.
+constexpr const char *kLegacyModuleName = "obs-vk-music";
+std::string legacy_config_dir(const std::string &config_dir);
+
 } // namespace vkmusic

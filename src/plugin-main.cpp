@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-VK Music Now Playing for OBS
+Now Playing Skins for OBS
 Copyright (C) 2026 Artem
 
 This program is free software; you can redistribute it and/or modify
@@ -24,6 +24,7 @@ MODULE_EXPORT const char *obs_module_description(void)
 
 bool obs_module_load(void)
 {
+	vkmusic::migrate_legacy_config();
 	vkmusic::load_settings();
 	vkmusic::start_server();
 	vkmusic::start_system_media();

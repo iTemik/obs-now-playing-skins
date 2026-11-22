@@ -7,7 +7,7 @@
 #
 # -DVKM_SANITIZE=ON adds AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang).
 cmake_minimum_required(VERSION 3.16)
-project(obs-vk-music-tests LANGUAGES CXX)
+project(obs-now-playing-skins-tests LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
