@@ -576,9 +576,9 @@ static bool style_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	// the palette belongs to the classic and minimal skins only
 	Style st = source_style(s);
 	obs_property_set_visible(obs_properties_get(p, "tint"), skin_has_tint(st.skin) && st.user_skin.empty());
-	// minimal: one line, no shape, progress or visualizer
+	// minimal: one line, no shape or visualizer
 	bool minimal = is_minimal(s);
-	for (const char *name : {"shape", "viz", "show_progress"})
+	for (const char *name : {"shape", "viz"})
 		obs_property_set_visible(obs_properties_get(p, name), !minimal);
 	bool viz = obs_data_get_bool(s, "viz");
 	for (const char *name : {"viz_style", "viz_audio"})

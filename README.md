@@ -28,8 +28,9 @@ In the properties of the "Music: now playing" source:
   axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
   ornaments and animation for the others. Themes are CSS and SVG drawn in code in
   `data/web/overlay.html`, with no third-party fonts or images.
-- **Minimal** theme: one short line "Artist — Title", a bit taller than the text, with a small colored
-  dot. No cover, progress, animation, "+" variant, shape or visualizer; colors from the classic palette.
+- **Minimal** theme: one short line "Artist — Title", a bit taller than the text, progress as a thin
+  line along the bottom edge. No cover, animation, "+" variant, shape or visualizer; colors from the
+  classic palette.
 - **Shape:** rectangle, square (cover fills the background) or circle (round cover, progress as a ring,
   text below).
 - **3× sharpness:** the page is always rendered three times larger and scaled down, so it stays sharp

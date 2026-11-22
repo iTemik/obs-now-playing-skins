@@ -191,7 +191,7 @@ TEST(new_tints_and_minimal_skin)
 		o.tint = t;
 		CHECK(overlay_url(o, 8765).find(std::string("&tint=") + t) != std::string::npos);
 	}
-	// minimal: classic palette, one line, so no shape, detail, progress setting or visualizer
+	// minimal: classic palette, one line, so no shape, detail or visualizer; progress stays optional
 	o.skin = "minimal";
 	o.tint = "mint";
 	o.shape = "circle";
@@ -202,8 +202,9 @@ TEST(new_tints_and_minimal_skin)
 	std::string u = overlay_url(o, 8765);
 	CHECK(u.find("&skin=minimal") != std::string::npos);
 	CHECK(u.find("&tint=mint") != std::string::npos);
-	for (const char *no : {"shape=", "detail=", "progress=", "viz="})
+	for (const char *no : {"shape=", "detail=", "viz="})
 		CHECK(u.find(no) == std::string::npos);
+	CHECK(u.find("&progress=0") != std::string::npos);
 	CHECK(skin_has_tint("minimal") && skin_has_tint("classic") && !skin_has_tint("nord"));
 	CHECK(!skin_has_detail("minimal") && skin_has_detail("classic"));
 	CHECK_EQ(style_id("minimal", true), std::string("minimal"));

@@ -199,16 +199,18 @@
   [data-tint] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--tint-mix, 24%), var(--tint-base, #0e1016)), var(--tint-base, #0e1016) 75%); }
   [data-tint] { --panel: color-mix(in srgb, var(--accent) 18%, var(--tint-base, #0e1016)); }
 
-  /* Minimal: one line "Artist - Title", a bit taller than the text, no cover, label, progress,
-     animation or detailed variant; colors from the classic palette (?tint=). */
+  /* Minimal: one line "Artist - Title", a bit taller than the text, progress as a thin line along the
+     bottom edge (?progress=0 hides it); no cover, label, animation or detailed variant; colors from
+     the classic palette (?tint=). */
   [data-skin="minimal"] { --radius: 7px; }
   [data-skin="minimal"] body { padding: 6px; }
-  [data-skin="minimal"] .card { width: max-content; max-width: min(300px, calc(100vw - 12px)); gap: 8px;
-    padding: 5px 10px 5px 9px; box-shadow: none; transition: none; transform: none; }
+  [data-skin="minimal"] .card { width: max-content; max-width: min(300px, calc(100vw - 12px)); overflow: hidden;
+    padding: 5px 11px; box-shadow: none; transition: none; transform: none; }
   [data-skin="minimal"] .cover, [data-skin="minimal"] .label, [data-skin="minimal"] .artist,
-  [data-skin="minimal"] .bar, [data-skin="minimal"] .art, [data-skin="minimal"] .ring,
-  [data-skin="minimal"] .viz { display: none !important; }
-  [data-skin="minimal"] .card::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  [data-skin="minimal"] .art, [data-skin="minimal"] .ring, [data-skin="minimal"] .viz { display: none !important; }
+  [data-skin="minimal"] .meta { position: static; }
+  [data-skin="minimal"] .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; margin: 0; border-radius: 0; }
+  [data-skin="minimal"] .bar i { border-radius: 0; }
   [data-skin="minimal"] .title { font-size: 15px; font-weight: 600; line-height: 20px; }
   [data-skin="minimal"] .line span { display: block; overflow: hidden; text-overflow: ellipsis; }
 

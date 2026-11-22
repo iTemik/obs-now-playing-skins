@@ -142,14 +142,14 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	std::string url = "http://127.0.0.1:" + std::to_string(port) + "/overlay?x=1";
 	if (!o.hide_on_pause)
 		url += "&hideOnPause=0";
-	if (!o.show_progress && normalize_skin(o.skin) != "minimal")
+	if (!o.show_progress)
 		url += "&progress=0";
 	if (o.align_right)
 		url += "&align=right";
 	if (o.demo)
 		url += "&demo=1";
 	std::string skin = normalize_skin(o.skin);
-	bool minimal = skin == "minimal"; // one line: no shape, detail, progress or visualizer
+	bool minimal = skin == "minimal"; // one line: no shape, detail or visualizer
 	url += "&skin=" + skin;
 	std::string shape = normalize_shape(o.shape);
 	if (shape != "rect" && !minimal)
