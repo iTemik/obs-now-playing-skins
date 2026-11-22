@@ -222,7 +222,7 @@ test('background layout: fit, focus and zoom are validated', async () => {
 test('palette tint: classic and minimal only, known colors only', async () => {
   let r = await run('?skin=classic&tint=red', track());
   assert.equal(r.root.dataset.tint, 'red');
-  for (const t of ['mint', 'gray', 'dark', 'light', 'lightyellow']) {
+  for (const t of ['mint', 'gray', 'dark', 'silver', 'lightyellow']) {
     r = await run('?skin=classic&tint=' + t, track());
     assert.equal(r.root.dataset.tint, t, t);
   }
@@ -250,7 +250,7 @@ test('palette colors match the plugin (dock tiles)', () => {
   });
 });
 
-test('minimal: one line, no detail, shape, scrolling or visualizer', async () => {
+test('minimal: one line that scrolls when too long, no detail, shape or visualizer', async () => {
   const r = await run('?skin=minimal&detail=rich&shape=circle&viz=bars&vizid=2', track());
   assert.equal(r.root.dataset.skin, 'minimal');
   assert.equal(r.root.dataset.detail, 'simple');
@@ -258,8 +258,7 @@ test('minimal: one line, no detail, shape, scrolling or visualizer', async () =>
   assert.equal(r.root.dataset.viz, undefined);
   assert.equal(r.sources.length, 0);
   assert.equal(r.els.title.firstElementChild.textContent, 'Band \u2014 Song');
-  const long = await run('?skin=minimal', track({ title: 'x'.repeat(300) }));
-  assert.ok(!long.els.title.classList.contains('scroll'));
+  assert.ok(html.includes("['classic', 'minimal', 'nord'"));
   const noArtist = await run('?skin=minimal', track({ artist: '' }));
   assert.equal(noArtist.els.title.firstElementChild.textContent, 'Song');
   assert.ok(html.includes('[data-skin="minimal"] .card {') && html.includes('transition: none'));

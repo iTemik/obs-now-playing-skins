@@ -4,6 +4,15 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.26.0 — 2026-11-22
+- Classic palette in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
+  silver, gray, dark. Look-alike colors are further apart: orange is purer, gold deeper, light yellow
+  is a lemon card with a dark olive accent; green is a leaf green and mint a pale aqua-mint card.
+- "Light" is renamed "Silver" (a cooler, slightly metallic light gray); sources that had "Light" get
+  "Silver" when loaded.
+- Minimal comes right after Classic / Classic+ in the theme list, and a long line scrolls again
+  (like the other themes) instead of ending with "…".
+
 ## 0.25.2 — 2026-11-22
 - Minimal theme: the progress line is twice as thick (4 px), with a bit more room under the text.
 

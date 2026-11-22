@@ -186,8 +186,13 @@ TEST(new_tints_and_minimal_skin)
 	CHECK_EQ(std::size(kTints), std::size(kTintColors));
 	CHECK_EQ(std::size(kTints), std::size(kTintBases));
 	CHECK_EQ(std::size(kTints), std::size(kTintMix));
+	CHECK_EQ(normalize_tint("light"), std::string("silver")); // renamed in 0.26.0
+	CHECK_EQ(normalize_tint("evil"), std::string("blue"));
+	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;
-	for (const char *t : {"mint", "gray", "dark", "light", "lightyellow"}) {
+	o.tint = "light";
+	CHECK(overlay_url(o, 8765).find("&tint=silver") != std::string::npos);
+	for (const char *t : {"mint", "gray", "dark", "silver", "lightyellow"}) {
 		o.tint = t;
 		CHECK(overlay_url(o, 8765).find(std::string("&tint=") + t) != std::string::npos);
 	}

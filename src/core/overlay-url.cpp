@@ -29,6 +29,16 @@ bool skin_has_tint(const std::string &skin)
 	return s == "classic" || s == "minimal";
 }
 
+std::string normalize_tint(const std::string &tint)
+{
+	if (tint == "light")
+		return "silver";
+	for (const char *t : kTints)
+		if (tint == t)
+			return tint;
+	return "blue";
+}
+
 std::string normalize_shape(const std::string &shape)
 {
 	for (const char *s : kShapes)
@@ -182,9 +192,9 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (o.lang.rfind("ru", 0) == 0)
 		url += "&lang=ru";
 	if (skin_has_tint(skin)) {
-		for (const char *t : kTints)
-			if (o.tint == t && o.tint != "blue")
-				url += "&tint=" + o.tint;
+		std::string tint = normalize_tint(o.tint);
+		if (tint != "blue") // the default color needs no parameter
+			url += "&tint=" + tint;
 	}
 	if (!o.viz.empty() && o.viz_id > 0 && !minimal)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);

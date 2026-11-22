@@ -21,8 +21,8 @@
      ?bgfit=cover     - image layout: cover (fill and crop) | contain | fill | tile
      ?bgx=50&bgy=50   - image offset, 0..100: 50 centered, 0 = left/up by half a card, 100 = right/down
      ?bgzoom=150      - image zoom, 100..400 %
-     ?tint=red        - classic and minimal color: blue | red | green | purple | orange | pink | teal | gold |
-                        mint | gray | dark | light | lightyellow
+     ?tint=red        - classic and minimal color: red | orange | gold | lightyellow | green | mint | teal |
+                        blue | purple | pink | silver | gray | dark
      ?service=0       - do not show the service name (Spotify / Yandex Music)
      ?lang=ru         - card texts in Russian (English by default)
      ?viz=bars&vizid=3 - audio visualizer: bars | line | fire; data from /api/audio?id=3
@@ -182,25 +182,31 @@
   [data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
 
   /* Classic: color from the palette (?tint=) */
-  [data-tint="blue"] { --accent: #2787f5; } [data-tint="red"] { --accent: #f2444b; }
-  [data-tint="green"] { --accent: #2fc26b; } [data-tint="purple"] { --accent: #9b6bff; }
-  [data-tint="orange"] { --accent: #ff8a2a; } [data-tint="pink"] { --accent: #ff5fa8; }
-  [data-tint="teal"] { --accent: #1fc7c1; } [data-tint="gold"] { --accent: #e9b949; }
-  [data-tint="mint"] { --accent: #1fa877; } [data-tint="gray"] { --accent: #a3aab4; }
-  [data-tint="dark"] { --accent: #d6dae0; } [data-tint="light"] { --accent: #4a5160; }
-  [data-tint="lightyellow"] { --accent: #c08a0c; }
+  [data-tint="red"] { --accent: #f2444b; }
+  [data-tint="orange"] { --accent: #ff7417; }
+  [data-tint="gold"] { --accent: #d9a521; }
+  [data-tint="lightyellow"] { --accent: #8c6d00; }
+  [data-tint="green"] { --accent: #3cb94a; }
+  [data-tint="mint"] { --accent: #18b48f; }
+  [data-tint="teal"] { --accent: #1fc7c1; }
+  [data-tint="blue"] { --accent: #2787f5; }
+  [data-tint="purple"] { --accent: #9b6bff; }
+  [data-tint="pink"] { --accent: #ff5fa8; }
+  [data-tint="silver"] { --accent: #78828f; }
+  [data-tint="gray"] { --accent: #a3aab4; }
+  [data-tint="dark"] { --accent: #d6dae0; }
   /* Card base (--tint-base, default #0e1016) and how much accent goes into it (--tint-mix, default 24%);
-     the light schemes have dark text. Must match kTintBases / kTintMix in overlay-url.hpp. */
-  [data-tint="mint"] { --tint-base: #e3f6ec; --fg: #10261c; }
+     lightyellow, mint and silver are light cards with dark text. Must match kTintBases / kTintMix in overlay-url.hpp. */
+  [data-tint="lightyellow"] { --tint-base: #fff7b8; --fg: #3a3000; }
+  [data-tint="mint"] { --tint-base: #d6f8ec; --fg: #0c2a22; }
+  [data-tint="silver"] { --tint-base: #dde1e7; --tint-mix: 30%; --fg: #1b1e24; }
   [data-tint="gray"] { --tint-base: #2a2d33; --fg: #f1f2f4; }
   [data-tint="dark"] { --tint-base: #050506; --tint-mix: 8%; --fg: #f4f5f7; }
-  [data-tint="light"] { --tint-base: #f7f8fa; --tint-mix: 12%; --fg: #1b1e24; }
-  [data-tint="lightyellow"] { --tint-base: #fff6cc; --fg: #3a2c05; }
   [data-tint] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--tint-mix, 24%), var(--tint-base, #0e1016)), var(--tint-base, #0e1016) 75%); }
   [data-tint] { --panel: color-mix(in srgb, var(--accent) 18%, var(--tint-base, #0e1016)); }
 
-  /* Minimal: one line "Artist - Title", a bit taller than the text, progress as a thin line along the
-     bottom edge (?progress=0 hides it); no cover, label, animation or detailed variant; colors from
+  /* Minimal: one line "Artist - Title" (scrolls when too long), a bit taller than the text, progress as a
+     thin line along the bottom edge (?progress=0 hides it); no cover, label, card animation or detailed variant; colors from
      the classic palette (?tint=). */
   [data-skin="minimal"] { --radius: 7px; }
   [data-skin="minimal"] body { padding: 6px; }
@@ -212,7 +218,6 @@
   [data-skin="minimal"] .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; margin: 0; border-radius: 0; }
   [data-skin="minimal"] .bar i { border-radius: 0; }
   [data-skin="minimal"] .title { font-size: 15px; font-weight: 600; line-height: 20px; }
-  [data-skin="minimal"] .line span { display: block; overflow: hidden; text-overflow: ellipsis; }
 
   /* Detailed variants (?detail=rich): the skin's own .art layer */
   .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; display: none; }
@@ -467,11 +472,11 @@
   if (q.get('align') === 'right') document.body.classList.add('right');
   const root = document.documentElement;
   const hex = (name) => { const v = (q.get(name) || '').replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
-  const SKINS = ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro', 'minimal'];
-  const TINTS = ['blue', 'red', 'green', 'purple', 'orange', 'pink', 'teal', 'gold',
-    'mint', 'gray', 'dark', 'light', 'lightyellow'];
+  const SKINS = ['classic', 'minimal', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'];
+  const TINTS = ['red', 'orange', 'gold', 'lightyellow', 'green', 'mint', 'teal', 'blue', 'purple', 'pink',
+    'silver', 'gray', 'dark'];
   root.dataset.skin = SKINS.includes(q.get('skin')) ? q.get('skin') : 'classic';
-  // minimal: one line, no detail, shape or visualizer
+  // minimal: one line (scrolls when too long), no detail, shape or visualizer
   const MINIMAL = root.dataset.skin === 'minimal';
   root.dataset.detail = q.get('detail') === 'rich' && !MINIMAL ? 'rich' : 'simple';
   root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) && !MINIMAL ? q.get('shape') : 'rect';
@@ -521,7 +526,6 @@
     if (span.textContent === text) return;
     span.textContent = text;
     el.classList.remove('scroll');
-    if (MINIMAL) return; // no scrolling text: a long line ends with "..."
     requestAnimationFrame(() => {
       const over = span.scrollWidth - el.clientWidth;
       if (over > 2) {

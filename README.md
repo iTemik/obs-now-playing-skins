@@ -28,9 +28,9 @@ In the properties of the "Music: now playing" source:
   axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
   ornaments and animation for the others. Themes are CSS and SVG drawn in code in
   `data/web/overlay.html`, with no third-party fonts or images.
-- **Minimal** theme: one short line "Artist — Title", a bit taller than the text, progress as a thin
-  line along the bottom edge. No cover, animation, "+" variant, shape or visualizer; colors from the
-  classic palette.
+- **Minimal** theme (right after Classic in the list): one short line "Artist — Title" that scrolls
+  when it does not fit, a bit taller than the text, progress as a thin line along the bottom edge. No
+  cover, "+" variant, shape or visualizer; colors from the classic palette.
 - **Shape:** rectangle, square (cover fills the background) or circle (round cover, progress as a ring,
   text below).
 - **3× sharpness:** the page is always rendered three times larger and scaled down, so it stays sharp
@@ -38,8 +38,8 @@ In the properties of the "Music: now playing" source:
 - **Background opacity** 0–100 %: text and cover stay opaque.
 - **Own colors** (accent, background, text) instead of the theme colors.
 - **Color** of the classic and minimal themes from a palette: a list with color tiles in the source
-  properties. Blue, red, green, purple, orange, pink, teal, gold on a dark card, plus mint, gray,
-  dark, light and light yellow schemes (the light ones have dark text).
+  properties, in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
+  silver, gray, dark. Light yellow, mint and silver are light cards with dark text.
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.

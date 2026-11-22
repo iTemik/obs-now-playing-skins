@@ -431,6 +431,9 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	ctx->bg_id = next_bg_id++;
 	ctx->scale = source_scale(settings);
 	migrate_style(settings);
+	// 0.25.x "light" is "silver" since 0.26.0
+	if (strcmp(obs_data_get_string(settings, "tint"), "light") == 0)
+		obs_data_set_string(settings, "tint", normalize_tint("light").c_str());
 	int h = (int)obs_data_get_int(settings, "height");
 	int fixed = fix_old_height(source_shape(settings), h);
 	if (fixed != h)
