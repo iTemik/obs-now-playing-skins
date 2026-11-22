@@ -45,8 +45,8 @@ In the properties of the "Music: now playing" source:
   the example `data/skins/neon.css`.
 - **Audio visualizer** (on/off), moving to the sound, in five styles: spectrum bars (bass, mids,
   highs), mirrored bars (growing up and down from a center line), an LED matrix (columns of square
-  cells lit from the bottom, green to yellow to red), a waveform line (pulse) and fire (flames rising from the spectrum: louder
-  bands burn higher). Placement follows the shape: right of the text in the rectangle, a strip above the text
+  cells lit from the bottom, green to yellow to red), a waveform line (pulse) and fire waves (three smooth glowing layers,
+  crimson, magenta and yellow, rising with the spectrum). Placement follows the shape: right of the text in the rectangle, a strip above the text
   in the square, rays around the cover (like a sun) in the circle. The browser source cannot hear the
   sound itself, so the plugin listens to an OBS audio source (Desktop audio by default), computes the
   spectrum and sends it to the overlay at `/api/audio`. Desktop audio also contains the game and

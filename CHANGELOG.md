@@ -4,6 +4,16 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.28.0 — 2026-11-22
+- The fire visualizer is reworked into **fire waves**: three smooth filled wave layers, one over the
+  other (crimson at the back, magenta in the middle, orange-yellow in front) with a soft glow,
+  instead of the flickering flame grid. Each layer follows the spectrum at its own pace and sways a
+  little, so the crests do not line up. Works in all three shapes; in the circle the waves stand on
+  the ring around the cover.
+- Circle with a visualizer: the cover is smaller (180 px ring instead of 240 px) and the rays get
+  about twice the room around it (up to ~50 px instead of 22 px). The source size stays the same;
+  the circle without a visualizer is unchanged.
+
 ## 0.27.0 — 2026-11-22
 - Two new visualizer styles. **Mirrored bars**: bars grow up and down from a center line by the same
   amount; in the circle, rays grow both ways from a ring around the cover. **LED matrix**: columns of

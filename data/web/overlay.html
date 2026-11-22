@@ -370,8 +370,16 @@
   [data-viz][data-shape="square"] .viz { position: relative; width: 100%; height: 46px; margin-bottom: 8px;
     filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
   [data-viz][data-shape="square"] .meta { padding-top: 20px !important; }
-  [data-viz][data-shape="circle"] .card { margin-top: 14px; gap: 26px; }
-  [data-viz][data-shape="circle"] .viz { position: absolute; left: -28px; top: -28px; width: 296px; height: 296px; z-index: 2; }
+  /* circle with a visualizer: a smaller cover (180 px ring) and a 300 px canvas, so the rays get
+     about 50 px around the ring; the card keeps the same total height */
+  [data-viz][data-shape="circle"] .card { margin-top: 44px; gap: 56px; }
+  [data-viz][data-detail="rich"][data-skin="nord"][data-shape="circle"] .card { margin-top: 44px; }
+  [data-viz][data-shape="circle"] .ring { width: 180px; height: 180px; }
+  [data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
+  [data-viz][data-shape="circle"] .ring .rim { left: -9px; top: -9px; width: 198px; height: 198px; }
+  [data-viz][data-shape="circle"] .art-forest .f1 { left: 72px; top: 35px; } [data-viz][data-shape="circle"] .art-forest .f2 { left: 180px; top: 52px; }
+  [data-viz][data-shape="circle"] .art-forest .f3 { left: 85px; top: 133px; } [data-viz][data-shape="circle"] .art-forest .f4 { left: 172px; top: 147px; }
+  [data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2; }
 </style>
 </head>
 <body>
@@ -644,8 +652,7 @@
     if (!g) return;
     const zoom = ['2', '3'].includes(q.get('scale')) ? Number(q.get('scale')) : 1;
     let px = 1, cw = 0, ch = 0, last = performance.now(), agc = 0.5, waveGain = 1;
-    let heat = null, heatW = 0, heatH = 0, heatAcc = 0, heatImg = null, heatCanvas = null;
-    let colors = null;
+    let colors = null, t = 0;
 
     function rgb(css, fallback) {
       g.fillStyle = fallback; g.fillStyle = (css || '').trim() || fallback;
@@ -660,21 +667,7 @@
       const st = getComputedStyle(canvas);
       const accent = rgb(st.getPropertyValue('--accent'), '#2787f5');
       const light = mix(accent, [255, 255, 255], 0.55);
-      // fire palette, by heat: transparent -> dark red -> red -> orange -> yellow -> pale white
-      const rgba = new Uint8ClampedArray(256 * 4), pal = [];
-      const stops = [[0, [60, 0, 0], 0], [0.18, [130, 12, 0], 0.5], [0.38, [215, 45, 0], 0.9],
-        [0.6, [255, 125, 10], 1], [0.8, [255, 205, 60], 1], [1, [255, 248, 215], 1]];
-      for (let i = 0; i < 256; i++) {
-        const v = i / 255;
-        let k = 0;
-        while (k < stops.length - 2 && v > stops[k + 1][0]) k++;
-        const [v0, c0, a0] = stops[k], [v1, c1, a1] = stops[k + 1];
-        const t = Math.min(1, Math.max(0, (v - v0) / (v1 - v0)));
-        const c = mix(c0, c1, t), a = a0 + (a1 - a0) * t;
-        rgba.set([c[0], c[1], c[2], Math.round(a * 255)], i * 4);
-        pal.push(css(c, a.toFixed(3)));
-      }
-      colors = { accent, light, fire: rgba, firePal: pal };
+      colors = { accent, light };
     }
 
     function fit() {
@@ -684,7 +677,6 @@
       cw = w; ch = h; px = p;
       canvas.width = Math.max(1, Math.round(w * p));
       canvas.height = Math.max(1, Math.round(h * p));
-      heat = null;
     }
 
     // `count` values from the bands, louder of each group; the top bands rarely move, skip them
@@ -800,56 +792,71 @@
       g.shadowBlur = 0;
     }
 
-    // ---- fire: a small heat grid. The bottom row is fed by the spectrum (bass on the left in the
-    //      rectangle and square, on top in the circle), heat rises row by row, cools at random and
-    //      drifts sideways, so louder bands make taller flames. ----
-    function fireStep(cols, rows, wrap, source) {
-      if (!heat || heatW !== cols || heatH !== rows) { heat = new Float32Array(cols * rows); heatW = cols; heatH = rows; }
-      for (let x = 0; x < cols; x++) // row 0 is the base of the flames, flickering a little
-        heat[x] = Math.min(1, 0.08 + lv(source(x)) * (0.85 + 0.3 * Math.random()));
-      const cool = 1.5 / rows; // on average a full-heat flame reaches about 4/3 of the height
-      for (let y = rows - 1; y > 0; y--)
-        for (let x = 0; x < cols; x++) {
-          let sx = x + Math.floor(Math.random() * 3) - 1;
-          if (wrap) sx = (sx + cols) % cols; else sx = Math.max(0, Math.min(cols - 1, sx));
-          const below = heat[(y - 1) * cols + sx], side = heat[(y - 1) * cols + (wrap ? (sx + 1) % cols : Math.min(cols - 1, sx + 1))];
-          heat[y * cols + x] = Math.max(0, (below * 0.7 + side * 0.3) - Math.random() * cool);
-        }
-    }
-    // the grid painted into a tiny canvas (row 0 at the bottom); stretched with smoothing it gives soft flames
-    function heatToCanvas(cols, rows) {
-      if (!heatCanvas || heatCanvas.width !== cols || heatCanvas.height !== rows) {
-        heatCanvas = document.createElement('canvas'); heatCanvas.width = cols; heatCanvas.height = rows;
-        heatImg = heatCanvas.getContext('2d').createImageData(cols, rows);
+    // ---- fire: three smooth filled waves, one over the other: crimson at the back (tallest, follows
+    //      the slowly falling peaks), magenta in the middle, orange-yellow in front (lowest, quickest).
+    //      Each layer reads the spectrum a little shifted and sways on its own, so the crests do not
+    //      line up; a soft glow of the layer's color makes them look lit. ----
+    const FIRE = [ // [base color, top color, height, rise rate, fall rate, band shift, sway speed]
+      [[150, 8, 40], [235, 40, 60], 1.0, 6, 1.6, 0, 0.7],
+      [[200, 30, 120], [255, 90, 170], 0.78, 10, 3, 2, 1.1],
+      [[255, 130, 20], [255, 222, 70], 0.55, 16, 5, 1, 1.6]];
+    const fireVals = FIRE.map(() => null);
+    // smoothed heights (0..1) of `n` points of layer k
+    function fireLayer(k, n, dt) {
+      const [, , scale, up, down, shift, sway] = FIRE[k];
+      if (!fireVals[k] || fireVals[k].length !== n) fireVals[k] = new Float32Array(n);
+      const v = fireVals[k], src = k === 0 ? peaksOf(n + 2) : groups(n + 2);
+      for (let i = 0; i < n; i++) {
+        const want = Math.min(1, (0.1 + lv(src[i + shift]) * 0.9) * scale *
+          (0.9 + 0.1 * Math.sin(t * sway * 2.1 + i * 1.7 + k * 2.3)));
+        v[i] += (want - v[i]) * Math.min(1, dt * (want > v[i] ? up : down));
       }
-      const d = heatImg.data;
-      for (let y = 0; y < rows; y++)
-        for (let x = 0; x < cols; x++) {
-          const k = Math.round(Math.min(1, heat[y * cols + x]) * 255) * 4, o = ((rows - 1 - y) * cols + x) * 4;
-          d[o] = colors.fire[k]; d[o + 1] = colors.fire[k + 1]; d[o + 2] = colors.fire[k + 2]; d[o + 3] = colors.fire[k + 3];
-        }
-      heatCanvas.getContext('2d').putImageData(heatImg, 0, 0);
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = 'high';
+      return v;
     }
-    function fireTicks(dt) { // the grid moves at a steady 40 steps per second, whatever the frame rate
-      heatAcc = Math.min(0.1, heatAcc + dt);
-      let n = 0;
-      for (; heatAcc >= 0.025; heatAcc -= 0.025) n++;
-      return n;
+    // a smooth curve through the points: quadratic segments between the midpoints
+    function smoothThrough(pts, closed) {
+      const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (closed) {
+        const m0 = mid(pts[n - 1], pts[0]);
+        g.moveTo(m0[0], m0[1]);
+        for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+        return;
+      }
+      g.lineTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < n - 1; i++) { const m = mid(pts[i], pts[i + 1]); g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+      g.lineTo(pts[n - 1][0], pts[n - 1][1]);
+    }
+    function fireFill(k, grad) {
+      const [c0, c1] = FIRE[k];
+      grad.addColorStop(0, css(c0, 0.92)); grad.addColorStop(1, css(c1, 0.92));
+      g.fillStyle = grad;
+      g.shadowColor = css(c1, 0.8); g.shadowBlur = 7;
     }
 
     function fireLine(w, h, dt) {
-      const cols = shape === 'rect' ? 56 : 96, rows = 30;
-      for (let n = fireTicks(dt); n > 0; n--)
-        fireStep(cols, rows, false, (x) => level[Math.min(NB - 1, Math.floor(x * 56 / cols))]);
-      if (!heat) return;
-      heatToCanvas(cols, rows);
-      g.drawImage(heatCanvas, 0, 0, w, h);
+      const n = shape === 'rect' ? 9 : 13, top = 3, room = h - top;
+      for (let k = 0; k < FIRE.length; k++) {
+        const v = fireLayer(k, n, dt), pts = [];
+        // the ends lean down to the base, so each layer is a hill range standing on the bottom edge
+        for (let i = 0; i < n + 2; i++) {
+          const x = i / (n + 1) * w;
+          const y = i === 0 || i === n + 1 ? h - room * 0.06 : h - v[i - 1] * room;
+          pts.push([x, y]);
+        }
+        g.beginPath();
+        g.moveTo(0, h);
+        smoothThrough(pts, false);
+        g.lineTo(w, h);
+        g.closePath();
+        fireFill(k, g.createLinearGradient(0, h, 0, top));
+        g.fill();
+      }
+      g.shadowBlur = 0;
     }
 
-    // ---- circle: around the cover ring (radius 120 in the 296 px canvas) ----
-    const R0 = 124, LEN = 22;
+    // ---- circle: around the cover ring. R0: where the rays start (just outside the ring),
+    //      LEN: how long they can grow, up to the canvas edge. Set from the layout in frame(). ----
+    let R0 = 94, LEN = 50;
     // angle of value i of n on one half: bass on top, highs at the bottom, mirrored left/right
     const ang = (i, n, side) => -Math.PI / 2 + (side ? -1 : 1) * (i + 0.5) / n * Math.PI;
 
@@ -886,7 +893,7 @@
 
     // LED rays: each ray is a column of cells standing on the ring, green at the ring, red at the tip
     function ledCircle(c) {
-      const n = 48, rows = 5, gap = 1, vals = groups(n), pk = peaksOf(n);
+      const n = 48, rows = Math.max(5, Math.round(LEN / 6)), gap = 1, vals = groups(n), pk = peaksOf(n);
       const seg = (LEN + 1 - gap * (rows - 1)) / rows;
       g.lineCap = 'butt'; g.lineWidth = 4;
       for (let side = 0; side < 2; side++)
@@ -922,25 +929,25 @@
       g.shadowBlur = 0;
     }
 
+    // the three waves bent around the ring: bass on top, highs at the bottom, mirrored left/right
     function fireCircle(c, dt) {
-      // the same grid bent around the cover: each column is a thin slice standing on the ring
-      const cols = 160, rows = 16, half = cols / 2;
-      for (let n = fireTicks(dt); n > 0; n--)
-        fireStep(cols, rows, true, (x) => {
-          const i = x < half ? x : cols - 1 - x; // mirrored: bass on top, highs at the bottom
-          return level[Math.floor(i * 56 / half)];
-        });
-      if (!heat) return;
-      heatToCanvas(cols, rows);
-      const step = Math.PI * 2 / cols, wdt = step * (R0 + LEN) + 0.6;
-      for (let x = 0; x < cols; x++) {
-        const a = -Math.PI / 2 + (x + 0.5) * step;
-        g.setTransform(px, 0, 0, px, 0, 0);
-        g.translate(c, c);
-        g.rotate(a + Math.PI / 2); // the slice points away from the center
-        g.drawImage(heatCanvas, x, 0, 1, rows, -wdt / 2, -(R0 + LEN + 2), wdt, LEN + 2);
+      const n = 14, m = n * 2;
+      for (let k = 0; k < FIRE.length; k++) {
+        const v = fireLayer(k, n, dt), pts = [];
+        for (let s = 0; s < m; s++) {
+          const i = s < n ? s : m - 1 - s, a = ang(i, n, s >= n);
+          const r = R0 + v[i] * LEN;
+          pts.push([c + Math.cos(a) * r, c + Math.sin(a) * r]);
+        }
+        pts.sort((p, q) => Math.atan2(p[1] - c, p[0] - c) - Math.atan2(q[1] - c, q[0] - c));
+        g.beginPath();
+        smoothThrough(pts, true);
+        g.moveTo(c + R0, c);
+        g.arc(c, c, R0, 0, Math.PI * 2, true); // cut out the ring: the waves stand on it
+        fireFill(k, g.createRadialGradient(c, c, R0, c, c, R0 + LEN));
+        g.fill('evenodd');
       }
-      g.setTransform(px, 0, 0, px, 0, 0);
+      g.shadowBlur = 0;
     }
 
     let wasShown = false;
@@ -959,11 +966,14 @@
       if (isDemo && !vizActive) demoData(now / 1000);
       fit();
       smooth(dt);
+      t += dt;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.setTransform(px, 0, 0, px, 0, 0);
       if (shape === 'circle') {
         const c = cw / 2;
+        R0 = $('ring').offsetWidth / 2 + 4;
+        LEN = Math.max(12, c - R0 - 4);
         if (vizStyle === 'bars') barsCircle(c);
         else if (vizStyle === 'mirror') mirrorCircle(c);
         else if (vizStyle === 'led') ledCircle(c);
