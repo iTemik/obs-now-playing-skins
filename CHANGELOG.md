@@ -4,6 +4,17 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.24.0 — 2026-11-22
+- Tests are part of the plugin project (`ENABLE_TESTS`, on by default): VS Code (CMake Tools) and
+  Visual Studio find them, `ctest --preset windows-x64` runs them. `.vscode/settings.json` turns on
+  the CMake presets and the Testing view. `tests/` still builds on its own.
+- Every test is also a leak check: the test programs count heap blocks and a test that leaves any
+  behind fails, with MSVC too.
+- New `perf` test: speed of the audio push and analysis, the state JSON and a server request against
+  generous budgets, and flat memory over long runs (hours of sound, thousands of track changes,
+  reconnecting visualizer streams).
+- Build: the `vkm` names are gone (`nowplaying_core`, `NOWPLAYING_SANITIZE`, `CPACK_NOWPLAYING_*`).
+
 ## 0.23.0 — 2026-11-22
 - New internal ids: source type `now_playing_widget`, dock `now-playing-widget-dock`. Sources and the
   dock from older versions are not recognized: reinstall cleanly and add the source again.

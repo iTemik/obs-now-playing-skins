@@ -40,7 +40,7 @@ endif()
 
 # src/core: OBS-independent logic, also built by the unit tests (tests/CMakeLists.txt).
 set(
-  VKM_CORE_SOURCES
+  NOWPLAYING_CORE_SOURCES
   src/core/audio-viz.cpp
   src/core/http-server.cpp
   src/core/json.cpp
@@ -52,7 +52,7 @@ set(
 target_sources(
   ${CMAKE_PROJECT_NAME}
   PRIVATE
-    ${VKM_CORE_SOURCES}
+    ${NOWPLAYING_CORE_SOURCES}
     src/dock.cpp
     src/overlay-source.cpp
     src/plugin-main.cpp
@@ -74,4 +74,13 @@ set_target_properties_plugin(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ${_nam
 
 if(WIN32)
   include(cmake/windows/package.cmake)
+endif()
+
+# Unit tests for src/core (tests/), part of this project so that IDEs find them: VS Code CMake Tools
+# shows them in Testing, Visual Studio in Test Explorer; on the command line `ctest --preset <preset>`.
+# -DENABLE_TESTS=OFF leaves them out. tests/ also builds on its own: cmake -S tests -B build-tests.
+option(ENABLE_TESTS "Build the unit tests (tests/)" ON)
+if(ENABLE_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
 endif()

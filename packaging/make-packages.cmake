@@ -7,7 +7,7 @@
 # are recognizable after extracting into the OBS folder. Sources: packaging/INSTALL[-legacy].{en,ru}.txt.
 
 set(_stage "${CPACK_TEMPORARY_INSTALL_DIRECTORY}")
-set(_plugin "${CPACK_VKM_PLUGIN}")
+set(_plugin "${CPACK_NOWPLAYING_PLUGIN}")
 set(_dll "${_stage}/obs-plugins/64bit/${_plugin}.dll")
 set(_data "${_stage}/data/obs-plugins/${_plugin}")
 if(NOT EXISTS "${_dll}" OR NOT IS_DIRECTORY "${_data}")
@@ -15,30 +15,30 @@ if(NOT EXISTS "${_dll}" OR NOT IS_DIRECTORY "${_data}")
 endif()
 
 # License texts go into the plugin's data folder, so both archives carry them.
-file(COPY_FILE "${CPACK_VKM_LICENSE}" "${_data}/LICENSE.txt")
-file(COPY_FILE "${CPACK_VKM_NOTICES}" "${_data}/THIRD-PARTY-NOTICES.md")
-file(COPY_FILE "${CPACK_VKM_HTTPLIB_LICENSE}" "${_data}/LICENSE-cpp-httplib.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_LICENSE}" "${_data}/LICENSE.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_NOTICES}" "${_data}/THIRD-PARTY-NOTICES.md")
+file(COPY_FILE "${CPACK_NOWPLAYING_HTTPLIB_LICENSE}" "${_data}/LICENSE-cpp-httplib.txt")
 
-set(_modern "${_stage}/../vkm-modern")
+set(_modern "${_stage}/../nowplaying-modern")
 file(REMOVE_RECURSE "${_modern}")
 file(MAKE_DIRECTORY "${_modern}/${_plugin}")
 file(COPY "${_dll}" DESTINATION "${_modern}/${_plugin}")
 file(COPY "${_data}/" DESTINATION "${_modern}/${_plugin}/data")
-file(COPY_FILE "${CPACK_VKM_PACKAGING}/INSTALL.en.txt" "${_modern}/obs-now-playing-skins-INSTALL.txt")
-file(COPY_FILE "${CPACK_VKM_PACKAGING}/INSTALL.ru.txt" "${_modern}/obs-now-playing-skins-INSTALL-ru.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL.en.txt" "${_modern}/obs-now-playing-skins-INSTALL.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL.ru.txt" "${_modern}/obs-now-playing-skins-INSTALL-ru.txt")
 
-get_filename_component(_out_dir "${CPACK_VKM_MODERN_ZIP}" DIRECTORY)
+get_filename_component(_out_dir "${CPACK_NOWPLAYING_MODERN_ZIP}" DIRECTORY)
 file(MAKE_DIRECTORY "${_out_dir}")
-file(REMOVE "${CPACK_VKM_MODERN_ZIP}")
+file(REMOVE "${CPACK_NOWPLAYING_MODERN_ZIP}")
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" -E tar cf "${CPACK_VKM_MODERN_ZIP}" --format=zip -- "${_plugin}" obs-now-playing-skins-INSTALL.txt obs-now-playing-skins-INSTALL-ru.txt
+  COMMAND "${CMAKE_COMMAND}" -E tar cf "${CPACK_NOWPLAYING_MODERN_ZIP}" --format=zip -- "${_plugin}" obs-now-playing-skins-INSTALL.txt obs-now-playing-skins-INSTALL-ru.txt
   WORKING_DIRECTORY "${_modern}"
   RESULT_VARIABLE _rc)
 if(NOT _rc EQUAL 0)
-  message(FATAL_ERROR "make-packages: could not write ${CPACK_VKM_MODERN_ZIP}")
+  message(FATAL_ERROR "make-packages: could not write ${CPACK_NOWPLAYING_MODERN_ZIP}")
 endif()
 file(REMOVE_RECURSE "${_modern}")
-message(STATUS "CPack: - package: ${CPACK_VKM_MODERN_ZIP} generated.")
+message(STATUS "CPack: - package: ${CPACK_NOWPLAYING_MODERN_ZIP} generated.")
 
-file(COPY_FILE "${CPACK_VKM_PACKAGING}/INSTALL-legacy.en.txt" "${_stage}/obs-now-playing-skins-INSTALL.txt")
-file(COPY_FILE "${CPACK_VKM_PACKAGING}/INSTALL-legacy.ru.txt" "${_stage}/obs-now-playing-skins-INSTALL-ru.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL-legacy.en.txt" "${_stage}/obs-now-playing-skins-INSTALL.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL-legacy.ru.txt" "${_stage}/obs-now-playing-skins-INSTALL-ru.txt")

@@ -107,13 +107,19 @@ cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs
 
 ### Tests
 
-The logic that does not need OBS (`src/core`: player state, JSON, HTTP server) and the overlay page
-are covered by tests. You only need CMake and a C++17 compiler (Node.js for the page tests):
+The logic that does not need OBS (`src/core`: player state, JSON, HTTP server, audio analysis) and
+the overlay page are covered by tests. Every test also fails if it leaks memory, and `perf` checks
+the speed of the hot paths and that memory does not grow over a long run.
+
+The tests are part of the plugin project: after configuring a preset they show up in VS Code
+(CMake Tools, Testing view) and in Visual Studio (Test Explorer), and run with
+`ctest --preset windows-x64`. Without OBS, Qt or the Windows SDK they also build on their own
+(CMake and a C++17 compiler; Node.js for the page tests):
 
 ```
 cmake -S tests -B build-tests
-cmake --build build-tests
-ctest --test-dir build-tests --output-on-failure
+cmake --build build-tests --config Release
+ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
 How to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md). Repository settings:

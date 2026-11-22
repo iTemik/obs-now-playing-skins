@@ -3,7 +3,12 @@
 // Tiny test harness: no third-party test framework, so tests add no dependencies.
 //   TEST(name) { CHECK(cond); CHECK_EQ(a, b); }
 //   int main() { return run_tests(); }
+// Every test is also a leak check: a test that leaves heap blocks behind fails (alloc-count.cpp).
+// A test that leaks on its first run is run once more, so a static that fills itself on first use
+// (a singleton, a lazily built table) is not mistaken for a leak; leaking again fails it.
 #pragma once
+
+#include "alloc-count.hpp"
 
 #include <cstdio>
 #include <functional>
@@ -77,7 +82,16 @@ inline int run_tests()
 	int failed_cases = 0;
 	for (auto &c : t::cases()) {
 		int before = t::failures();
+		long long live = alloc_count::live();
 		c.fn();
+		long long leaked = alloc_count::live() - live;
+		if (leaked > 0 && t::failures() == before) {
+			live = alloc_count::live();
+			c.fn();
+			leaked = alloc_count::live() - live;
+			if (leaked > 0)
+				t::fail(__FILE__, __LINE__, "leaked " + std::to_string(leaked) + " heap block(s)");
+		}
 		bool ok = t::failures() == before;
 		printf("%s %s\n", ok ? "ok  " : "FAIL", c.name);
 		if (!ok)

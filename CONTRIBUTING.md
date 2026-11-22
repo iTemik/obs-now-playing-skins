@@ -20,22 +20,31 @@ stability and safety come first. The rules below keep it that way.
 | `src/core/` | OBS-independent logic: player state, JSON, HTTP server, audio analysis for the visualizer, helpers. **Unit tested.** |
 | `src/*.cpp` | Glue to OBS (source, dock, settings), Qt, and Windows media sessions (`smtc.cpp`). |
 | `data/web/overlay.html` | The overlay page viewers see. **Tested with Node.** |
-| `tests/` | Standalone test project (no OBS/Qt needed). |
+| `tests/` | Tests: part of the plugin project (`ENABLE_TESTS`, on by default), also builds standalone without OBS/Qt. |
 | `deps/httplib/` | Vendored cpp-httplib, pinned by hash (see its README). |
 
 Put new logic in `src/core/` whenever it does not need libobs, Qt or WinRT, and test it there.
 
 ## Build and test
 
-Tests need only CMake ≥ 3.16, a C++17 compiler and (optionally) Node.js ≥ 20:
+The plugin presets build the tests too, so VS Code (CMake Tools) and Visual Studio list them; run
+them with `ctest --preset windows-x64` (or `ubuntu-x86_64`, `macos`). `-DENABLE_TESTS=OFF` leaves
+them out. Standalone, the tests need only CMake ≥ 3.16, a C++17 compiler and (optionally) Node.js ≥ 20:
 
 ```
 cmake -S tests -B build-tests
-cmake --build build-tests
-ctest --test-dir build-tests --output-on-failure
+cmake --build build-tests --config Release
+ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
-On Linux/macOS add `-DVKM_SANITIZE=ON` to the first command to run with AddressSanitizer and
+- **Leaks:** every test counts heap blocks (`tests/alloc-count.cpp` replaces `operator new`/`delete`
+  in the test programs) and fails if it leaves any behind, on every compiler.
+- **Speed and memory:** `tests/test_perf.cpp` times the hot paths (audio push and analysis, state
+  JSON, a request to the server) against budgets about 10x above normal (20x more in Debug and
+  sanitizer builds) and checks that long runs keep memory flat. Add a case when you add a path that
+  runs per audio block, per frame or per request.
+
+On Linux/macOS add `-DNOWPLAYING_SANITIZE=ON` to the first command to run with AddressSanitizer and
 UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test tests/web/overlay.test.mjs`.
 
 The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md).

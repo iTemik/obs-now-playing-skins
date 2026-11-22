@@ -102,13 +102,19 @@ cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs
 
 ### Тесты
 
-Логика без OBS (`src/core`: состояние плееров, JSON, HTTP-сервер) и страница оверлея покрыты тестами.
-Нужны только CMake и компилятор C++17 (Node.js — для тестов страницы):
+Логика без OBS (`src/core`: состояние плееров, JSON, HTTP-сервер, анализ звука) и страница оверлея
+покрыты тестами. Любой тест падает, если в нём утекает память, а `perf` проверяет скорость самых
+частых операций и то, что память не растёт при долгой работе.
+
+Тесты входят в проект плагина: после настройки пресета они видны в VS Code (CMake Tools, вкладка
+Testing) и в Visual Studio (Test Explorer), а запускаются командой `ctest --preset windows-x64`.
+Без OBS, Qt и Windows SDK их можно собрать и отдельно (нужны CMake и компилятор C++17, Node.js — для
+тестов страницы):
 
 ```
 cmake -S tests -B build-tests
-cmake --build build-tests
-ctest --test-dir build-tests --output-on-failure
+cmake --build build-tests --config Release
+ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
 Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Итоги ревью перед публикацией —

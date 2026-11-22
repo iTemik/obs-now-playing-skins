@@ -27,6 +27,11 @@
 !THIRD-PARTY-NOTICES.md
 !CODE_OF_CONDUCT.md
 
+# VS Code: only the shared workspace settings (CMake presets, tests in the Testing view)
+!/.vscode
+/.vscode/*
+!/.vscode/settings.json
+
 # Exclude lock files
 *.lock.json
 
