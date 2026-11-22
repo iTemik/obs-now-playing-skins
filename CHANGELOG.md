@@ -4,6 +4,10 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.24.1 — 2026-11-22
+- Tests build with MSVC: a variable in `test_audio_viz.cpp` was named `far`, a macro in the Windows
+  headers.
+
 ## 0.24.0 — 2026-11-22
 - Tests are part of the plugin project (`ENABLE_TESTS`, on by default): VS Code (CMake Tools) and
   Visual Studio find them, `ctest --preset windows-x64` runs them. `.vscode/settings.json` turns on

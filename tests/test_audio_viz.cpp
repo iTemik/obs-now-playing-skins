@@ -84,8 +84,8 @@ TEST(sine_peaks_in_its_band)
 		CHECK(std::abs(b - band_of(hz)) <= 1);
 		CHECK(f.bands[b] > 200);
 		// far away from the tone the spectrum is low
-		int far = band_of(hz) > 32 ? 2 : 60;
-		CHECK(f.bands[far] < 60);
+		int far_band = band_of(hz) > 32 ? 2 : 60;
+		CHECK(f.bands[far_band] < 60);
 	}
 }
 
