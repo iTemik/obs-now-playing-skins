@@ -72,9 +72,9 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
 
 ### Own skins
 
-- Any `.css` file in the user skins folder (OBS plugin_config) or the plugin's `data/skins` shows up
+- Any `.css` file in the user skins folder (OBS plugin_config) or the plugin's `data/skins/_examples` shows up
   in the Theme list as "Own: <name>"; files starting with `_` are hidden.
-- Template `_template.css` and examples `neon.css` (own colors) and `outline.css` (colored by the
+- In `data/skins/_examples`: template `_template.css` and examples `neon.css` (own colors) and `outline.css` (colored by the
   Palette list); "Open own skins folder" and "Rescan skins folder" buttons. Guide: docs/SKINS.md.
 - An own skin keeps its own colors; with `palette: yes` in its header (base classic or minimal) the
   Palette list colors it.

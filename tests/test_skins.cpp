@@ -159,7 +159,7 @@ TEST(registry_and_compose)
 
 TEST(repo_skins)
 {
-	// every folder in data/skins is a usable built-in skin; the template and examples are files
+	// every folder in data/skins is a usable built-in skin, except _examples (template and example own skins)
 	std::vector<std::string> ids = load_repo_skins();
 	auto now = builtin_skins();
 	CHECK_EQ(now->size(), ids.size());

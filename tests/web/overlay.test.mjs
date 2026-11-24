@@ -14,7 +14,7 @@ const repo = (rel) => fileURLToPath(new URL('../../' + rel, import.meta.url));
 const page = readFileSync(repo('data/web/overlay.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 // Built-in skins: folders with skin.css (header "key: value" lines) and art.html for the "+" variant.
-const skinDirs = readdirSync(repo('data/skins')).filter((d) => statSync(repo('data/skins/' + d)).isDirectory());
+const skinDirs = readdirSync(repo('data/skins')).filter((d) => !d.startsWith('_') && statSync(repo('data/skins/' + d)).isDirectory());
 const SKIN = Object.fromEntries(skinDirs.map((id) => {
   const css = readFileSync(repo(`data/skins/${id}/skin.css`), 'utf8');
   const head = css.match(/^\/\*([\s\S]*?)\*\//)[1];

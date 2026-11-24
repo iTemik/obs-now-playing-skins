@@ -4,6 +4,12 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.34.2 — 2026-11-24
+- The template and the example own skins (`_template.css`, `neon.css`, `outline.css`) moved from
+  `data/skins` to `data/skins/_examples`, so `data/skins` holds only the built-in skin folders. The
+  `_` keeps the folder out of the built-in skins; the examples are still listed as "Own: Neon" and
+  "Own: Outline", and the template is still copied into a new user skins folder.
+
 ## 0.34.1 — 2026-11-24
 - Removed `docs/REVIEW-AI-2026-11-24.md` and the README links to it; the fixes it led to are listed
   under 0.29.1. The review plan stays in `docs/REVIEW-PLAN.md`.

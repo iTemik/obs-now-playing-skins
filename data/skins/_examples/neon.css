@@ -1,7 +1,7 @@
 /* name: Neon (example skin)
    base: classic
 
-   Example skin from the skins folder. Copy it into your own skins folder under another name and edit it.
+   Example skin from the plugin's data/skins/_examples folder. Copy it into your own skins folder under another name and edit it.
    All classes and variables are described in _template.css. */
 
 :root, [data-skin] {

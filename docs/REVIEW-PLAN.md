@@ -91,7 +91,7 @@ Robustness and performance (P1):
 - [ ] Every visualizer style (bars, mirror, led, line, fire) in every shape; circle ring/ray geometry.
 - [ ] Opacity, own colors, background image layouts (cover/contain/fill/tile, focus, zoom).
 - [ ] Animations: no fading/blinking loops (project rule), no layout shift.
-- [ ] `docs/SKINS.md`, `data/skins/_template.css` and `data/skins/neon.css` agree with the selectors the page really has; a user skin cannot load remote content (CSP).
+- [ ] `docs/SKINS.md`, `data/skins/_examples/_template.css` and `data/skins/_examples/neon.css` agree with the selectors the page really has; a user skin cannot load remote content (CSP).
 - [ ] Russian and English texts on the card; very long and non-Latin titles (Cyrillic, CJK, emoji, RTL).
 
 ## 5. Audio analysis (P1)
