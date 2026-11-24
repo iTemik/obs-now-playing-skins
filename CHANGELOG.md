@@ -4,6 +4,10 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.34.1 — 2026-11-24
+- Removed `docs/REVIEW-AI-2026-11-24.md` and the README links to it; the fixes it led to are listed
+  under 0.29.1. The review plan stays in `docs/REVIEW-PLAN.md`.
+
 ## 0.34.0 — 2026-11-24
 - Built-in skins live in folders: `data/skins/<id>/skin.css` and, for the "+" variant, `art.html`.
   The plugin reads them when it loads, puts them into the overlay page and builds the Theme list from
@@ -89,7 +93,7 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
   checks for "minimal" in many places; the page tests check that the two match.
 
 ## 0.29.1 — 2026-11-24
-Fixes from the AI review (report: `docs/REVIEW-AI-2026-11-24.md`).
+Fixes from the AI review (report: `docs/REVIEW-AI-2026-11-24.md`, removed in 0.34.1).
 - Security: the dock shows track texts as plain text; a website could put HTML (and remote
   `file://` images) into the dock through the track title.
 - No crash when the audio source of the visualizer goes away together with the widget source

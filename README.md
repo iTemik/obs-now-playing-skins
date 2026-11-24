@@ -132,7 +132,7 @@ ctest --test-dir build-tests -C Release --output-on-failure
 
 How to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md). Repository settings:
 [docs/MAINTAINING.md](docs/MAINTAINING.md). Feature list:
-[docs/FEATURES.md](docs/FEATURES.md); pre-release review plan: [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md); AI review: [docs/REVIEW-AI-2026-11-24.md](docs/REVIEW-AI-2026-11-24.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+[docs/FEATURES.md](docs/FEATURES.md); pre-release review plan: [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ### CI
 
