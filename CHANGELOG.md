@@ -4,6 +4,11 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.31.3 — 2026-11-24
+- Fix: the blue palette color (the default) showed the old near-black card in OBS. The plugin leaves
+  the default color out of the overlay URL, and the page did not apply any palette then; now no or an
+  unknown `?palette=` means blue on the skins that use the palette (also own skins on those skins).
+
 ## 0.31.2 — 2026-11-24
 - Classic+ palette gradient in three shades: a lighter shade of the color, then the Classic color
   over the middle half of the card, then the darker shade. Gray and dark no longer look alike.

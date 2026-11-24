@@ -523,8 +523,9 @@
     if (pct('bgy', 0, 100) !== null) root.style.setProperty('--bgy', pct('bgy', 0, 100) + '%');
     if (pct('bgzoom', 100, 400) !== null) root.style.setProperty('--bgzoom', String(pct('bgzoom', 100, 400) / 100));
   }
-  // Color from the palette, for the skins that use it (own colors, when on, still win).
-  if (PALETTE.includes(q.get('palette')) && caps.palette) root.dataset.palette = q.get('palette');
+  // Color from the palette, for the skins that use it (own colors, when on, still win). The plugin
+  // leaves out the default color, blue, so no or an unknown ?palette= means blue.
+  if (caps.palette) root.dataset.palette = PALETTE.includes(q.get('palette')) ? q.get('palette') : 'blue';
 
   const $ = (id) => document.getElementById(id);
   const card = $('card'), cover = $('cover'), bar = $('bar');
