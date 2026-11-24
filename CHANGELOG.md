@@ -6,7 +6,7 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
 This list keeps only the changes you can see or have to act on, grouped into batches.
 
-## 0.29.0 – 0.36.3 — 2026-11-24
+## 0.29.0 – 0.36.4 — 2026-11-24
 - New built-in themes **Neon** and **Outline** (Outline takes the Palette list). A source that used the
   old "Own: Neon" or "Own: Outline" needs Neon or Outline picked again.
 - Palette revised: every color has its own saturated card color; Classic+ is a gradient in three

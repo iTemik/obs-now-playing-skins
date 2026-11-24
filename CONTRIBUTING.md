@@ -48,7 +48,24 @@ ctest --test-dir build-tests -C Release --output-on-failure
 On Linux add `-DNOWPLAYING_SANITIZE=ON` to the first command to run with AddressSanitizer and
 UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test tests/web/overlay.test.mjs`.
 
-The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md).
+The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md). The
+package build makes two archives in `release/`: the `-legacy` one is made by CPack from the install
+rules, the other by `packaging/make-packages.cmake` from the same files. In VS Code (CMake Tools) pick
+the build preset "Windows x64: package". To install straight into OBS in the old layout (OBS closed,
+admin console):
+
+```
+cmake --install build_x64 --config RelWithDebInfo --prefix "C:/Program Files/obs-studio"
+```
+
+On Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, then
+`cmake -S . -B build && cmake --build build`.
+
+CI (GitHub Actions, based on [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate))
+builds for Windows and Ubuntu, runs the tests and the format check and CodeQL on every pull request
+and push to `main`; a tag like `0.1.0` makes a draft release with `SHA256SUMS.txt` and a provenance
+attestation. The HTTP server is [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), vendored
+in `deps/httplib` (version and SHA-256 in its README).
 
 ## Pull request rules
 
