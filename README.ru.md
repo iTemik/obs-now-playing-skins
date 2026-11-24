@@ -71,8 +71,7 @@ Spotify / Яндекс Музыка. В браузер ничего ставит
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
 Новая раскладка: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` и `plugins\obs-now-playing-skins\data\…`.
 
-Инструкции: [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt) (OBS 33+) и
-[`packaging/INSTALL-legacy.ru.txt`](packaging/INSTALL-legacy.ru.txt) (OBS 30–32).
+Инструкция: [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt) (OBS 33+ и OBS 30–32).
 
 ## Как это работает
 

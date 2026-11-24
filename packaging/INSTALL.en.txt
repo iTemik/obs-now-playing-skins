@@ -5,14 +5,19 @@
 Shows viewers the cover, artist and title of the track that is playing.
 Adds a control panel to OBS: previous, play/pause, next.
 
-Requires: Windows 10/11, OBS Studio 33 or newer.
-For OBS 30-32 use the archive with "-legacy" in its name.
+Requires: Windows 10/11, OBS Studio 30 or newer. There are two archives:
+- OBS 33 and newer: the archive without "-legacy" in its name (section A below).
+- OBS 30-32: the archive with "-legacy" in its name (section B below). OBS 33 loads it too but
+  marks it "Legacy" in the Plugin Manager, and from OBS 34 on plugins in C:\Program Files are no
+  longer loaded.
 
 
 INSTALL
 -------
-1. Close OBS.
-2. Copy the obs-now-playing-skins folder from the archive into
+Close OBS first.
+
+A. OBS 33 and newer
+   Copy the obs-now-playing-skins folder from the archive into
        C:\ProgramData\obs-studio\plugins
    (create the plugins folder if it is missing). You get
        C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll
@@ -21,11 +26,16 @@ INSTALL
    Portable OBS: copy the obs-now-playing-skins folder into the plugins folder next to bin, data and
    obs-plugins of the portable OBS (create it if it is missing). Portable OBS does not load
    plugins from ProgramData.
-3. Start OBS. In Tools → Plugin Manager the plugin has no "Legacy" mark.
+   In Tools → Plugin Manager the plugin has no "Legacy" mark.
+   If the plugin was installed in C:\Program Files\obs-studio before, delete the old files there
+   (see section B under "Update and remove").
 
-If the plugin was installed in C:\Program Files\obs-studio before, delete the old files there:
-    obs-plugins\64bit\obs-now-playing-skins.dll
-    data\obs-plugins\obs-now-playing-skins
+B. OBS 30-32 ("-legacy" archive)
+   Copy the obs-plugins and data folders from the archive into the OBS folder
+   (usually C:\Program Files\obs-studio). When asked to merge folders, answer "Yes".
+   Portable OBS: the same, into its folder.
+
+Then start OBS.
 
 
 SETUP
@@ -33,8 +43,8 @@ SETUP
 1. Sources → "+" → "Music: now playing". Put the source above your game capture.
 2. Docks → Music: the control panel (only you see it).
 3. Start music in a browser or in the Spotify / Yandex Music app.
-4. Appearance: double-click the source. Theme (classic, vikings, forest, elven, glass,
-   corporate, police, retrowave, minimal; "+" is the detailed variant), shape (rectangle / square / circle),
+4. Appearance: double-click the source. Theme (classic, minimal, vikings, forest, elven, glass,
+   corporate, police, retrowave, neon, outline; "+" is the detailed variant), shape (rectangle / square / circle),
    background opacity, own colors, background image (remove, fit, move, zoom), own skins:
    .css files in the folder that "Open own skins folder" opens show up in the Theme list
    (_template.css there is a starting point).
@@ -43,17 +53,29 @@ SETUP
 
 UPDATE AND REMOVE
 -----------------
-Update: close OBS and copy the obs-now-playing-skins folder from the new archive over the old one, replacing files.
-Remove: close OBS and delete the folder
-    C:\ProgramData\obs-studio\plugins\obs-now-playing-skins
-(portable OBS: plugins\obs-now-playing-skins in its folder).
-Own skins and settings are kept separately, in the OBS settings folder (plugin_config\obs-now-playing-skins).
+Close OBS first. Own skins and settings are kept separately, in the OBS settings folder
+(plugin_config\obs-now-playing-skins), and stay when you update or remove the plugin.
+
+A. OBS 33 and newer
+   Update: copy the obs-now-playing-skins folder from the new archive over the old one, replacing files.
+   Remove: delete the folder
+       C:\ProgramData\obs-studio\plugins\obs-now-playing-skins
+   (portable OBS: plugins\obs-now-playing-skins in its folder).
+
+B. OBS 30-32
+   Update: copy the new archive over the old files, replacing them.
+   Remove: delete
+       obs-plugins\64bit\obs-now-playing-skins.dll
+       data\obs-plugins\obs-now-playing-skins
+   in the OBS folder. Moving to OBS 33+: remove these files first, then install as in A.
 
 
 IF IT DOES NOT WORK
 -------------------
-- The source is not in the list: check that the file is at
-  C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll and that OBS is 33 or newer.
+- The source is not in the list: check that the DLL is where the install step put it
+  (A: C:\ProgramData\obs-studio\plugins\obs-now-playing-skins\obs-now-playing-skins.dll;
+  B: obs-plugins\64bit\obs-now-playing-skins.dll in the OBS folder) and that the archive matches
+  your OBS version.
 - No track: it has to show in the Windows media pop-up that appears when you press the volume
   keys. If Windows does not show it, the plugin does not see it either.
 - YouTube shows instead of music: see "Player" below.

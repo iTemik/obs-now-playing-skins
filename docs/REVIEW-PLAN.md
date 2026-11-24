@@ -124,7 +124,7 @@ Files: `CMakeLists.txt`, `CMakePresets.json`, `buildspec.json`, `cmake/`, `packa
 - [ ] Pin third-party actions by commit SHA (docs/MAINTAINING.md); least-privilege `permissions:` per job; no secrets in PR jobs.
 - [ ] `buildspec.json`: OBS/obs-deps/Qt versions and SHA-256 hashes; `name`, `displayName`, `version`, `author`, `website` are final (repository URL `iTemik/obs-now-playing-skins`).
 - [ ] Packages: both zips (OBS 33+ layout and legacy layout) contain the DLL, `data/`, both INSTALL guides, `LICENSE`, `THIRD-PARTY-NOTICES.md`; no PDB/debug files unless intended; no build paths leaked into the DLL.
-- [ ] Clean install and uninstall following `packaging/INSTALL*.txt` on OBS 30–32 and 33+; portable OBS.
+- [ ] Clean install and uninstall following `packaging/INSTALL.en.txt` on OBS 30–32 and 33+; portable OBS.
 - [ ] Windows version resource (`cmake/windows/resources/resource.rc.in`): product name, version, copyright.
 - [ ] Optional: Authenticode signing (SmartScreen warnings otherwise).
 
@@ -138,7 +138,7 @@ Files: `CMakeLists.txt`, `CMakePresets.json`, `buildspec.json`, `cmake/`, `packa
 ## 9. Documentation (P1)
 
 - [ ] README.md / README.ru.md: features match the code (see docs/FEATURES.md), screenshots or GIFs of the themes, install table, links valid.
-- [ ] packaging/INSTALL*.en.txt and *.ru.txt match each other and the real package layout.
+- [ ] packaging/INSTALL.en.txt and INSTALL.ru.txt match each other and the real package layout.
 - [ ] SECURITY.md: route list includes `/background`; release verification section is true once 7 is done.
 - [ ] CONTRIBUTING.md, docs/MAINTAINING.md, docs/SKINS.md current.
 - [ ] CHANGELOG.md: readable for users (the first public release may need a summary entry instead of 0.1–0.28 internals).

@@ -74,8 +74,7 @@ marked "Legacy" in the Plugin Manager, and OBS 34 will not load them
 ([obsproject.com/kb/legacy-plugin-locations](https://obsproject.com/kb/legacy-plugin-locations)).
 New layout: `plugins\obs-now-playing-skins\obs-now-playing-skins.dll` and `plugins\obs-now-playing-skins\data\…`.
 
-Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
-[`packaging/INSTALL-legacy.en.txt`](packaging/INSTALL-legacy.en.txt) (OBS 30–32).
+Guide: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+ and OBS 30–32).
 
 ## How it works
 

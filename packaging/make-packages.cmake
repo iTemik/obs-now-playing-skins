@@ -2,9 +2,9 @@
 # Runs inside CPack after the files are staged in the legacy layout
 # (obs-plugins/64bit/<plugin>.dll, data/obs-plugins/<plugin>/...), before the legacy archive is zipped.
 #  1. Writes the new-layout archive (OBS 33+): <plugin>/<plugin>.dll, <plugin>/data/..., install guides.
-#  2. Puts the legacy install guides at the root of the legacy archive.
+#  2. Puts the install guides at the root of the legacy archive (the same guides as in 1: they cover both).
 # Guides: obs-now-playing-skins-INSTALL.txt (English) and obs-now-playing-skins-INSTALL-ru.txt (Russian), named so they
-# are recognizable after extracting into the OBS folder. Sources: packaging/INSTALL[-legacy].{en,ru}.txt.
+# are recognizable after extracting into the OBS folder. Sources: packaging/INSTALL.{en,ru}.txt.
 
 set(_stage "${CPACK_TEMPORARY_INSTALL_DIRECTORY}")
 set(_plugin "${CPACK_NOWPLAYING_PLUGIN}")
@@ -40,5 +40,5 @@ endif()
 file(REMOVE_RECURSE "${_modern}")
 message(STATUS "CPack: - package: ${CPACK_NOWPLAYING_MODERN_ZIP} generated.")
 
-file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL-legacy.en.txt" "${_stage}/obs-now-playing-skins-INSTALL.txt")
-file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL-legacy.ru.txt" "${_stage}/obs-now-playing-skins-INSTALL-ru.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL.en.txt" "${_stage}/obs-now-playing-skins-INSTALL.txt")
+file(COPY_FILE "${CPACK_NOWPLAYING_PACKAGING}/INSTALL.ru.txt" "${_stage}/obs-now-playing-skins-INSTALL-ru.txt")

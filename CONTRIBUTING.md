@@ -9,7 +9,7 @@ stability and safety come first. The rules below keep it that way.
   on the approach before you spend time on it.
 - **Security problems:** never in a public issue or pull request; see [SECURITY.md](SECURITY.md).
 - Code, comments, docs and commit messages are in English. Only the README and the install guides
-  also have Russian versions (`README.ru.md`, `packaging/INSTALL*.ru.txt`): when you change one, update
+  also have Russian versions (`README.ru.md`, `packaging/INSTALL.ru.txt`): when you change one, update
   the other (or ask for help with the translation in the pull request). UI texts live in
   `data/locale/en-US.ini` and `ru-RU.ini`; overlay card texts in the `TEXT` table of `data/web/overlay.js`.
 

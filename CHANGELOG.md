@@ -4,6 +4,11 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.36.2 — 2026-11-24
+- One install guide for both archives: `packaging/INSTALL.en.txt` / `INSTALL.ru.txt` cover OBS 33+
+  (section A) and OBS 30–32 (section B, the "-legacy" archive); the `INSTALL-legacy` guides are gone
+  and both zips ship the same guides. The theme list in the guides now has Neon and Outline.
+
 ## 0.36.1 — 2026-11-24
 - docs/SKINS.md rewritten shorter: make an own skin in three steps, one header table, a few notes,
   then the built-in skin folders.

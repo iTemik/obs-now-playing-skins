@@ -13,7 +13,7 @@ Rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md), vulnerabili
 3. First CI run: make sure the Windows build (`smtc.cpp` has never been built with MSVC in CI yet)
    and the tests are green.
 4. Docs are in English. Only the README (`README.md` / `README.ru.md`, with a language link at the top)
-   and the install guides (`packaging/INSTALL*.en.txt` / `.ru.txt`) have Russian versions; keep both in sync.
+   and the install guides (`packaging/INSTALL.en.txt` / `.ru.txt`) have Russian versions; keep both in sync.
 
 ## GitHub settings
 
