@@ -1,0 +1,24 @@
+/* name: Minimal
+   order: 20
+   palette: yes
+   shapes: no
+   visualizer: no
+   one-line: yes
+   size: 312x42
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* Minimal: one line "Artist - Title" (scrolls when too long), a bit taller than the text, progress as a
+     thin line along the bottom edge (?progress=0 hides it); no cover, label, card animation or detailed variant; colors from
+     the classic palette (?palette=). */
+[data-skin="minimal"] { --radius: 7px; }
+[data-skin="minimal"] body { padding: 6px; }
+[data-skin="minimal"] .card { width: max-content; max-width: min(300px, calc(100vw - 12px)); overflow: hidden;
+    padding: 5px 11px 7px; box-shadow: none; transition: none; transform: none; }
+[data-skin="minimal"] .cover, [data-skin="minimal"] .label, [data-skin="minimal"] .artist,
+  [data-skin="minimal"] .art, [data-skin="minimal"] .ring, [data-skin="minimal"] .viz { display: none !important; }
+[data-skin="minimal"] .meta { position: static; }
+[data-skin="minimal"] .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; margin: 0; border-radius: 0; }
+[data-skin="minimal"] .bar i { border-radius: 0; }
+[data-skin="minimal"] .title { font-size: 15px; font-weight: 600; line-height: 20px; }

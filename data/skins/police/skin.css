@@ -1,0 +1,40 @@
+/* name: Police
+   order: 80
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="police"] .art-police { display: block; }
+
+/* Police: dark blue uniform, light bar on top, checkered band at the bottom */
+[data-skin="police"] { --accent: #5aa2ff; --fg: #f2f6ff; --radius: 10px; --cover-radius: 6px;
+    --font: "Segoe UI", "Arial Narrow", Arial, sans-serif; }
+[data-skin="police"] .fill { background: linear-gradient(160deg, #13284d, #0a1428 70%); }
+[data-skin="police"] .deco { border: 1px solid rgba(160,190,255,.35);
+    background:
+      linear-gradient(90deg, #e3262f 0 50%, #1f6bff 50% 100%) top left / 100% 4px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Crect width='16' height='8' fill='%23f4f6fa'/%3E%3Cpath d='M0 0h4v4H0zM8 0h4v4H8zM4 4h4v4H4zM12 4h4v4h-4z' fill='%231f4fb8'/%3E%3C/svg%3E") bottom left / 16px 8px repeat-x; }
+[data-skin="police"] .card { padding: 16px 16px 20px 12px; box-shadow: -14px -4px 26px -12px rgba(227,38,47,.55), 14px -4px 26px -12px rgba(31,107,255,.6), 0 8px 24px rgba(0,0,0,.5); }
+[data-skin="police"] .label { letter-spacing: .2em; }
+[data-skin="police"] .title { text-transform: uppercase; letter-spacing: .03em; }
+[data-skin="police"] .cover { box-shadow: 0 0 0 2px #f4f6fa, 0 0 0 3px #1f4fb8; }
+[data-skin="police"][data-shape="circle"] .meta::before { box-shadow: inset 0 3px 0 #e3262f, inset 0 -8px 0 -4px #1f6bff; }
+[data-detailed="1"][data-skin="police"] .deco { background-position: top left -999px, bottom left; }
+[data-detailed="1"][data-skin="police"] .card { padding-top: 20px; }
+.art-police .lightbar { left: 0; right: 0; top: 0; height: 8px; display: flex; }
+.art-police .lightbar b { flex: 1; }
+.art-police .lightbar .r { background: linear-gradient(180deg, #ff5a60, #b3121b); animation: flash-r 1.4s ease-in-out infinite; }
+.art-police .lightbar .bl { background: linear-gradient(180deg, #5b9bff, #0f45c2); animation: flash-b 1.4s ease-in-out infinite; }
+.art-police .lightbar i { width: 18%; background: linear-gradient(180deg, #e9edf3, #9aa6b8); }
+.art-police .beam { top: -30%; width: 55%; height: 90%; filter: blur(14px); mix-blend-mode: screen; }
+.art-police .beam.r { left: -10%; background: radial-gradient(closest-side, rgba(255,40,50,.55), transparent); animation: flash-r 1.4s ease-in-out infinite; }
+.art-police .beam.bl { right: -10%; background: radial-gradient(closest-side, rgba(40,110,255,.6), transparent); animation: flash-b 1.4s ease-in-out infinite; }
+@keyframes flash-r { 0%, 45% { opacity: 1; } 55%, 100% { opacity: .25; } }
+@keyframes flash-b { 0%, 45% { opacity: .25; } 55%, 100% { opacity: 1; } }
+.art-police .stripes { inset: 0; opacity: .08; background: repeating-linear-gradient(-45deg, #fff 0 2px, transparent 2px 12px); }
+.art-police .badge { right: 12px; top: 50%; margin-top: -32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+[data-detailed="1"][data-skin="police"] .meta { padding-right: 62px; }
+[data-shape="square"] .art-police .beam, [data-shape="square"] .art-police .stripes { display: none; }
+[data-shape="square"] .art-police .badge { top: 18px; margin-top: 0; }
+[data-viz][data-shape="rect"] .art-police .badge { display: none; }

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Artem
 // Starts the local read-only HTTP server (src/core/http-server.cpp) on 127.0.0.1:8765.
 #include "core/http-server.hpp"
+#include "core/skins.hpp"
 #include "plugin.hpp"
 
 #include <obs-module.h>
@@ -31,9 +32,12 @@ static bool read_module_file(const char *rel, std::string &out)
 
 bool start_server()
 {
-	// Read once: the page is the same for every request until the plugin is loaded again.
+	// Read once, with the built-in skins (load_builtin_skins) put in: the page is the same for
+	// every request until the plugin is loaded again.
 	auto page = std::make_shared<std::string>();
-	if (!read_module_file("web/overlay.html", *page))
+	if (read_module_file("web/overlay.html", *page))
+		*page = compose_overlay(*page, *builtin_skins());
+	else
 		page.reset(); // /overlay answers 500
 	server = std::make_unique<HttpServer>(State::get(), [page](std::string &out) {
 		if (!page)

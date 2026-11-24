@@ -1,0 +1,40 @@
+/* name: Forest
+   order: 40
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="forest"] .art-forest { display: block; }
+
+/* Forest: moss, leaves, soft shapes */
+[data-skin="forest"] { --accent: #b8e27d; --fg: #f1f6e9; --radius: 22px; --cover-radius: 16px;
+    --font: "Trebuchet MS", "Segoe UI", sans-serif; }
+[data-skin="forest"] .fill { background: linear-gradient(135deg, #16301e, #2b5634 60%, #46703c); }
+[data-skin="forest"] .deco { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='110' viewBox='0 0 140 110'%3E%3Cg fill='%23cde8a6'%3E%3Cpath d='M70 108 C60 70 70 35 110 8 C118 48 104 86 70 108Z'/%3E%3Cpath d='M62 108 C40 92 22 70 18 40 C46 50 62 76 62 108Z' opacity='.7'/%3E%3Cpath d='M88 108 C104 96 124 92 138 96 C126 108 104 112 88 108Z' opacity='.55'/%3E%3C/g%3E%3Cg fill='none' stroke='%2316301c' stroke-width='1.4' opacity='.6'%3E%3Cpath d='M72 104 C78 70 90 40 108 14'/%3E%3Cpath d='M60 104 C50 84 36 64 22 46'/%3E%3C/g%3E%3C/svg%3E") right -6px bottom -18px / 120px 94px no-repeat;
+    opacity: .28; }
+[data-skin="forest"] .card { box-shadow: 0 10px 30px rgba(10,30,15,.5); }
+[data-skin="forest"] .label { letter-spacing: .12em; }
+.art-forest .treeline { left: 0; bottom: 0; opacity: .55; }
+.art-forest .fern { right: 4px; bottom: 4px; opacity: .55; }
+.art-forest .shrooms { right: 64px; bottom: 6px; }
+.art-forest .fly { width: 4px; height: 4px; border-radius: 50%; background: #f6f39a; box-shadow: 0 0 8px 3px rgba(246,243,154,.6); animation: fly 4s ease-in-out infinite alternate; }
+.art-forest .f1 { right: 30%; top: 20%; }
+.art-forest .f2 { right: 12%; top: 34%; animation-delay: -1s; }
+.art-forest .f3 { right: 22%; top: 62%; animation-delay: -2s; }
+.art-forest .f4 { right: 6%; top: 16%; animation-delay: -3s; }
+@keyframes fly { from { transform: translate(0, 0); opacity: .35; } to { transform: translate(-8px, -6px); opacity: 1; } }
+[data-skin="forest"] { --panel: #1f3f27; }
+[data-shape="square"] .art .fern, [data-shape="square"] .art .treeline { display: none; }
+/* Forest+ circle: only the fireflies, over the cover */
+[data-detailed="1"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }
+[data-shape="circle"] .art-forest > :not(.fly) { display: none; }
+[data-shape="circle"] .art-forest .fly { width: 5px; height: 5px; box-shadow: 0 0 10px 4px rgba(246,243,154,.65); }
+[data-shape="circle"] .art-forest .f1 { left: 52px; right: auto; top: 46px; }
+[data-shape="circle"] .art-forest .f2 { left: 196px; right: auto; top: 70px; }
+[data-shape="circle"] .art-forest .f3 { left: 70px; right: auto; top: 178px; }
+[data-shape="circle"] .art-forest .f4 { left: 184px; right: auto; top: 196px; }
+[data-viz][data-shape="circle"] .art-forest .f1 { left: 72px; top: 35px; }
+[data-viz][data-shape="circle"] .art-forest .f2 { left: 180px; top: 52px; }
+[data-viz][data-shape="circle"] .art-forest .f3 { left: 85px; top: 133px; }
+[data-viz][data-shape="circle"] .art-forest .f4 { left: 172px; top: 147px; }

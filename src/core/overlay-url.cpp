@@ -14,15 +14,27 @@ namespace nowplaying {
 
 std::string normalize_skin(const std::string &skin)
 {
-	return pick(skin, kSkins, "classic");
+	auto skins = builtin_skins();
+	return find_builtin_skin(*skins, skin) ? skin : "classic";
+}
+
+// The skin, or classic for an unknown one (builtin_skins() always has classic).
+static BuiltinSkin skin_info(const std::string &skin)
+{
+	auto skins = builtin_skins();
+	const BuiltinSkin *s = find_builtin_skin(*skins, skin);
+	if (!s)
+		s = find_builtin_skin(*skins, "classic");
+	BuiltinSkin out;
+	out.id = s->id;
+	out.caps = s->caps;
+	out.one_line = s->one_line;
+	return out;
 }
 
 SkinCaps skin_caps(const std::string &skin)
 {
-	for (size_t i = 0; i < std::size(kSkins); i++)
-		if (skin == kSkins[i])
-			return kSkinCaps[i];
-	return kSkinCaps[0]; // classic
+	return skin_info(skin).caps;
 }
 
 std::string normalize_palette(const std::string &palette)
@@ -105,9 +117,11 @@ std::string overlay_url(const OverlayOptions &o, int port)
 		url += "&align=right";
 	if (o.demo)
 		url += "&demo=1";
-	std::string skin = normalize_skin(o.skin);
-	const SkinCaps caps = skin_caps(skin); // only the parameters the skin uses
-	url += "&skin=" + skin;
+	const BuiltinSkin skin = skin_info(o.skin);
+	const SkinCaps caps = skin.caps; // only the parameters the skin uses
+	url += "&skin=" + skin.id;
+	if (skin.one_line)
+		url += "&line=1";
 	std::string shape = normalize_shape(o.shape);
 	if (shape != "rect" && caps.shape)
 		url += "&shape=" + shape;

@@ -1,23 +1,46 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
 // Tests for data/web/overlay.html with Node's built-in runner (node --test), no npm packages.
-// The page script runs in a vm context with a tiny fake DOM and a fake fetch.
+// The page script runs in a vm context with a tiny fake DOM and a fake fetch. The page is checked
+// as the plugin serves it: with the built-in skins of data/skins/<id>/ put in at its marks
+// (compose_overlay in src/core/skins.cpp, tested there against this same page).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const html = readFileSync(fileURLToPath(new URL('../../data/web/overlay.html', import.meta.url)), 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const repo = (rel) => fileURLToPath(new URL('../../' + rel, import.meta.url));
+const page = readFileSync(repo('data/web/overlay.html'), 'utf8');
+const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+// Built-in skins: folders with skin.css (header "key: value" lines) and art.html for the "+" variant.
+const skinDirs = readdirSync(repo('data/skins')).filter((d) => statSync(repo('data/skins/' + d)).isDirectory());
+const SKIN = Object.fromEntries(skinDirs.map((id) => {
+  const css = readFileSync(repo(`data/skins/${id}/skin.css`), 'utf8');
+  const head = css.match(/^\/\*([\s\S]*?)\*\//)[1];
+  const key = (k) => (head.match(new RegExp('^\\s*' + k + ':\\s*(.*)$', 'm')) || [])[1]?.trim();
+  const yes = (k, def) => (key(k) === undefined ? def : key(k) === 'yes');
+  const art = existsSync(repo(`data/skins/${id}/art.html`)) ? readFileSync(repo(`data/skins/${id}/art.html`), 'utf8') : '';
+  return [id, { id, css, art, order: Number(key('order') ?? 1000), detailed: art !== '', palette: yes('palette', false),
+    shape: yes('shapes', true), viz: yes('visualizer', true), oneLine: yes('one-line', false) }];
+}));
+const SKINS = Object.values(SKIN).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((s) => s.id);
+const DETAILED_SKINS = SKINS.filter((s) => SKIN[s].detailed);
+const html = (() => {
+  const parts = SKINS.map((id) => SKIN[id]).map((s) => {
+    const k = s.art.indexOf('<!-- ring -->');
+    return { css: s.css.trim(), art: (k < 0 ? s.art : s.art.slice(0, k)).trim(), ring: k < 0 ? '' : s.art.slice(k + 13).trim() };
+  });
+  return page.replace('<!-- skin:css -->', '<style>\n' + parts.map((p) => p.css + '\n').join('') + '</style>')
+    .replace('<!-- skin:art -->', parts.filter((p) => p.art).map((p) => p.art).join('\n    '))
+    .replace('<!-- skin:ring -->', parts.map((p) => p.ring).join(''));
+})();
 const header = (name) => readFileSync(fileURLToPath(new URL('../../src/core/' + name, import.meta.url)), 'utf8');
 const overlayHpp = header('overlay-url.hpp');
 // The strings of `constexpr const char *name[] = {...}` in a C++ header.
 const list = (hpp, name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
 // The strings of `const NAME = [...]` in the page script.
 const pageList = (name) => script.match(new RegExp('const ' + name + ' = \\[([^\\]]*)\\]'))[1].match(/'[^']*'/g).map((s) => s.slice(1, -1));
-const SKINS = list(overlayHpp, 'kSkins');
-const DETAILED_SKINS = SKINS.filter((s) => s !== 'minimal'); // minimal has no detailed variant
 
 function el() {
   const classes = new Set();
@@ -76,34 +99,36 @@ const track = (over = {}) => ({
     serviceName: 'Spotify', position: 10, duration: 100, ...over },
 });
 
-test('skin, palette and visualizer lists match the plugin', () => {
-  assert.deepEqual(pageList('SKINS'), SKINS);
+test('palette and visualizer lists match the plugin', () => {
   assert.deepEqual(pageList('PALETTE'), list(overlayHpp, 'kPalette'));
-  assert.deepEqual(pageList('VIZ'), list(header('audio-viz.hpp'), 'kVizStyles'));
+  const viz = list(header('audio-viz.hpp'), 'kVizStyles');
+  assert.deepEqual(pageList('VIZ'), viz);
+  // one entry per style in the STYLES table, each drawn along a line and around the cover
+  const styles = script.match(/const STYLES = \{([\s\S]*?)\n {4}\};/)[1];
+  assert.deepEqual([...styles.matchAll(/^\s*(\w+): \{ line: \w+, circle: \w+ \},$/gm)].map((m) => m[1]), viz);
 });
 
-// kSkinCaps in overlay-url.hpp as { skin: { field: bool } }, fields named as in struct SkinCaps.
-function cppCaps() {
-  const fields = [...overlayHpp.match(/struct SkinCaps \{([^}]*)\}/)[1].matchAll(/bool (\w+);/g)].map((m) => m[1]);
-  const rows = [...overlayHpp.match(/kSkinCaps\[\] = \{([\s\S]*?)\n\};/)[1].matchAll(/\{([^}]*)\}/g)]
-    .map((m) => m[1].split(',').map((v) => v.trim() === 'true'));
-  assert.equal(rows.length, SKINS.length);
-  return Object.fromEntries(SKINS.map((s, i) => [s, Object.fromEntries(fields.map((f, k) => [f, rows[i][k]]))]));
-}
-// The page's CAPS object literal, evaluated on its own.
-const pageCaps = () => vm.runInNewContext('(' + script.match(/const CAPS = (\{[\s\S]*?\n {2}\});/)[1] + ')');
-
-test('skin capabilities match the plugin', () => {
-  const cpp = cppCaps();
-  assert.deepEqual(Object.keys(cpp.classic).sort(), ['detailed', 'palette', 'shape', 'viz']);
-  assert.deepEqual(JSON.parse(JSON.stringify(pageCaps())), cpp);
+test('built-in skins: nine folders, Classic and Minimal first', () => {
+  assert.deepEqual(SKINS, ['classic', 'minimal', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']);
+  assert.deepEqual(SKINS.filter((s) => SKIN[s].palette), ['classic', 'minimal']);
+  assert.deepEqual(SKINS.filter((s) => !SKIN[s].detailed || !SKIN[s].shape || !SKIN[s].viz || SKIN[s].oneLine), ['minimal']);
+  for (const mark of ['<!-- skin:css -->', '<!-- skin:art -->', '<!-- skin:ring -->']) assert.ok(page.includes(mark), mark);
+  assert.ok(!html.includes('<!-- skin:'));
+  // the page itself has no skin rules: they live in the skin folders
+  for (const s of SKINS) assert.ok(!page.includes(`[data-skin="${s}"]`), s);
 });
 
-test('every skin gets exactly the parameters its capabilities allow', async () => {
-  const cpp = cppCaps();
+test('the page applies what the plugin sends (the plugin knows what each skin can do)', async () => {
   for (const skin of SKINS) {
-    const r = await run(`?skin=${skin}&detailed=1&shape=square&palette=red&viz=bars&vizid=2`, track());
-    const c = cpp[skin];
+    const c = SKIN[skin];
+    let q = `?skin=${skin}`;
+    if (c.detailed) q += '&detailed=1';
+    if (c.shape) q += '&shape=square';
+    if (c.palette) q += '&palette=red';
+    if (c.viz) q += '&viz=bars&vizid=2';
+    if (c.oneLine) q += '&line=1';
+    const r = await run(q, track());
+    assert.equal(r.root.dataset.skin, skin);
     assert.equal(r.root.dataset.detailed, c.detailed ? '1' : '0', skin);
     assert.equal(r.root.dataset.shape, c.shape ? 'square' : 'rect', skin);
     assert.equal(r.root.dataset.palette, c.palette ? 'red' : undefined, skin);
@@ -210,7 +235,7 @@ test('known skins are applied, unknown fall back to classic', async () => {
     const { root } = await run('?skin=' + skin, track());
     assert.equal(root.dataset.skin, skin);
   }
-  for (const bad of ['', 'evil"] *{}', 'NORD', '__proto__']) {
+  for (const bad of ['', 'evil"] *{}', 'NORD', '__proto__', '-x', 'a'.repeat(33)]) {
     const { root } = await run('?skin=' + encodeURIComponent(bad), track());
     assert.equal(root.dataset.skin, 'classic', bad);
   }
@@ -275,7 +300,7 @@ test('palette: classic and minimal only, known colors only', async () => {
   r = await run('?skin=classic&palette=blue', track());
   assert.equal(r.root.dataset.palette, 'blue');
   // No palette without ?palette= (own skins) or with an unknown one.
-  for (const q of ['?skin=classic', '?skin=nord&palette=red', '?skin=classic&palette=RED', '?skin=classic&palette=' + encodeURIComponent('red"]')]) {
+  for (const q of ['?skin=classic', '?skin=classic&palette=RED', '?skin=classic&palette=' + encodeURIComponent('red"]')]) {
     r = await run(q, track());
     assert.equal(r.root.dataset.palette, undefined, q);
   }
@@ -293,16 +318,14 @@ test('palette colors match the plugin (dock tiles)', () => {
   });
 });
 
-test('minimal: one line that scrolls when too long, no detailed variant, shape or visualizer', async () => {
-  const r = await run('?skin=minimal&detailed=1&shape=circle&viz=bars&vizid=2', track());
+test('minimal: one line "artist — title" that scrolls when too long', async () => {
+  const r = await run('?skin=minimal&line=1', track());
   assert.equal(r.root.dataset.skin, 'minimal');
-  assert.equal(r.root.dataset.detailed, '0');
-  assert.equal(r.root.dataset.shape, 'rect');
-  assert.equal(r.root.dataset.viz, undefined);
-  assert.equal(r.sources.length, 0);
   assert.equal(r.els.title.firstElementChild.textContent, 'Band \u2014 Song');
-  const noArtist = await run('?skin=minimal', track({ artist: '' }));
+  const noArtist = await run('?skin=minimal&line=1', track({ artist: '' }));
   assert.equal(noArtist.els.title.firstElementChild.textContent, 'Song');
+  const twoLines = await run('?skin=minimal', track());
+  assert.equal(twoLines.els.title.firstElementChild.textContent, 'Song');
   assert.ok(html.includes('[data-skin="minimal"] .card {') && html.includes('transition: none'));
 });
 
@@ -366,7 +389,8 @@ test('background image only from the plugin, by numeric id', async () => {
 });
 
 test('CSS loads nothing from other hosts', () => {
-  const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const style = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  assert.ok(style.includes('[data-skin="nord"]')); // the skins' CSS too
   for (const m of style.matchAll(/url\(\s*["']?([^"')]*)/g))
     assert.ok(m[1].startsWith('data:image/svg+xml,'), m[1]);
   assert.ok(!/@import|@font-face/.test(style));

@@ -4,6 +4,23 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.34.0 — 2026-11-24
+- Built-in skins live in folders: `data/skins/<id>/skin.css` and, for the "+" variant, `art.html`.
+  The plugin reads them when it loads, puts them into the overlay page and builds the Theme list from
+  them, so a new skin is a new folder, with no C++ or page changes. What a skin can do (palette,
+  shapes, visualizer, one line, strip size, place in the list) is in the header of its skin.css; the
+  `kSkins` / `kSkinCaps` tables and the page's `SKINS` / `CAPS` are gone. The page draws what the
+  plugin sends (it no longer checks the skin's capabilities itself); minimal's one line is `?line=1`.
+  Skin and theme ids are unchanged, so scene collections keep working. Every skin, shape, detail,
+  visualizer and color combination was checked pixel by pixel against 0.33.0: the cards look the same.
+- The page's shape and visualizer rules start with `:root` (`:root[data-shape="square"] .card`), so
+  the skins, which now come after them, cannot break a shape by accident. An own skin that changes a
+  shape's layout with a plain `[data-shape="square"] .card` needs `:root` in front now (docs/SKINS.md).
+- Police and Retrowave lost a `--panel` color that never applied (the page's default always won).
+- Visualizer styles are one `STYLES` table on the page (style → line and circle drawing) instead of
+  two if-chains; adding a style is two functions and one line.
+- docs/SKINS.md describes built-in skin folders, and how to start an own skin from a built-in one.
+
 ## 0.33.0 — 2026-11-24
 - macOS removed from the build until someone asks for it: it came from obs-plugintemplate and was
   never tested, and the plugin reads the Windows media controls, so a Mac build showed nothing.

@@ -3,11 +3,21 @@
 #include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
 #include "core/text.hpp"
+#include "repo-skins.hpp"
 #include "test.hpp"
 
 #include <iterator>
 
 using namespace nowplaying;
+
+// ids of the built-in skins, in Theme list order (loaded from data/skins in main)
+static std::vector<std::string> skin_ids()
+{
+	std::vector<std::string> ids;
+	for (const BuiltinSkin &s : *builtin_skins())
+		ids.push_back(s.id);
+	return ids;
+}
 
 TEST(defaults)
 {
@@ -82,8 +92,9 @@ TEST(unknown_skin_and_bad_opacity_are_normalized)
 
 TEST(all_skins_are_known)
 {
-	for (const char *s : kSkins)
-		CHECK_EQ(normalize_skin(s), std::string(s));
+	CHECK_EQ(skin_ids().size(), size_t(9));
+	for (const std::string &s : skin_ids())
+		CHECK_EQ(normalize_skin(s), s);
 	CHECK_EQ(normalize_skin(""), std::string("classic"));
 	CHECK_EQ(normalize_skin("NORD"), std::string("classic"));
 }
@@ -164,7 +175,9 @@ TEST(palette_and_minimal_skin)
 	CHECK_EQ(std::size(kPalette), std::size(kPaletteCardsTo));
 	CHECK_EQ(std::size(kPalette), std::size(kPaletteCardsFrom));
 	CHECK_EQ(normalize_palette("evil"), std::string("blue"));
-	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
+	const std::vector<std::string> ids = skin_ids();
+	CHECK_EQ(ids[0], std::string("classic"));
+	CHECK_EQ(ids[1], std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;
 	o.palette = "light"; // unknown: the default color
 	CHECK(overlay_url(o, 8765).find("&palette=blue") != std::string::npos);
@@ -181,7 +194,7 @@ TEST(palette_and_minimal_skin)
 	o.viz = "bars";
 	o.viz_id = 3;
 	std::string u = overlay_url(o, 8765);
-	CHECK(u.find("&skin=minimal") != std::string::npos);
+	CHECK(u.find("&skin=minimal&line=1") != std::string::npos);
 	CHECK(u.find("&palette=mint") != std::string::npos);
 	for (const char *no : {"shape=", "detailed=", "viz="})
 		CHECK(u.find(no) == std::string::npos);
@@ -191,20 +204,20 @@ TEST(palette_and_minimal_skin)
 	CHECK_EQ(theme_id("minimal", true), std::string("minimal"));
 	CHECK(!parse_theme("minimal+").detailed);
 	CHECK_EQ(parse_theme("minimal+").skin, std::string("minimal"));
-	CHECK(kMinimalHeight < shape_size("rect").height && kMinimalWidth < shape_size("rect").width);
+	const BuiltinSkin *m = find_builtin_skin(*builtin_skins(), "minimal");
+	CHECK(m && m->one_line && m->size.width == 312 && m->size.height == 42);
+	CHECK(overlay_url(OverlayOptions{}, 1).find("line=") == std::string::npos);
 }
 
 TEST(skin_caps_table)
 {
-	CHECK_EQ(std::size(kSkinCaps), std::size(kSkins));
 	// minimal: a fixed-size strip with the palette, nothing else
 	const SkinCaps m = skin_caps("minimal");
 	CHECK(!m.detailed && m.palette && !m.shape && !m.viz);
 	const SkinCaps c = skin_caps("classic");
 	CHECK(c.detailed && c.palette && c.shape && c.viz);
 	// every other skin: detailed, shapes and visualizer, its own colors (no palette)
-	for (const char *sk : kSkins) {
-		std::string s = sk;
+	for (const std::string &s : skin_ids()) {
 		if (s == "classic" || s == "minimal")
 			continue;
 		const SkinCaps k = skin_caps(s);
@@ -216,7 +229,7 @@ TEST(skin_caps_table)
 		CHECK(k.detailed == c.detailed && k.palette == c.palette && k.shape == c.shape && k.viz == c.viz);
 	}
 	// the overlay URL sends exactly what the caps allow
-	for (const char *sk : kSkins) {
+	for (const std::string &sk : skin_ids()) {
 		OverlayOptions o;
 		o.skin = sk;
 		o.shape = "square";
@@ -248,10 +261,10 @@ TEST(themes)
 	CHECK_EQ(parse_theme("own:Неон").own_skin, std::string("Неон"));
 	for (const char *bad : {"own:../x", "own:", "own:_template", "own:a\\b"})
 		CHECK(parse_theme(bad).own_skin.empty());
-	for (const char *sk : kSkins)
+	for (const std::string &sk : skin_ids())
 		for (bool d : {false, true}) {
 			Theme r = parse_theme(theme_id(sk, d));
-			CHECK_EQ(r.skin, std::string(sk));
+			CHECK_EQ(r.skin, sk);
 			CHECK_EQ(r.detailed, d && skin_caps(sk).detailed);
 		}
 	CHECK_EQ(theme_id(parse_theme("own:Neon")), std::string("own:Neon"));
@@ -298,5 +311,6 @@ TEST(hex)
 
 int main()
 {
+	load_repo_skins();
 	return run_tests();
 }

@@ -64,6 +64,12 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
 - Listens to an OBS audio source: Desktop Audio by default (works even when muted in the mixer), or
   any source such as Application Audio Capture for music only.
 
+### Built-in skins
+
+- One folder per skin in `data/skins/<id>/`: `skin.css` with a header (name, order, palette, shapes,
+  visualizer, one line, size) and `art.html` for the "+" variant. The plugin reads them at load,
+  puts them into the overlay page and builds the Theme list from them: a new folder is a new skin.
+
 ### Own skins
 
 - Any `.css` file in the user skins folder (OBS plugin_config) or the plugin's `data/skins` shows up

@@ -1,0 +1,22 @@
+/* name: Corporate
+   order: 70
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="corporate"] .art-corporate { display: block; }
+
+/* Corporate: light card, blue stripe, strict font */
+[data-skin="corporate"] { --accent: #0b5bd3; --fg: #18202b; --radius: 8px; --cover-radius: 4px;
+    --font: "Segoe UI", Arial, Helvetica, sans-serif; }
+[data-skin="corporate"] .fill { background: #ffffff; }
+[data-skin="corporate"] .deco { border-left: 5px solid var(--accent); }
+[data-skin="corporate"] .card { padding-left: 17px; box-shadow: 0 4px 18px rgba(16,24,40,.22); }
+[data-skin="corporate"] .title { font-weight: 600; }
+[data-skin="corporate"] .label { letter-spacing: .06em; }
+.art-corporate .grid { inset: 0; }
+.art-corporate .topline { left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #0b5bd3, #7aa7ea); }
+.art-corporate .dots { right: 12px; top: 10px; }
+[data-skin="corporate"] { --panel: #ffffff; }
+[data-skin="corporate"][data-shape="circle"] .meta::before { box-shadow: 0 4px 18px rgba(16,24,40,.22); }

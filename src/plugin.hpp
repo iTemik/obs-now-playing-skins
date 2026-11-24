@@ -8,6 +8,7 @@
 
 namespace nowplaying {
 
+void load_builtin_skins(); // data/skins/<id>/ folders; before start_server and the sources
 bool start_server();
 // False when the port was taken: the sources then show nothing rather than another program's page.
 bool server_running();

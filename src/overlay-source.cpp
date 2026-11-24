@@ -294,6 +294,42 @@ static std::vector<std::string> skin_dirs()
 	return dirs;
 }
 
+// Built-in skins: every folder data/skins/<id>/ of the plugin with a skin.css (and art.html for a
+// detailed variant). Read once, before the server starts and the sources are created; a folder
+// that cannot be used is logged and left out.
+void load_builtin_skins()
+{
+	std::vector<BuiltinSkin> skins;
+	char *dir = obs_module_file("skins");
+	os_dir_t *d = dir ? os_opendir(dir) : nullptr;
+	while (os_dirent *ent = d ? os_readdir(d) : nullptr) {
+		std::string id = ent->d_name;
+		if (!ent->directory || id == "." || id == "..")
+			continue;
+		if (!is_builtin_skin_id(id)) {
+			if (id[0] != '_' && id[0] != '.')
+				obs_log(LOG_WARNING, "skins/%s: not a skin folder name (a-z, 0-9, - and _)",
+					id.c_str());
+			continue;
+		}
+		std::string base = std::string(dir) + "/" + id + "/";
+		std::string css, art;
+		BuiltinSkin s;
+		if (read_file_limited((base + "skin.css").c_str(), kMaxSkinBytes + 3, css) != FileRead::Ok ||
+		    read_file_limited((base + "art.html").c_str(), kMaxSkinBytes + 3, art) == FileRead::TooLarge ||
+		    !make_builtin_skin(id, std::move(css), std::move(art), s)) {
+			obs_log(LOG_WARNING, "skins/%s: skin.css is missing or the skin cannot be used", id.c_str());
+			continue;
+		}
+		skins.push_back(std::move(s));
+	}
+	if (d)
+		os_closedir(d);
+	bfree(dir);
+	obs_log(LOG_INFO, "%zu built-in skins", skins.size());
+	set_builtin_skins(std::move(skins));
+}
+
 static std::string skin_path(const std::string &dir, const std::string &name)
 {
 	return dir + "/" + name + ".css";
@@ -627,6 +663,14 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 	return true;
 }
 
+// Browser source size of a skin without shapes (minimal), from its header.
+static Size strip_size(obs_data_t *s)
+{
+	auto skins = builtin_skins();
+	const BuiltinSkin *b = find_builtin_skin(*skins, resolve_skin(source_theme(s), false).skin);
+	return b && b->size.width > 0 ? b->size : shape_size("rect");
+}
+
 // Picking another shape also picks a fitting source size (only when the shape really changed,
 // so a size the user set by hand is kept when the properties are reopened).
 static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
@@ -648,7 +692,7 @@ static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 		return true;
 	}
 	if (minimal != obs_data_get_bool(s, "last_minimal")) {
-		Size sz = minimal ? Size{kMinimalWidth, kMinimalHeight} : shape_size(source_shape(s), viz);
+		Size sz = minimal ? strip_size(s) : shape_size(source_shape(s), viz);
 		obs_data_set_int(s, "width", sz.width);
 		obs_data_set_int(s, "height", sz.height);
 		obs_data_set_bool(s, "last_minimal", minimal);
@@ -673,19 +717,23 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
-// "Classic", "Classic+", "Vikings", "Vikings+", ..., then the own skins
-// found in the skins folders, "Own: Neon", ... ("+" = detailed: ornaments, art, animation).
+// "Classic", "Classic+", "Vikings", "Vikings+", ... (the built-in skin folders, by `order`), then
+// the own skins found in the skins folders, "Own: Neon", ... ("+" = detailed: ornaments, art,
+// animation). A built-in skin's name is Source.Skin.<id> from the locale files when there is one,
+// otherwise the `name` in its header.
 static void fill_theme_list(obs_property_t *list)
 {
 	obs_property_list_clear(list);
-	for (const char *sk : kSkins)
+	for (const BuiltinSkin &sk : *builtin_skins())
 		for (bool detailed : {false, true}) {
-			if (detailed && !skin_caps(sk).detailed)
+			if (detailed && !sk.caps.detailed)
 				continue;
-			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
+			const char *text = nullptr;
+			std::string name = obs_module_get_string(("Source.Skin." + sk.id).c_str(), &text) ? text
+													  : sk.title;
 			if (detailed)
 				name += "+";
-			obs_property_list_add_string(list, name.c_str(), theme_id(sk, detailed).c_str());
+			obs_property_list_add_string(list, name.c_str(), theme_id(sk.id, detailed).c_str());
 		}
 	for (const auto &[name, meta] : list_skins())
 		obs_property_list_add_string(list,

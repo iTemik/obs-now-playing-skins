@@ -20,6 +20,7 @@ stability and safety come first. The rules below keep it that way.
 | `src/core/` | OBS-independent logic: player state, JSON, HTTP server, audio analysis for the visualizer, helpers. **Unit tested.** |
 | `src/*.cpp` | Glue to OBS (source, dock, settings), Qt, and Windows media sessions (`smtc.cpp`). |
 | `data/web/overlay.html` | The overlay page viewers see. **Tested with Node.** |
+| `data/skins/<id>/` | Built-in skins, one folder each (skin.css with a header, art.html): a new folder is a new skin. See docs/SKINS.md. |
 | `tests/` | Tests: part of the plugin project (`ENABLE_TESTS`, on by default), also builds standalone without OBS/Qt. |
 | `deps/httplib/` | Vendored cpp-httplib, pinned by hash (see its README). |
 

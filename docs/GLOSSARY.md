@@ -10,10 +10,11 @@ One name per thing, in the UI, the docs and the code. Use these words when addin
 | **Hidden players** ("Hide…" in the dock) | Players that Auto never picks. | `State::hidden()`, `is_hidden()`, `set_hidden()` | `settings.json` → `hidden_players` |
 | **Dock** "Music" | The streamer's panel: player choice, track, ⏮ ⏯ ⏭. | `src/dock.cpp` | — |
 | **Source** "Music: now playing" | The OBS source viewers see; it wraps a private Browser Source. | `OverlaySource`, `source_id` (numeric, per source) | OBS scene collection |
-| **Overlay** | The page the source shows, `http://127.0.0.1:8765/overlay`. | `data/web/overlay.html`, `overlay_url()` | — |
+| **Overlay** | The page the source shows, `http://127.0.0.1:8765/overlay`: `data/web/overlay.html` with the built-in skins put in. | `data/web/overlay.html`, `compose_overlay()`, `overlay_url()` | — |
 | **Card** | The visible box on the overlay (cover, text, progress). | `.card` | — |
 | **Theme** | What the "Theme" list picks: a skin plus "detailed" or not, or an own skin. | `struct Theme`, `parse_theme()`, `theme_id()` | source setting `theme`: `nord`, `nord+`, `own:Neon` |
-| **Skin** | A built-in look: classic, minimal, nord (Vikings), forest, fantasy (Elven), glass, corporate, police, retro (Retrowave). | `kSkins`, `?skin=`, `data-skin` | part of `theme` |
+| **Skin** (built-in skin) | A built-in look, one folder `data/skins/<id>/` (skin.css, art.html): classic, minimal, nord (Vikings), forest, fantasy (Elven), glass, corporate, police, retro (Retrowave). | `BuiltinSkin`, `builtin_skins()`, `?skin=`, `data-skin` | part of `theme` |
+| **Skin header** | The `key: value` comment at the top of a skin's CSS: name, order, what the skin can do; for own skins the base. | `SkinMeta`, `parse_skin_meta()` | — |
 | **Detailed** ("+") | The variant of a skin with ornaments, drawings and animation. | `detailed`, `?detailed=1`, `data-detailed="1"` | `+` at the end of `theme` |
 | **Own skin** | A `.css` file in the skins folders, listed as "Own: <name>". | `own_skin`, `own_theme_id()`, `src/core/skins.*` | `theme` = `own:<name>` |
 | **Shape** | rect (Rectangle), square, circle. | `kShapes`, `?shape=`, `data-shape` | source setting `shape` |

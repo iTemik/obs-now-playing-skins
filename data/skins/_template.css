@@ -28,8 +28,10 @@
    by design, for security. File size up to 256 KB.
 
    Attributes on <html> you can select on:
-     data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   - chosen theme
-     data-shape="rect|square|circle"                                  - shape
+     data-skin="classic|minimal|nord|forest|fantasy|glass|corporate|police|retro" - the base: the
+                                                                      built-in skin folders in data/skins
+     data-shape="rect|square|circle"                                  - shape; to change a shape's
+                                                                      layout write :root[data-shape="square"] .card
      data-detailed="0|1"                                              - detailed ("+") variant
      data-palette="red|orange|...|dark"                               - palette color ("palette: yes")
      lang="en|ru"                                                     - card text language

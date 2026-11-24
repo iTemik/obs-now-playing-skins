@@ -1,0 +1,12 @@
+/* name: Classic
+   order: 10
+   palette: yes
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="classic"] .art-classic { display: block; }
+
+.art-classic .glow { left: -20%; top: -60%; width: 70%; height: 220%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); }
+.art-classic .waves { right: 0; top: 0; height: 100%; width: 46%; fill: none; stroke: var(--accent); }

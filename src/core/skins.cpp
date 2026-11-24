@@ -5,7 +5,9 @@
 #include "overlay-url.hpp"
 #include "text.hpp"
 
+#include <algorithm>
 #include <cctype>
+#include <mutex>
 
 namespace nowplaying {
 
@@ -57,6 +59,29 @@ static std::string trim(const std::string &s)
 	return s.substr(a, b - a);
 }
 
+static bool is_yes(const std::string &value)
+{
+	std::string v = ascii_lower(value);
+	return v == "yes" || v == "true" || v == "on";
+}
+
+// A decimal number in [lo, hi], digits only.
+static bool parse_int(const std::string &s, int lo, int hi, int &out)
+{
+	if (s.empty() || s.size() > 6)
+		return false;
+	int n = 0;
+	for (char c : s) {
+		if (c < '0' || c > '9')
+			return false;
+		n = n * 10 + (c - '0');
+	}
+	if (n < lo || n > hi)
+		return false;
+	out = n;
+	return true;
+}
+
 SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 {
 	SkinMeta m;
@@ -92,8 +117,23 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 			m.base = t.skin;
 			m.detailed = t.detailed;
 		} else if (key == "palette") {
-			std::string v = ascii_lower(value);
-			m.palette = v == "yes" || v == "true" || v == "on";
+			m.palette = is_yes(value);
+		} else if (key == "shapes") {
+			m.shapes = is_yes(value);
+		} else if (key == "visualizer") {
+			m.viz = is_yes(value);
+		} else if (key == "one-line") {
+			m.one_line = is_yes(value);
+		} else if (key == "order") {
+			int n = 0;
+			if (parse_int(value, 0, 100000, n))
+				m.order = n;
+		} else if (key == "size") {
+			size_t x = ascii_lower(value).find('x');
+			int w = 0, h = 0;
+			if (x != std::string::npos && parse_int(trim(value.substr(0, x)), 50, 4096, w) &&
+			    parse_int(trim(value.substr(x + 1)), 20, 2160, h))
+				m.size = {w, h};
 		}
 	}
 	return m;
@@ -106,6 +146,125 @@ bool clean_skin_css(std::string &css)
 	if (css.empty() || css.size() > kMaxSkinBytes)
 		return false;
 	return css.find('\0') == std::string::npos;
+}
+
+bool is_builtin_skin_id(const std::string &id)
+{
+	if (id.empty() || id.size() > 32)
+		return false;
+	for (size_t i = 0; i < id.size(); i++) {
+		char c = id[i];
+		bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (i > 0 && (c == '-' || c == '_'));
+		if (!ok)
+			return false;
+	}
+	return true;
+}
+
+static bool contains_nocase(const std::string &text, const char *needle)
+{
+	return ascii_lower(text).find(needle) != std::string::npos;
+}
+
+bool make_builtin_skin(const std::string &id, std::string css, std::string art, BuiltinSkin &out)
+{
+	if (!is_builtin_skin_id(id) || !clean_skin_css(css))
+		return false;
+	// The files go into the page as they are: they must not end the <style> or bring a script.
+	// Nor a mark of compose_overlay.
+	if (contains_nocase(css, "</style") || contains_nocase(art, "<script") || contains_nocase(art, "<style") ||
+	    contains_nocase(css + art, "<!-- skin:"))
+		return false;
+	if (!art.empty() && !clean_skin_css(art))
+		return false;
+	// the header is parsed without a base: a built-in skin is drawn on its own
+	SkinMeta meta = parse_skin_meta(css, id);
+	out = BuiltinSkin{};
+	out.id = id;
+	out.title = meta.title;
+	out.order = meta.order;
+	out.caps = {!art.empty(), meta.palette, meta.shapes, meta.viz};
+	out.one_line = meta.one_line;
+	out.size = meta.size;
+	if (!meta.shapes && out.size.width == 0)
+		out.size = shape_size("rect"); // a strip without a size gets the card's
+	const std::string mark = "<!-- ring -->";
+	size_t ring = art.find(mark);
+	out.art = art.substr(0, ring);
+	if (ring != std::string::npos)
+		out.ring = art.substr(ring + mark.size());
+	out.css = std::move(css);
+	return true;
+}
+
+static std::mutex skins_mutex;
+static std::shared_ptr<const std::vector<BuiltinSkin>> skins_now;
+
+static std::shared_ptr<const std::vector<BuiltinSkin>> with_classic(std::vector<BuiltinSkin> skins)
+{
+	if (!find_builtin_skin(skins, "classic")) {
+		BuiltinSkin classic;
+		classic.id = classic.title = "classic";
+		classic.order = 0;
+		classic.caps = {false, true, true, true};
+		skins.push_back(std::move(classic));
+	}
+	std::sort(skins.begin(), skins.end(), [](const BuiltinSkin &a, const BuiltinSkin &b) {
+		return a.order != b.order ? a.order < b.order : a.id < b.id;
+	});
+	// one skin per id: the first after sorting
+	skins.erase(std::unique(skins.begin(), skins.end(),
+				[](const BuiltinSkin &a, const BuiltinSkin &b) { return a.id == b.id; }),
+		    skins.end());
+	return std::make_shared<const std::vector<BuiltinSkin>>(std::move(skins));
+}
+
+void set_builtin_skins(std::vector<BuiltinSkin> skins)
+{
+	auto now = with_classic(std::move(skins));
+	std::lock_guard<std::mutex> lock(skins_mutex);
+	skins_now = std::move(now);
+}
+
+std::shared_ptr<const std::vector<BuiltinSkin>> builtin_skins()
+{
+	std::lock_guard<std::mutex> lock(skins_mutex);
+	if (!skins_now)
+		skins_now = with_classic({});
+	return skins_now;
+}
+
+const BuiltinSkin *find_builtin_skin(const std::vector<BuiltinSkin> &skins, const std::string &id)
+{
+	for (const BuiltinSkin &s : skins)
+		if (s.id == id)
+			return &s;
+	return nullptr;
+}
+
+static void replace_mark(std::string &page, const std::string &mark, const std::string &with)
+{
+	size_t at = page.find(mark);
+	if (at != std::string::npos)
+		page.replace(at, mark.size(), with);
+}
+
+std::string compose_overlay(const std::string &page, const std::vector<BuiltinSkin> &skins)
+{
+	std::string css = "<style>\n", art, ring;
+	for (const BuiltinSkin &s : skins) {
+		if (!trim(s.css).empty())
+			css += trim(s.css) + "\n";
+		if (!trim(s.art).empty())
+			art += (art.empty() ? "" : "\n    ") + trim(s.art);
+		ring += trim(s.ring);
+	}
+	css += "</style>";
+	std::string out = page;
+	replace_mark(out, "<!-- skin:css -->", css);
+	replace_mark(out, "<!-- skin:art -->", art);
+	replace_mark(out, "<!-- skin:ring -->", ring);
+	return out;
 }
 
 } // namespace nowplaying

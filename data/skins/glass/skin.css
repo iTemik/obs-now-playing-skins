@@ -1,0 +1,25 @@
+/* name: Glass
+   order: 60
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="glass"] .art-glass { display: block; }
+
+/* Glass: blur of what is under the card, a highlight and a thin light border */
+[data-skin="glass"] { --accent: #a6e0ff; --fg: #ffffff; --radius: 22px; --cover-radius: 14px; }
+[data-skin="glass"] .card { backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+[data-skin="glass"] .fill { background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.12)); }
+[data-skin="glass"] .deco { border: 1px solid rgba(255,255,255,.45);
+    background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%); }
+[data-skin="glass"] .title, [data-skin="glass"] .artist { text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.art-glass .streak { top: -40%; width: 26px; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: rotate(24deg); }
+.art-glass .s1 { left: 58%; }
+.art-glass .s2 { left: 70%; width: 10px; opacity: .7; }
+.art-glass .drops { inset: 0; }
+[data-skin="glass"] { --panel: rgba(40, 55, 80, .55); }
+[data-shape="square"] .art .drops { display: none; }
+[data-skin="glass"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+[data-shape="circle"][data-skin="glass"] .card { backdrop-filter: none; }
+[data-shape="circle"][data-skin="glass"] .meta::before { backdrop-filter: blur(18px) saturate(1.6); }

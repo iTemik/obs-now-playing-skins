@@ -31,6 +31,7 @@ MODULE_EXPORT const char *obs_module_description(void)
 bool obs_module_load(void)
 {
 	nowplaying::load_settings();
+	nowplaying::load_builtin_skins();
 	nowplaying::start_server();
 	nowplaying::start_system_media();
 	nowplaying::register_overlay_source();

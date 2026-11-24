@@ -26,8 +26,8 @@ In the properties of the "Music: now playing" source:
 - **Theme:** Classic, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave. Each has a
   detailed variant marked "+" (Classic+, Vikings+…): planks, knotwork, runes and a shield with
   axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
-  ornaments and animation for the others. Themes are CSS and SVG drawn in code in
-  `data/web/overlay.html`, with no third-party fonts or images.
+  ornaments and animation for the others. Themes are CSS and SVG drawn in code, one folder per
+  theme in `data/skins/` (a new folder is a new theme), with no third-party fonts or images.
 - **Minimal** theme (right after Classic in the list): one short line "Artist — Title" that scrolls
   when it does not fit, a bit taller than the text, progress as a thin line along the bottom edge. No
   cover, "+" variant, shape or visualizer; colors from the classic palette.
@@ -42,7 +42,7 @@ In the properties of the "Music: now playing" source:
   silver, gray, dark. Gold, light yellow, mint and silver are light cards with dark text. Classic and
   Minimal use one flat color; Classic+ uses a gradient (teal into navy, blue into indigo).
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
-  edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
+  change the plugin. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the examples `data/skins/neon.css` (own colors) and `data/skins/outline.css` (colored by the
   Palette list, `palette: yes` in its header).
 - **Audio visualizer** (on/off), moving to the sound, in five styles: spectrum bars (bass, mids,
@@ -87,7 +87,7 @@ Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
   choice and the hidden list are stored in `settings.json` in the plugin's settings folder.
 - A browser gives Windows only one tab with media, so keep YouTube and music in different browsers.
 - The source wraps the built-in OBS Browser Source showing `http://127.0.0.1:8765/overlay`.
-  The look is defined in `data/web/overlay.html`.
+  The look is defined in `data/web/overlay.html` (the card) and `data/skins/` (the themes).
 
 ## Build
 

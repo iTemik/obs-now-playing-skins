@@ -34,6 +34,8 @@ add_library(
   ${ROOT}/src/core/state.cpp
 )
 target_include_directories(nowplaying_core PUBLIC "${ROOT}/src")
+# tests/repo-skins.hpp reads the built-in skins of this repository
+target_compile_definitions(nowplaying_core PUBLIC NOWPLAYING_SOURCE_DIR="${ROOT}")
 target_include_directories(nowplaying_core SYSTEM PUBLIC "${ROOT}/deps/httplib")
 find_package(Threads REQUIRED)
 target_link_libraries(nowplaying_core PUBLIC Threads::Threads)

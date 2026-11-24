@@ -7,7 +7,7 @@
 
 namespace nowplaying {
 
-// `value` if it is one of `list` (an array of C strings, e.g. kSkins), otherwise `fallback`.
+// `value` if it is one of `list` (an array of C strings, e.g. kShapes), otherwise `fallback`.
 template<class List> std::string pick(const std::string &value, const List &list, const char *fallback)
 {
 	for (const char *item : list)

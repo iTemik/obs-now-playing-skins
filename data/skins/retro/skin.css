@@ -1,0 +1,54 @@
+/* name: Retrowave
+   order: 90
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
+
+/* The detailed variant shows this skin's art (art.html) */
+[data-detailed="1"][data-skin="retro"] .art-retro { display: block; }
+
+/* Retrowave / synthwave / outrun: sunset, neon grid, chrome text */
+[data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --radius: 6px; --cover-radius: 4px;
+    --font: "Segoe UI", "Bahnschrift", "Arial", sans-serif; }
+[data-skin="retro"] .fill { background:
+      linear-gradient(180deg, transparent 62%, rgba(255, 60, 172, .35) 62.5%, transparent 64%),
+      repeating-linear-gradient(90deg, transparent 0 23px, rgba(255, 60, 172, .28) 23px 24px) bottom / 100% 36% no-repeat,
+      linear-gradient(180deg, #120428 0%, #2b0b4f 45%, #6a1466 78%, #b3246f 100%); }
+[data-skin="retro"] .deco { border: 1.5px solid #ff3cac;
+    box-shadow: 0 0 8px rgba(255, 60, 172, .8), 0 0 22px rgba(255, 60, 172, .35), inset 0 0 10px rgba(45, 226, 255, .25); }
+[data-skin="retro"] .card { box-shadow: 0 10px 30px rgba(20, 0, 40, .6); }
+[data-skin="retro"] .label { letter-spacing: .3em; color: #2de2ff; text-shadow: 0 0 6px #2de2ff, 0 0 14px rgba(45, 226, 255, .6); }
+[data-skin="retro"] .title { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
+    filter: drop-shadow(0 0 4px rgba(255, 60, 172, .9)); }
+[data-skin="retro"] .title span { background: linear-gradient(180deg, #ffffff 0%, #ffe2fb 42%, #ff9bd9 50%, #ffd36b 58%, #ff7a3d 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-skin="retro"] .artist { color: #ffc4f0; text-shadow: 0 1px 3px #12031f, 0 0 6px #12031f; }
+[data-skin="retro"] .cover { box-shadow: 0 0 0 1.5px #2de2ff, 0 0 12px rgba(45, 226, 255, .7); }
+[data-skin="retro"] .bar { border-radius: 0; }
+[data-skin="retro"] .bar i { border-radius: 0; background: linear-gradient(90deg, #2de2ff, #ff3cac 60%, #ffd36b); box-shadow: 0 0 8px #ff3cac; }
+[data-skin="retro"][data-shape="circle"] .ring { box-shadow: 0 0 0 2px #ff3cac, 0 0 26px rgba(255, 60, 172, .75), 0 0 60px rgba(45, 226, 255, .25); }
+[data-skin="retro"][data-shape="circle"] .meta::before { background: linear-gradient(180deg, #2b0b4f, #6a1466); box-shadow: inset 0 0 0 1.5px #ff3cac, 0 0 16px rgba(255, 60, 172, .55); }
+[data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
+[data-detailed="1"][data-skin="retro"] .fill { background: linear-gradient(180deg, #0d0322 0%, #24093f 40%, #5a1160 70%, #a51f6c 100%); }
+.art-retro .stars { inset: 0 0 40% 0; opacity: .9; }
+.art-retro .sun { right: 34px; bottom: 30%; width: 84px; height: 84px; border-radius: 50%;
+    background: linear-gradient(180deg, #ffe66b 0%, #ffae42 35%, #ff4f8b 70%, #c2238f 100%);
+    box-shadow: 0 0 24px rgba(255, 120, 120, .65), 0 0 60px rgba(255, 60, 172, .35);
+    -webkit-mask: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 68%, #000 68% 75%, transparent 75% 83%, #000 83% 88%, transparent 88%);
+    mask: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 68%, #000 68% 75%, transparent 75% 83%, #000 83% 88%, transparent 88%); }
+.art-retro .hills { left: 0; right: 0; bottom: 30%; width: 100%; height: 34px; }
+.art-retro .floor { left: -50%; right: -50%; bottom: 0; height: 30%; overflow: hidden;
+    background: linear-gradient(180deg, #2a0a46, #120326); }
+.art-retro .floor i { position: absolute; left: 0; right: 0; top: 0; height: 300%; transform-origin: 50% 0;
+    transform: perspective(60px) rotateX(58deg);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 22px, #ff3cac 22px 23.5px),
+      repeating-linear-gradient(180deg, transparent 0 16px, #ff3cac 16px 17.5px);
+    filter: drop-shadow(0 0 3px #ff3cac); animation: grid-run 1.6s linear infinite; }
+@keyframes grid-run { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 17.5px; } }
+.art-retro .horizon { left: 0; right: 0; bottom: 30%; height: 2px; background: #ff9be4; box-shadow: 0 0 10px #ff3cac, 0 0 20px #ff3cac; }
+.art-retro .scan { inset: 0; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+[data-detailed="1"][data-skin="retro"] .card { min-height: 124px; }
+[data-detailed="1"][data-skin="retro"] .meta { padding-right: 112px; }
+[data-shape="square"] .art-retro .sun { top: 22px; bottom: auto; right: 20px; width: 64px; height: 64px; }
+[data-shape="square"] .art-retro .hills, [data-shape="square"] .art-retro .horizon, [data-shape="square"] .art-retro .floor, [data-shape="square"] .art-retro .stars { display: none; }

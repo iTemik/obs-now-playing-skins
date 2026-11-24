@@ -7,36 +7,17 @@
 
 namespace nowplaying {
 
-// Built-in skins of the overlay card (CSS in data/web/overlay.html).
-// "minimal" is a one-line strip: no cover, no detailed variant, no shape or visualizer.
-// Order of the Theme list: Classic, Classic+, Minimal, Vikings, ...
-constexpr const char *kSkins[] = {"classic", "minimal", "nord", "forest", "fantasy", "glass", "corporate", "police",
-				  "retro"};
 // What a skin can do; the source properties show only the settings that have an effect, and the
-// overlay URL sends only these parameters. Must match CAPS in overlay.html (checked by the page tests).
+// overlay URL sends only these parameters. Built-in skins state it in their skin.css header
+// (skins.hpp, BuiltinSkin); detailed = the skin folder has art.html.
 struct SkinCaps {
 	bool detailed; // has a detailed ("+") variant
 	bool palette;  // uses the palette (?palette=)
-	bool shape;    // can be a square or circle; without it the skin is a fixed-size strip (kMinimalWidth/Height)
+	bool shape;    // can be a square or circle; without it the skin is a fixed-size strip (BuiltinSkin::size)
 	bool viz;      // can show the visualizer
 };
-// Same order as kSkins.
-constexpr SkinCaps kSkinCaps[] = {
-	{true, true, true, true},    // classic
-	{false, true, false, false}, // minimal
-	{true, false, true, true},   // nord
-	{true, false, true, true},   // forest
-	{true, false, true, true},   // fantasy
-	{true, false, true, true},   // glass
-	{true, false, true, true},   // corporate
-	{true, false, true, true},   // police
-	{true, false, true, true},   // retro
-};
-static_assert(sizeof(kSkinCaps) / sizeof(kSkinCaps[0]) == sizeof(kSkins) / sizeof(kSkins[0]), "one SkinCaps per skin");
-// Capabilities of a skin; an unknown skin is drawn as classic and gets classic's.
+// Capabilities of a built-in skin; an unknown skin is drawn as classic and gets classic's.
 SkinCaps skin_caps(const std::string &skin); // by value: 4 bools
-// Browser source size of a skin without shapes (minimal: a one-line strip).
-constexpr int kMinimalWidth = 312, kMinimalHeight = 42;
 
 // Palette of the classic and minimal skins (?palette=), by hue: warm, green, cool, then the neutrals.
 constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
@@ -78,7 +59,7 @@ std::string theme_id(const std::string &skin, bool detailed);
 std::string own_theme_id(const std::string &own_skin);
 std::string theme_id(const Theme &s);
 
-// Returns `skin` if it is one of kSkins, otherwise "classic".
+// Returns `skin` if it is a built-in skin (builtin_skins() in skins.hpp), otherwise "classic".
 std::string normalize_skin(const std::string &skin);
 
 struct OverlayOptions {
