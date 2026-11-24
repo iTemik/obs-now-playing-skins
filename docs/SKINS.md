@@ -27,18 +27,24 @@ file name without `.css` is up to 64 bytes, without `/ \ : + * ? " < > |`.
 A comment at the very start of the file sets the name and the base:
 
 ```css
-/* name: Neon
-   base: classic */
+/* name: My skin
+   base: classic
+   palette: yes */
 ```
 
 - `name`: the name in the list (the file name by default);
 - `base`: the built-in theme the skin is drawn over: `classic`, `nord`, `forest`, `fantasy`, `glass`,
   `corporate`, `police`, `retro` or `minimal` (`classic` by default); with "+" at the end (`nord+`) it is
   drawn over the detailed variant (`minimal` has none). You can take a theme and change only the colors.
+- `palette`: `yes` lets the **Palette** list color the skin (only with base `classic` or `minimal`).
+  Leave the colors to the palette then: do not set `--accent` or `--fg`, and use `var(--accent)`,
+  `var(--fg)`, `var(--palette-card)` (the card color) and `var(--palette-card-from)` /
+  `var(--palette-card-to)` (the Classic+ gradient ends); `[data-palette="red"]` selects one color.
+  Without it (the default) the skin keeps its own colors and the Palette list is hidden.
 
 The source properties follow the base: a skin on `minimal` is one line like the built-in minimal (no
 Shape or visualizer settings, the source gets the minimal size when you pick it). The **Palette**
-list is not shown for own skins: a skin sets its own colors (and "Own colors" still works on top).
+list is shown only for skins with `palette: yes`; "Own colors" works on top of any skin.
 
 The card's classes, attributes and variables are described in `data/skins/_template.css`.
 

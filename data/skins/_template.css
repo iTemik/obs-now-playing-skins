@@ -17,6 +17,11 @@
              glass | corporate | police | retro | minimal; with "+" at the end (nord+) - over the
              detailed variant (minimal has none).
              You can take a theme as the base and change only the colors.
+     palette: yes - the Palette list in the source properties colors the skin (base classic or
+             minimal only). Then leave the colors to the palette: do not set --accent or --fg below,
+             and use var(--accent), var(--fg), var(--palette-card) (the card color),
+             var(--palette-card-from) and var(--palette-card-to) (Classic+ gradient ends).
+             Without it the skin keeps its own colors and the Palette list is hidden.
 
    Allowed: any CSS, images only as data: URIs (url("data:image/svg+xml,...") or base64),
    only fonts installed on the system. External links (http://, https://) are not loaded by the page,
@@ -26,6 +31,7 @@
      data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   - chosen theme
      data-shape="rect|square|circle"                                  - shape
      data-detailed="0|1"                                              - detailed ("+") variant
+     data-palette="red|orange|...|dark"                               - palette color ("palette: yes")
      lang="en|ru"                                                     - card text language
    Classes on <body>: .custom (own colors on), .has-bgimg (background image set),
      .noprogress (no progress bar), .right (aligned right).

@@ -91,6 +91,9 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 			Theme t = parse_theme(value);
 			m.base = t.skin;
 			m.detailed = t.detailed;
+		} else if (key == "palette") {
+			std::string v = ascii_lower(value);
+			m.palette = v == "yes" || v == "true" || v == "on";
 		}
 	}
 	return m;

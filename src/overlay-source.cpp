@@ -57,6 +57,7 @@ struct OverlaySource {
 	// skin is drawn on top of.
 	std::string skin = "classic";
 	bool detailed = false;
+	bool palette = true; // the palette applies (see ResolvedSkin)
 
 	// Audio visualizer. The analyzer lives as long as the source (the audio callback uses it);
 	// it is in AudioRegistry only while the visualizer is on.
@@ -357,6 +358,9 @@ static std::map<std::string, SkinMeta> list_skins()
 struct ResolvedSkin {
 	std::string skin = "classic";
 	bool detailed = false;
+	// The palette applies: the skin has it (classic, minimal), and an own skin asks for it with
+	// "palette: yes" (other own skins set their own colors).
+	bool palette = true;
 	std::string css; // own skin only
 };
 
@@ -366,8 +370,10 @@ static ResolvedSkin resolve_skin(const Theme &th, bool log_missing)
 	if (th.own_skin.empty()) {
 		r.skin = th.skin;
 		r.detailed = th.detailed;
+		r.palette = skin_caps(r.skin).palette;
 		return r;
 	}
+	r.palette = false;
 	std::string css;
 	if (!read_skin(th.own_skin, css)) {
 		if (log_missing)
@@ -377,6 +383,7 @@ static ResolvedSkin resolve_skin(const Theme &th, bool log_missing)
 	SkinMeta meta = parse_skin_meta(css, th.own_skin);
 	r.skin = meta.base;
 	r.detailed = meta.detailed;
+	r.palette = meta.palette && skin_caps(r.skin).palette;
 	r.css = std::move(css);
 	return r;
 }
@@ -386,6 +393,7 @@ static void update_skin_css(OverlaySource *ctx, const Theme &th)
 	ResolvedSkin r = resolve_skin(th, true);
 	ctx->skin = std::move(r.skin);
 	ctx->detailed = r.detailed;
+	ctx->palette = r.palette;
 	ctx->skin_css = std::move(r.css);
 }
 
@@ -421,8 +429,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.background_abgr = (uint32_t)obs_data_get_int(s, "bg_color");
 	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
 	o.opacity = (int)obs_data_get_int(s, "opacity");
-	// Own skins set their own colors, so the palette is not applied to them.
-	o.palette = source_theme(s).own_skin.empty() ? obs_data_get_string(s, "palette") : "";
+	o.palette = ctx->palette ? obs_data_get_string(s, "palette") : ""; // set by update_skin_css
 	o.lang = obs_get_locale() ? obs_get_locale() : "";
 	if (obs_data_get_bool(s, "viz")) {
 		o.viz = obs_data_get_string(s, "viz_style");
@@ -583,12 +590,11 @@ static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
-// The Palette list only where the palette applies: classic and minimal, not own skins (they set
-// their own colors) and not with own colors (they replace the accent, card and text the palette sets).
+// The Palette list only where the palette applies (ResolvedSkin::palette), and not with own colors
+// (they replace the accent, card and text the palette sets).
 static void update_palette_visible(obs_properties_t *p, obs_data_t *s)
 {
-	bool visible = source_caps(s).palette && source_theme(s).own_skin.empty() &&
-		       !obs_data_get_bool(s, "custom_colors");
+	bool visible = resolve_skin(source_theme(s), false).palette && !obs_data_get_bool(s, "custom_colors");
 	obs_property_set_visible(obs_properties_get(p, "palette"), visible);
 }
 
@@ -626,7 +632,7 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	// Only the settings the skin (for an own skin: its base) uses: the palette belongs to classic
-	// and minimal (hidden for own skins and with own colors); minimal is one line, no shape or visualizer.
+	// and minimal (own skins only with "palette: yes"; hidden with own colors); minimal is one line, no shape or visualizer.
 	const SkinCaps caps = source_caps(s);
 	update_palette_visible(p, s);
 	obs_property_set_visible(obs_properties_get(p, "shape"), caps.shape);

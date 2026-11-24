@@ -53,6 +53,12 @@ TEST(meta)
 		CHECK_EQ(m.base, std::string("classic"));
 		CHECK(!m.detailed);
 	}
+	CHECK(!m.palette);
+	m = parse_skin_meta("/* base: minimal\n   palette: Yes */", "x");
+	CHECK(m.palette);
+	CHECK_EQ(m.base, std::string("minimal"));
+	for (const char *off : {"/* palette: no */", "/* palette: */", "/* palette: yess */", ".a{} /* palette: yes */"})
+		CHECK(!parse_skin_meta(off, "x").palette);
 	m = parse_skin_meta("/* base: */", "x");
 	CHECK_EQ(m.base, std::string("classic"));
 	m = parse_skin_meta("/* base: nord+ */", "x");

@@ -23,11 +23,13 @@ std::string skin_name_from_file(const std::string &file_name);
 //   /* name: Neon
 //      base: classic */
 // `name` is shown in the theme list (default: the file name), `base` is the built-in skin
-// it is drawn on top of (default: classic).
+// it is drawn on top of (default: classic). `palette: yes` lets the Palette list color the skin
+// (only on a base that has the palette: classic or minimal).
 struct SkinMeta {
 	std::string title;
 	std::string base = "classic";
 	bool detailed = false; // "base: nord+" draws on the detailed variant
+	bool palette = false;  // "palette: yes"
 };
 SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name);
 

@@ -43,7 +43,8 @@ In the properties of the "Music: now playing" source:
   Minimal use one flat color; Classic+ uses a gradient (teal into navy, blue into indigo).
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
-  the example `data/skins/neon.css`.
+  the examples `data/skins/neon.css` (own colors) and `data/skins/outline.css` (colored by the
+  Palette list, `palette: yes` in its header).
 - **Audio visualizer** (on/off), moving to the sound, in five styles: spectrum bars (bass, mids,
   highs), mirrored bars (growing up and down from a center line), an LED matrix (columns of square
   cells lit from the bottom, green to yellow to red), a waveform line (pulse) and fire waves (three smooth glowing layers,

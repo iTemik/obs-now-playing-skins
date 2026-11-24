@@ -4,6 +4,13 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.32.0 — 2026-11-24
+- Own skins can use the palette: `palette: yes` in the skin header (base `classic` or `minimal`)
+  shows the Palette list for the skin and colors it; the skin then uses `var(--accent)`, `var(--fg)`,
+  `var(--palette-card)`, `var(--palette-card-from)` and `var(--palette-card-to)`. Without it a skin
+  keeps its own colors, as in 0.31.5.
+- New example skin `outline.css`: a frame and round cover colored by the palette.
+
 ## 0.31.5 — 2026-11-24
 - Own skins no longer get the palette, and the Palette list is hidden for them: a skin sets its own
   colors, so the palette either did nothing (Neon) or mixed with the skin's colors. This takes back

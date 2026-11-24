@@ -1,0 +1,23 @@
+/* name: Outline (palette example)
+   base: classic
+   palette: yes
+
+   Example of a skin colored by the Palette list: it sets no colors of its own, only the shape of
+   the card, and uses the palette variables. See _template.css and docs/SKINS.md. */
+
+:root, [data-skin] {
+  --radius: 22px;
+  --cover-radius: 50%;
+}
+
+/* A frame and a soft glow in the palette's accent color, over the palette's card color. */
+.deco {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 10px var(--accent), inset 0 0 0 4px var(--palette-card-to);
+}
+.cover { box-shadow: 0 0 0 2px var(--accent); }
+.label { letter-spacing: .25em; }
+.bar::before { background: var(--accent); opacity: .25; }
+.bar i { background: var(--accent); }
+
+[data-shape="circle"] .ring { box-shadow: 0 0 0 2px var(--accent); }
