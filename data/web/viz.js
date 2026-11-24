@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+// SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem Kleshchev
 // The audio visualizer of the overlay card. It runs in the same function as overlay.js and uses its
 // q, root, $ and card; start() in overlay.js calls startViz().
 
