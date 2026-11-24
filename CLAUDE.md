@@ -1,6 +1,7 @@
 # Notes for Claude
 
-- Every change: bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and add an entry to `CHANGELOG.md`.
+- Every change: bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and update `CHANGELOG.md`.
+- CHANGELOG.md lists only changes users see or have to act on, grouped into batches (the top entry covers a version range; extend it instead of adding small entries). Leave out tests, CI, refactors, docs-only and other internal changes.
 - One version bump per batch of related changes, not per commit.
 - Local git only, no remote, until the owner says otherwise.
 - Before committing: run the tests (`cmake -S tests -B build-tests && cmake --build build-tests && ctest --test-dir build-tests`;

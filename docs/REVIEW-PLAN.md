@@ -141,7 +141,7 @@ Files: `CMakeLists.txt`, `CMakePresets.json`, `buildspec.json`, `cmake/`, `packa
 - [ ] packaging/INSTALL.en.txt and INSTALL.ru.txt match each other and the real package layout.
 - [ ] SECURITY.md: route list includes `/background`; release verification section is true once 7 is done.
 - [ ] CONTRIBUTING.md, docs/MAINTAINING.md, docs/SKINS.md current.
-- [ ] CHANGELOG.md: readable for users (the first public release may need a summary entry instead of 0.1–0.28 internals).
+- [x] CHANGELOG.md: readable for users, user-visible changes only, grouped into batches (0.36.3).
 - [ ] Russian copies are UTF-8 with BOM and CRLF (CLAUDE.md rule).
 
 ## 10. Manual test pass in OBS on Windows (P0)

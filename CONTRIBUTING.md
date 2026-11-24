@@ -56,8 +56,8 @@ The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.
 2. **Tests:** new logic comes with tests; a bug fix comes with a test that fails without it.
 3. **CI must be green:** formatting (clang-format 19, gersemi), tests (Linux with sanitizers and
    Windows MSVC), plugin builds, CodeQL.
-4. **Version:** bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and add a
-   `CHANGELOG.md` entry. One bump per pull request.
+4. **Version:** bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and note
+   user-visible changes in `CHANGELOG.md` (internal changes need no entry). One bump per pull request.
 5. **Commits:** clear messages in English, signed off (`git commit -s`, the
    [DCO](https://developercertificate.org/)): you confirm you have the right to contribute the code
    under the project license (GPL-2.0-or-later).
