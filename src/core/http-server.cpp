@@ -125,23 +125,25 @@ bool HttpServer::start(int port)
 		std::string id = req.get_param_value("id");
 		bool digits = !id.empty() && id.size() <= 9 &&
 			      std::all_of(id.begin(), id.end(), [](unsigned char c) { return std::isdigit(c); });
-		std::shared_ptr<AudioAnalyzer> analyzer = digits ? AudioRegistry::get().find(std::stoi(id)) : nullptr;
+		const int viz_id = digits ? std::stoi(id) : 0;
+		std::shared_ptr<AudioAnalyzer> analyzer = digits ? AudioRegistry::get().find(viz_id) : nullptr;
 		if (!analyzer) {
 			res.status = 404;
 			return;
 		}
 		bool wave = req.get_param_value("wave") == "1";
 		std::weak_ptr<AudioAnalyzer> weak = analyzer;
-		res.set_chunked_content_provider("text/event-stream", [this, weak, wave](size_t, httplib::DataSink &sink) {
+		auto stream = [this, weak, wave, viz_id](size_t, httplib::DataSink &sink) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(20));
 			std::shared_ptr<AudioAnalyzer> a = weak.lock();
-			if (!running_ || !a || !AudioRegistry::get().contains(a)) {
+			if (!running_ || !a || !AudioRegistry::get().contains(viz_id, a)) {
 				sink.done();
 				return true;
 			}
 			std::string msg = "data: " + AudioAnalyzer::frame_json(a->analyze(viz_now_ms()), wave) + "\n\n";
 			return sink.write(msg.data(), msg.size());
-		});
+		};
+		res.set_chunked_content_provider("text/event-stream", stream);
 	});
 	srv.Get("/cover", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;

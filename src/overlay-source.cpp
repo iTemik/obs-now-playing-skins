@@ -209,18 +209,12 @@ static void sync_audio_locked(OverlaySource *ctx)
 	obs_source_release(want);
 }
 
-// The minimal skin has no visualizer; the setting is kept for when another skin is picked.
-static bool is_minimal(obs_data_t *s)
-{
-	Theme st = parse_theme(obs_data_get_string(s, "theme"));
-	return st.own_skin.empty() && st.skin == "minimal";
-}
-
 // After update_skin_css (ctx->skin is the skin the page draws, also for an own skin).
 static void update_viz(OverlaySource *ctx, obs_data_t *s)
 {
 	std::lock_guard<std::mutex> lock(ctx->audio_mutex);
-	ctx->viz_on = obs_data_get_bool(s, "viz") && ctx->skin != "minimal";
+	// a skin without the visualizer (minimal) keeps the setting for when another skin is picked
+	ctx->viz_on = obs_data_get_bool(s, "viz") && skin_caps(ctx->skin).viz;
 	ctx->audio_want = obs_data_get_string(s, "viz_audio");
 	if (ctx->viz_on)
 		AudioRegistry::get().set(ctx->source_id, ctx->analyzer);
@@ -358,32 +352,53 @@ static std::map<std::string, SkinMeta> list_skins()
 	return skins;
 }
 
-// Sets the skin the page draws: the theme's own, or for an own skin the base from its header
-// (classic when the file is missing).
-static void update_skin_css(OverlaySource *ctx, const Theme &th)
+// The built-in skin the page draws for a theme: the theme's own, or for an own skin the base
+// from its header (classic when the file is missing), with the own skin's CSS.
+struct ResolvedSkin {
+	std::string skin = "classic";
+	bool detailed = false;
+	std::string css; // own skin only
+};
+
+static ResolvedSkin resolve_skin(const Theme &th, bool log_missing)
 {
-	ctx->skin_css.clear();
+	ResolvedSkin r;
 	if (th.own_skin.empty()) {
-		ctx->skin = th.skin;
-		ctx->detailed = th.detailed;
-		return;
+		r.skin = th.skin;
+		r.detailed = th.detailed;
+		return r;
 	}
-	ctx->skin = "classic";
-	ctx->detailed = false;
 	std::string css;
 	if (!read_skin(th.own_skin, css)) {
-		obs_log(LOG_WARNING, "skin \"%s\" not found in the skins folders", th.own_skin.c_str());
-		return;
+		if (log_missing)
+			obs_log(LOG_WARNING, "skin \"%s\" not found in the skins folders", th.own_skin.c_str());
+		return r;
 	}
 	SkinMeta meta = parse_skin_meta(css, th.own_skin);
-	ctx->skin = meta.base;
-	ctx->detailed = meta.detailed;
-	ctx->skin_css = std::move(css);
+	r.skin = meta.base;
+	r.detailed = meta.detailed;
+	r.css = std::move(css);
+	return r;
+}
+
+static void update_skin_css(OverlaySource *ctx, const Theme &th)
+{
+	ResolvedSkin r = resolve_skin(th, true);
+	ctx->skin = std::move(r.skin);
+	ctx->detailed = r.detailed;
+	ctx->skin_css = std::move(r.css);
 }
 
 static Theme source_theme(obs_data_t *s)
 {
 	return parse_theme(obs_data_get_string(s, "theme"));
+}
+
+// What the skin the page draws for these settings can do (for an own skin: its base), so the
+// properties show only the settings that have an effect.
+static SkinCaps source_caps(obs_data_t *s)
+{
+	return skin_caps(resolve_skin(source_theme(s), false).skin);
 }
 
 static std::string source_shape(obs_data_t *s)
@@ -554,7 +569,7 @@ static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	bool on = obs_data_get_bool(s, "viz");
 	for (const char *name : {"viz_style", "viz_audio"})
-		obs_property_set_visible(obs_properties_get(p, name), on && !is_minimal(s));
+		obs_property_set_visible(obs_properties_get(p, name), on && source_caps(s).viz);
 	// The circle needs more height for the rays; only the default sizes are changed, so a size set
 	// by hand stays. Only when the checkbox really changed (not every time the dialog opens).
 	bool last = obs_data_get_bool(s, "last_viz");
@@ -599,17 +614,18 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 // so a size the user set by hand is kept when the properties are reopened).
 static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
-	// the palette belongs to the classic and minimal skins only
-	Theme st = source_theme(s);
-	obs_property_set_visible(obs_properties_get(p, "palette"), skin_has_palette(st.skin) && st.own_skin.empty());
-	// minimal: one line, no shape or visualizer
-	bool minimal = is_minimal(s);
-	for (const char *name : {"shape", "viz"})
-		obs_property_set_visible(obs_properties_get(p, name), !minimal);
+	// Only the settings the skin (for an own skin: its base) uses: the palette belongs to classic
+	// and minimal; minimal is one line, no shape or visualizer.
+	const SkinCaps caps = source_caps(s);
+	obs_property_set_visible(obs_properties_get(p, "palette"), caps.palette);
+	obs_property_set_visible(obs_properties_get(p, "shape"), caps.shape);
+	obs_property_set_visible(obs_properties_get(p, "viz"), caps.viz);
 	bool viz = obs_data_get_bool(s, "viz");
 	for (const char *name : {"viz_style", "viz_audio"})
-		obs_property_set_visible(obs_properties_get(p, name), viz && !minimal);
-	// Switching to or from minimal picks a fitting size, once (not every time the dialog opens).
+		obs_property_set_visible(obs_properties_get(p, name), viz && caps.viz);
+	// Switching to or from a skin without shapes (minimal, also as an own skin's base) picks a
+	// fitting size, once (not every time the dialog opens). The setting keeps its old name.
+	bool minimal = !caps.shape;
 	if (!obs_data_has_user_value(s, "last_minimal")) {
 		obs_data_set_bool(s, "last_minimal", minimal);
 		return true;
@@ -631,7 +647,7 @@ static bool shape_changed(obs_properties_t *, obs_property_t *, obs_data_t *s)
 		obs_data_set_string(s, "last_shape", shape.c_str());
 		return true;
 	}
-	if (shape == last || is_minimal(s))
+	if (shape == last || !source_caps(s).shape)
 		return true;
 	Size sz = shape_size(shape, obs_data_get_bool(s, "viz"));
 	obs_data_set_int(s, "width", sz.width);
@@ -647,7 +663,7 @@ static void fill_theme_list(obs_property_t *list)
 	obs_property_list_clear(list);
 	for (const char *sk : kSkins)
 		for (bool detailed : {false, true}) {
-			if (detailed && !skin_has_detailed(sk))
+			if (detailed && !skin_caps(sk).detailed)
 				continue;
 			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
 			if (detailed)

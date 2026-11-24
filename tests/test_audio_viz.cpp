@@ -12,7 +12,10 @@
 #include "core/state.hpp"
 #include "test.hpp"
 
+#include <algorithm>
 #include <chrono>
+#include <complex>
+#include <iterator>
 #include <cmath>
 #include <thread>
 #include <vector>
@@ -139,6 +142,127 @@ TEST(nan_samples_are_ignored)
 	CHECK_EQ((int)f.bands[20], 0);
 }
 
+namespace {
+
+// The analysis written the plain way (as before 0.30.0: twiddles by recurrence, std::abs, the band
+// limits worked out on every call), to check the cached tables against.
+void reference_bands(const std::vector<float> &samples, uint32_t rate, double out[kVizBands])
+{
+	const size_t n = AudioAnalyzer::kFftSize, half = n / 2;
+	const double pi = 3.14159265358979323846;
+	std::vector<std::complex<float>> a(n);
+	for (size_t i = 0; i < n; i++)
+		a[i] = {samples[i] * (float)(0.5 - 0.5 * std::cos(2 * pi * (double)i / (double)(n - 1))), 0.0f};
+	for (size_t i = 1, j = 0; i < n; i++) {
+		size_t bit = n >> 1;
+		for (; j & bit; bit >>= 1)
+			j ^= bit;
+		j ^= bit;
+		if (i < j)
+			std::swap(a[i], a[j]);
+	}
+	for (size_t len = 2; len <= n; len <<= 1) {
+		const double ang = -2 * pi / (double)len;
+		const std::complex<float> wl((float)std::cos(ang), (float)std::sin(ang));
+		for (size_t i = 0; i < n; i += len) {
+			std::complex<float> w(1, 0);
+			for (size_t k = 0; k < len / 2; k++) {
+				std::complex<float> u = a[i + k], v = a[i + k + len / 2] * w;
+				a[i + k] = u + v;
+				a[i + k + len / 2] = u - v;
+				w *= wl;
+			}
+		}
+	}
+	std::vector<double> mag(half);
+	for (size_t i = 0; i < half; i++)
+		mag[i] = 4.0 * std::abs(a[i]) / (double)n;
+	const double bin_hz = (double)rate / (double)n, top = std::min(16000.0, rate / 2.0 - bin_hz);
+	for (int b = 0; b < kVizBands; b++) {
+		double lo = 40 * std::pow(top / 40, (double)b / kVizBands);
+		double hi = 40 * std::pow(top / 40, (double)(b + 1) / kVizBands);
+		double center = std::sqrt(lo * hi), m = 0;
+		size_t ilo = (size_t)std::ceil(lo / bin_hz), ihi = std::min(half - 1, (size_t)std::floor(hi / bin_hz));
+		if (ihi > ilo) {
+			for (size_t i = ilo; i <= ihi; i++)
+				m = std::max(m, mag[i]);
+		} else {
+			double x = center / bin_hz;
+			size_t i = (size_t)x;
+			m = i + 1 >= half ? mag[half - 1]
+					  : mag[i] * (1 - (x - (double)i)) + mag[i + 1] * (x - (double)i);
+		}
+		double db = 20 * std::log10(m + 1e-9) + 3 * std::log2(center / 1000.0);
+		out[b] = std::clamp((db + 66) / 60, 0.0, 1.0) * 255.0;
+	}
+}
+
+// One analyzer-sized block of music-like test sound: a few tones and some noise.
+std::vector<float> test_sound(uint32_t rate, uint32_t seed)
+{
+	std::vector<float> s(AudioAnalyzer::kFftSize);
+	uint32_t x = seed;
+	for (size_t i = 0; i < s.size(); i++) {
+		x = x * 1664525u + 1013904223u;
+		double t = (double)i / rate, noise = ((double)(x >> 8) / (1 << 24) - 0.5) * 0.05;
+		s[i] = (float)(0.4 * std::sin(2 * 3.14159265358979 * 55 * t) +
+			       0.2 * std::sin(2 * 3.14159265358979 * 880 * t) +
+			       0.05 * std::sin(2 * 3.14159265358979 * 7000 * t) + noise);
+	}
+	return s;
+}
+
+} // namespace
+
+TEST(analysis_matches_the_plain_reference)
+{
+	AudioAnalyzer a; // one analyzer: its band table is rebuilt when the rate changes
+	uint64_t now = 1000;
+	for (uint32_t rate : {48000u, 44100u, 96000u, 48000u}) {
+		std::vector<float> s = test_sound(rate, rate);
+		const float *planes[1] = {s.data()};
+		a.push(planes, 1, s.size(), rate, false, now);
+		VizFrame f = a.analyze(now);
+		double want[kVizBands];
+		reference_bands(s, rate, want);
+		for (int b = 0; b < kVizBands; b++)
+			CHECK(std::abs((double)f.bands[b] - want[b]) <= 1.0); // rounding of a value a hair apart
+		// the same input gives the same output, also from a new analyzer
+		VizFrame again = a.analyze(now);
+		AudioAnalyzer fresh;
+		fresh.push(planes, 1, s.size(), rate, false, now);
+		VizFrame other = fresh.analyze(now);
+		CHECK(std::equal(std::begin(f.bands), std::end(f.bands), std::begin(again.bands)));
+		CHECK(std::equal(std::begin(f.wave), std::end(f.wave), std::begin(again.wave)));
+		CHECK(std::equal(std::begin(f.bands), std::end(f.bands), std::begin(other.bands)));
+		now += 10;
+	}
+}
+
+TEST(analyze_from_several_threads)
+{
+	AudioAnalyzer a;
+	std::vector<float> s = test_sound(48000, 7);
+	const float *planes[1] = {s.data()};
+	a.push(planes, 1, s.size(), 48000, false, 1000);
+	const VizFrame want = a.analyze(1000);
+	std::vector<std::thread> threads;
+	std::vector<int> bad(4, 0);
+	for (size_t t = 0; t < bad.size(); t++)
+		threads.emplace_back([&, t] {
+			for (int i = 0; i < 50; i++) {
+				VizFrame f = a.analyze(1000);
+				if (!std::equal(std::begin(f.bands), std::end(f.bands), std::begin(want.bands)) ||
+				    !std::equal(std::begin(f.wave), std::end(f.wave), std::begin(want.wave)))
+					bad[t]++;
+			}
+		});
+	for (std::thread &th : threads)
+		th.join();
+	for (int b : bad)
+		CHECK_EQ(b, 0);
+}
+
 TEST(frame_json_format)
 {
 	VizFrame f;
@@ -156,10 +280,12 @@ TEST(registry_set_find_remove)
 	auto a = std::make_shared<AudioAnalyzer>();
 	AudioRegistry::get().set(77, a);
 	CHECK(AudioRegistry::get().find(77) == a);
-	CHECK(AudioRegistry::get().contains(a));
+	CHECK(AudioRegistry::get().contains(77, a));
+	CHECK(!AudioRegistry::get().contains(78, a));
+	CHECK(!AudioRegistry::get().contains(77, std::make_shared<AudioAnalyzer>()));
 	AudioRegistry::get().remove(77);
 	CHECK(!AudioRegistry::get().find(77));
-	CHECK(!AudioRegistry::get().contains(a));
+	CHECK(!AudioRegistry::get().contains(77, a));
 }
 
 TEST(audio_stream_over_http)

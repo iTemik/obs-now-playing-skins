@@ -82,6 +82,36 @@ test('skin, palette and visualizer lists match the plugin', () => {
   assert.deepEqual(pageList('VIZ'), list(header('audio-viz.hpp'), 'kVizStyles'));
 });
 
+// kSkinCaps in overlay-url.hpp as { skin: { field: bool } }, fields named as in struct SkinCaps.
+function cppCaps() {
+  const fields = [...overlayHpp.match(/struct SkinCaps \{([^}]*)\}/)[1].matchAll(/bool (\w+);/g)].map((m) => m[1]);
+  const rows = [...overlayHpp.match(/kSkinCaps\[\] = \{([\s\S]*?)\n\};/)[1].matchAll(/\{([^}]*)\}/g)]
+    .map((m) => m[1].split(',').map((v) => v.trim() === 'true'));
+  assert.equal(rows.length, SKINS.length);
+  return Object.fromEntries(SKINS.map((s, i) => [s, Object.fromEntries(fields.map((f, k) => [f, rows[i][k]]))]));
+}
+// The page's CAPS object literal, evaluated on its own.
+const pageCaps = () => vm.runInNewContext('(' + script.match(/const CAPS = (\{[\s\S]*?\n {2}\});/)[1] + ')');
+
+test('skin capabilities match the plugin', () => {
+  const cpp = cppCaps();
+  assert.deepEqual(Object.keys(cpp.classic).sort(), ['detailed', 'palette', 'shape', 'viz']);
+  assert.deepEqual(JSON.parse(JSON.stringify(pageCaps())), cpp);
+});
+
+test('every skin gets exactly the parameters its capabilities allow', async () => {
+  const cpp = cppCaps();
+  for (const skin of SKINS) {
+    const r = await run(`?skin=${skin}&detailed=1&shape=square&palette=red&viz=bars&vizid=2`, track());
+    const c = cpp[skin];
+    assert.equal(r.root.dataset.detailed, c.detailed ? '1' : '0', skin);
+    assert.equal(r.root.dataset.shape, c.shape ? 'square' : 'rect', skin);
+    assert.equal(r.root.dataset.palette, c.palette ? 'red' : undefined, skin);
+    assert.equal(r.root.dataset.viz, c.viz ? 'bars' : undefined, skin);
+    assert.equal(r.sources.length, c.viz ? 1 : 0, skin);
+  }
+});
+
 test('page uses no HTML sinks or eval', () => {
   for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function'])
     assert.ok(!script.includes(bad), bad);

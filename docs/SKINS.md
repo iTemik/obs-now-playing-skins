@@ -36,6 +36,10 @@ A comment at the very start of the file sets the name and the base:
   `corporate`, `police`, `retro` or `minimal` (`classic` by default); with "+" at the end (`nord+`) it is
   drawn over the detailed variant (`minimal` has none). You can take a theme and change only the colors.
 
+The source properties follow the base: the **Palette** list is shown for skins on `classic` or
+`minimal`, and a skin on `minimal` is one line like the built-in minimal (no Shape or visualizer
+settings, the source gets the minimal size when you pick it).
+
 The card's classes, attributes and variables are described in `data/skins/_template.css`.
 
 ## Limits and security

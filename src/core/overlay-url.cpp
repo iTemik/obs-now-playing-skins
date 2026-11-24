@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <iterator>
 
 namespace nowplaying {
 
@@ -16,15 +17,12 @@ std::string normalize_skin(const std::string &skin)
 	return pick(skin, kSkins, "classic");
 }
 
-bool skin_has_detailed(const std::string &skin)
+SkinCaps skin_caps(const std::string &skin)
 {
-	return normalize_skin(skin) != "minimal";
-}
-
-bool skin_has_palette(const std::string &skin)
-{
-	std::string s = normalize_skin(skin);
-	return s == "classic" || s == "minimal";
+	for (size_t i = 0; i < std::size(kSkins); i++)
+		if (skin == kSkins[i])
+			return kSkinCaps[i];
+	return kSkinCaps[0]; // classic
 }
 
 std::string normalize_palette(const std::string &palette)
@@ -68,14 +66,14 @@ Theme parse_theme(const std::string &theme)
 		skin.pop_back();
 	}
 	s.skin = normalize_skin(skin);
-	if (s.skin != skin || !skin_has_detailed(s.skin))
+	if (s.skin != skin || !skin_caps(s.skin).detailed)
 		s.detailed = false; // unknown skin: plain classic; minimal has no "+"
 	return s;
 }
 
 std::string theme_id(const std::string &skin, bool detailed)
 {
-	return normalize_skin(skin) + (detailed && skin_has_detailed(skin) ? "+" : "");
+	return normalize_skin(skin) + (detailed && skin_caps(skin).detailed ? "+" : "");
 }
 
 std::string own_theme_id(const std::string &own_skin)
@@ -108,12 +106,12 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (o.demo)
 		url += "&demo=1";
 	std::string skin = normalize_skin(o.skin);
-	bool minimal = skin == "minimal"; // one line: no shape, detail or visualizer
+	const SkinCaps caps = skin_caps(skin); // only the parameters the skin uses
 	url += "&skin=" + skin;
 	std::string shape = normalize_shape(o.shape);
-	if (shape != "rect" && !minimal)
+	if (shape != "rect" && caps.shape)
 		url += "&shape=" + shape;
-	if (o.detailed && !minimal)
+	if (o.detailed && caps.detailed)
 		url += "&detailed=1";
 	if (o.custom_colors) {
 		url += "&accent=" + abgr_hex(o.accent_abgr);
@@ -137,12 +135,12 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	}
 	if (o.lang.rfind("ru", 0) == 0)
 		url += "&lang=ru";
-	if (skin_has_palette(skin)) {
+	if (caps.palette) {
 		std::string palette = normalize_palette(o.palette);
 		if (palette != "blue") // the default color needs no parameter
 			url += "&palette=" + palette;
 	}
-	if (!o.viz.empty() && o.viz_id > 0 && !minimal)
+	if (!o.viz.empty() && o.viz_id > 0 && caps.viz)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);
 	return url;
 }

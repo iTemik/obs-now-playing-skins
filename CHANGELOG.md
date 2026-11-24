@@ -4,6 +4,20 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.30.0 — 2026-11-24
+- Own skins drawn on the minimal skin show only the settings that have an effect: no Shape and no
+  visualizer settings in the source properties, and the source gets the one-line size of the minimal
+  skin when such a skin is picked (as for the built-in minimal).
+- Own skins drawn on the classic or minimal skin show the Palette list (the palette always applied
+  to them, but the list was hidden).
+- Smoother, cheaper visualizer: the overlay no longer rebuilds gradients and arrays every frame, sets
+  the LED cell colors once per style, and sorts the fire wave points once instead of every frame;
+  the picture is the same. The plugin's audio analysis keeps its FFT and band tables and buffers
+  (about twice as fast), and each `/api/audio` stream checks its source by id.
+- Internal: one skin capability table (detailed, palette, shape, visualizer) in
+  `src/core/overlay-url.hpp` (`kSkinCaps`, `skin_caps()`) and `CAPS` in the overlay page, instead of
+  checks for "minimal" in many places; the page tests check that the two match.
+
 ## 0.29.1 — 2026-11-24
 Fixes from the AI review (report: `docs/REVIEW-AI-2026-11-24.md`).
 - Security: the dock shows track texts as plain text; a website could put HTML (and remote

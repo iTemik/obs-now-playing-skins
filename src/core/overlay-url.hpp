@@ -12,11 +12,30 @@ namespace nowplaying {
 // Order of the Theme list: Classic, Classic+, Minimal, Vikings, ...
 constexpr const char *kSkins[] = {"classic", "minimal", "nord", "forest", "fantasy", "glass", "corporate", "police",
 				  "retro"};
-// True when the skin has a detailed ("+") variant (all but minimal).
-bool skin_has_detailed(const std::string &skin);
-// True when the skin uses the classic palette (?palette=): classic and minimal.
-bool skin_has_palette(const std::string &skin);
-// Browser source size for the minimal skin (one-line strip).
+// What a skin can do; the source properties show only the settings that have an effect, and the
+// overlay URL sends only these parameters. Must match CAPS in overlay.html (checked by the page tests).
+struct SkinCaps {
+	bool detailed; // has a detailed ("+") variant
+	bool palette;  // uses the palette (?palette=)
+	bool shape;    // can be a square or circle; without it the skin is a fixed-size strip (kMinimalWidth/Height)
+	bool viz;      // can show the visualizer
+};
+// Same order as kSkins.
+constexpr SkinCaps kSkinCaps[] = {
+	{true, true, true, true},    // classic
+	{false, true, false, false}, // minimal
+	{true, false, true, true},   // nord
+	{true, false, true, true},   // forest
+	{true, false, true, true},   // fantasy
+	{true, false, true, true},   // glass
+	{true, false, true, true},   // corporate
+	{true, false, true, true},   // police
+	{true, false, true, true},   // retro
+};
+static_assert(sizeof(kSkinCaps) / sizeof(kSkinCaps[0]) == sizeof(kSkins) / sizeof(kSkins[0]), "one SkinCaps per skin");
+// Capabilities of a skin; an unknown skin is drawn as classic and gets classic's.
+SkinCaps skin_caps(const std::string &skin); // by value: 4 bools
+// Browser source size of a skin without shapes (minimal: a one-line strip).
 constexpr int kMinimalWidth = 312, kMinimalHeight = 42;
 
 // Palette of the classic and minimal skins (?palette=), by hue: warm, green, cool, then the neutrals.

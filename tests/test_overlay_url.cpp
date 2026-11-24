@@ -182,12 +182,51 @@ TEST(palette_and_minimal_skin)
 	for (const char *no : {"shape=", "detailed=", "viz="})
 		CHECK(u.find(no) == std::string::npos);
 	CHECK(u.find("&progress=0") != std::string::npos);
-	CHECK(skin_has_palette("minimal") && skin_has_palette("classic") && !skin_has_palette("nord"));
-	CHECK(!skin_has_detailed("minimal") && skin_has_detailed("classic"));
+	CHECK(skin_caps("minimal").palette && skin_caps("classic").palette && !skin_caps("nord").palette);
+	CHECK(!skin_caps("minimal").detailed && skin_caps("classic").detailed);
 	CHECK_EQ(theme_id("minimal", true), std::string("minimal"));
 	CHECK(!parse_theme("minimal+").detailed);
 	CHECK_EQ(parse_theme("minimal+").skin, std::string("minimal"));
 	CHECK(kMinimalHeight < shape_size("rect").height && kMinimalWidth < shape_size("rect").width);
+}
+
+TEST(skin_caps_table)
+{
+	CHECK_EQ(std::size(kSkinCaps), std::size(kSkins));
+	// minimal: a fixed-size strip with the palette, nothing else
+	const SkinCaps m = skin_caps("minimal");
+	CHECK(!m.detailed && m.palette && !m.shape && !m.viz);
+	const SkinCaps c = skin_caps("classic");
+	CHECK(c.detailed && c.palette && c.shape && c.viz);
+	// every other skin: detailed, shapes and visualizer, its own colors (no palette)
+	for (const char *sk : kSkins) {
+		std::string s = sk;
+		if (s == "classic" || s == "minimal")
+			continue;
+		const SkinCaps k = skin_caps(s);
+		CHECK(k.detailed && !k.palette && k.shape && k.viz);
+	}
+	// unknown skins are drawn as classic
+	for (const char *bad : {"", "evil", "Minimal", "minimal+"}) {
+		const SkinCaps k = skin_caps(bad);
+		CHECK(k.detailed == c.detailed && k.palette == c.palette && k.shape == c.shape && k.viz == c.viz);
+	}
+	// the overlay URL sends exactly what the caps allow
+	for (const char *sk : kSkins) {
+		OverlayOptions o;
+		o.skin = sk;
+		o.shape = "square";
+		o.detailed = true;
+		o.palette = "red";
+		o.viz = "led";
+		o.viz_id = 2;
+		std::string u = overlay_url(o, 8765);
+		const SkinCaps k = skin_caps(sk);
+		CHECK_EQ(u.find("&shape=square") != std::string::npos, k.shape);
+		CHECK_EQ(u.find("&detailed=1") != std::string::npos, k.detailed);
+		CHECK_EQ(u.find("&palette=red") != std::string::npos, k.palette);
+		CHECK_EQ(u.find("&viz=led&vizid=2") != std::string::npos, k.viz);
+	}
 }
 
 TEST(themes)
@@ -209,7 +248,7 @@ TEST(themes)
 		for (bool d : {false, true}) {
 			Theme r = parse_theme(theme_id(sk, d));
 			CHECK_EQ(r.skin, std::string(sk));
-			CHECK_EQ(r.detailed, d && skin_has_detailed(sk));
+			CHECK_EQ(r.detailed, d && skin_caps(sk).detailed);
 		}
 	CHECK_EQ(theme_id(parse_theme("own:Neon")), std::string("own:Neon"));
 }

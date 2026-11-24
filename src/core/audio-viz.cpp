@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <complex>
 
 namespace nowplaying {
 
@@ -19,33 +18,6 @@ constexpr double kMinHz = 40, kMaxHz = 16000;
 // (relative to 1 kHz) evens out music, which has less energy in the high bands.
 constexpr double kDbTop = -6, kDbRange = 60, kTiltPerOctave = 3;
 constexpr size_t kWaveSamples = 512; // samples behind the waveform (about 10.7 ms at 48 kHz)
-
-// In-place iterative radix-2 FFT; a.size() must be a power of two.
-void fft(std::vector<std::complex<float>> &a)
-{
-	const size_t n = a.size();
-	for (size_t i = 1, j = 0; i < n; i++) {
-		size_t bit = n >> 1;
-		for (; j & bit; bit >>= 1)
-			j ^= bit;
-		j ^= bit;
-		if (i < j)
-			std::swap(a[i], a[j]);
-	}
-	for (size_t len = 2; len <= n; len <<= 1) {
-		const double ang = -2 * kPi / (double)len;
-		const std::complex<float> wl((float)std::cos(ang), (float)std::sin(ang));
-		for (size_t i = 0; i < n; i += len) {
-			std::complex<float> w(1, 0);
-			for (size_t k = 0; k < len / 2; k++) {
-				std::complex<float> u = a[i + k], v = a[i + k + len / 2] * w;
-				a[i + k] = u + v;
-				a[i + k + len / 2] = u - v;
-				w *= wl;
-			}
-		}
-	}
-}
 
 uint8_t to_byte(double v)
 {
@@ -76,10 +48,81 @@ std::string normalize_viz_style(const std::string &style)
 	return pick(style, kVizStyles, "bars");
 }
 
-AudioAnalyzer::AudioAnalyzer() : ring_(kFftSize, 0.0f), window_(kFftSize)
+AudioAnalyzer::AudioAnalyzer()
+	: ring_(kFftSize, 0.0f),
+	  window_(kFftSize),
+	  twiddles_(kFftSize / 2),
+	  bitrev_(kFftSize),
+	  bands_(kVizBands),
+	  samples_(kFftSize),
+	  spectrum_(kFftSize),
+	  mag_(kFftSize / 2)
 {
 	for (size_t i = 0; i < kFftSize; i++)
 		window_[i] = (float)(0.5 - 0.5 * std::cos(2 * kPi * (double)i / (double)(kFftSize - 1)));
+	for (size_t k = 0; k < kFftSize / 2; k++) {
+		const double ang = -2 * kPi * (double)k / (double)kFftSize;
+		twiddles_[k] = {(float)std::cos(ang), (float)std::sin(ang)};
+	}
+	for (size_t i = 1, j = 0; i < kFftSize; i++) {
+		size_t bit = kFftSize >> 1;
+		for (; j & bit; bit >>= 1)
+			j ^= bit;
+		j ^= bit;
+		bitrev_[i] = (uint32_t)j;
+	}
+}
+
+// In-place iterative radix-2 FFT of spectrum_ with the precomputed tables.
+void AudioAnalyzer::fft() const
+{
+	std::complex<float> *a = spectrum_.data();
+	const size_t n = kFftSize;
+	for (size_t i = 1; i < n; i++)
+		if (i < bitrev_[i])
+			std::swap(a[i], a[bitrev_[i]]);
+	for (size_t len = 2; len <= n; len <<= 1) {
+		const size_t half = len / 2, stride = n / len;
+		for (size_t i = 0; i < n; i += len)
+			for (size_t k = 0; k < half; k++) {
+				std::complex<float> u = a[i + k], v = a[i + k + half] * twiddles_[k * stride];
+				a[i + k] = u + v;
+				a[i + k + half] = u - v;
+			}
+	}
+}
+
+// Bin ranges, interpolation points and tilt of every band for this sample rate.
+void AudioAnalyzer::build_bands(uint32_t rate) const
+{
+	const size_t half = kFftSize / 2;
+	const double bin_hz = (double)rate / (double)kFftSize;
+	const double top = std::min(kMaxHz, rate / 2.0 - bin_hz);
+	for (int b = 0; b < kVizBands; b++) {
+		Band &band = bands_[(size_t)b];
+		double lo = kMinHz * std::pow(top / kMinHz, (double)b / kVizBands);
+		double hi = kMinHz * std::pow(top / kMinHz, (double)(b + 1) / kVizBands);
+		double center = std::sqrt(lo * hi);
+		size_t ilo = (size_t)std::ceil(lo / bin_hz), ihi = (size_t)std::floor(hi / bin_hz);
+		if (ihi >= half)
+			ihi = half - 1;
+		band.wide = ihi > ilo; // wide band: its loudest bin
+		band.lo = ilo;
+		band.hi = ihi;
+		// narrower than a bin (low notes): interpolate at the center
+		double x = center / bin_hz;
+		size_t i = (size_t)x;
+		if (i + 1 >= half) {
+			band.i0 = band.i1 = half - 1;
+			band.t = 0;
+		} else {
+			band.i0 = i;
+			band.i1 = i + 1;
+			band.t = x - (double)i;
+		}
+		band.tilt = kTiltPerOctave * std::log2(center / 1000.0);
+	}
+	bands_rate_ = rate;
 }
 
 void AudioAnalyzer::push(const float *const *planes, size_t channels, size_t frames, uint32_t sample_rate,
@@ -112,7 +155,8 @@ void AudioAnalyzer::push(const float *const *planes, size_t channels, size_t fra
 VizFrame AudioAnalyzer::analyze(uint64_t now_ms) const
 {
 	VizFrame f;
-	std::vector<float> samples(kFftSize);
+	std::lock_guard<std::mutex> work(work_mutex_);
+	std::vector<float> &samples = samples_;
 	uint32_t rate;
 	{
 		std::lock_guard<std::mutex> lock(mutex_);
@@ -125,40 +169,27 @@ VizFrame AudioAnalyzer::analyze(uint64_t now_ms) const
 	f.active = true;
 
 	// Spectrum
-	std::vector<std::complex<float>> a(kFftSize);
 	for (size_t i = 0; i < kFftSize; i++)
-		a[i] = {samples[i] * window_[i], 0.0f};
-	fft(a);
+		spectrum_[i] = {samples[i] * window_[i], 0.0f};
+	fft();
 	const size_t half = kFftSize / 2;
-	std::vector<double> mag(half);
-	for (size_t i = 0; i < half; i++)
-		mag[i] = 4.0 * std::abs(a[i]) / (double)kFftSize; // full-scale sine = 1 (Hann gain 1/2)
-	const double bin_hz = (double)rate / (double)kFftSize;
-	const double top = std::min(kMaxHz, rate / 2.0 - bin_hz);
-	auto mag_at = [&](double hz) {
-		double x = hz / bin_hz;
-		size_t i = (size_t)x;
-		if (i + 1 >= half)
-			return mag[half - 1];
-		double t = x - (double)i;
-		return mag[i] * (1 - t) + mag[i + 1] * t;
-	};
+	for (size_t i = 0; i < half; i++) {
+		const double re = spectrum_[i].real(), im = spectrum_[i].imag();
+		mag_[i] = 4.0 * std::sqrt(re * re + im * im) / (double)kFftSize; // full-scale sine = 1 (Hann gain 1/2)
+	}
+	if (rate != bands_rate_)
+		build_bands(rate);
 	for (int b = 0; b < kVizBands; b++) {
-		double lo = kMinHz * std::pow(top / kMinHz, (double)b / kVizBands);
-		double hi = kMinHz * std::pow(top / kMinHz, (double)(b + 1) / kVizBands);
-		double center = std::sqrt(lo * hi);
+		const Band &band = bands_[(size_t)b];
 		double m;
-		size_t ilo = (size_t)std::ceil(lo / bin_hz), ihi = (size_t)std::floor(hi / bin_hz);
-		if (ihi >= half)
-			ihi = half - 1;
-		if (ihi > ilo) { // wide band: its loudest bin
+		if (band.wide) {
 			m = 0;
-			for (size_t i = ilo; i <= ihi; i++)
-				m = std::max(m, mag[i]);
-		} else { // narrower than a bin (low notes): interpolate
-			m = mag_at(center);
+			for (size_t i = band.lo; i <= band.hi; i++)
+				m = std::max(m, mag_[i]);
+		} else {
+			m = mag_[band.i0] * (1 - band.t) + mag_[band.i1] * band.t;
 		}
-		double db = 20 * std::log10(m + 1e-9) + kTiltPerOctave * std::log2(center / 1000.0);
+		double db = 20 * std::log10(m + 1e-9) + band.tilt;
 		f.bands[b] = to_byte((db - (kDbTop - kDbRange)) / kDbRange);
 	}
 
@@ -220,13 +251,11 @@ std::shared_ptr<AudioAnalyzer> AudioRegistry::find(int id) const
 	return it == items_.end() ? nullptr : it->second;
 }
 
-bool AudioRegistry::contains(const std::shared_ptr<AudioAnalyzer> &analyzer) const
+bool AudioRegistry::contains(int id, const std::shared_ptr<AudioAnalyzer> &analyzer) const
 {
 	std::lock_guard<std::mutex> lock(mutex_);
-	for (const auto &[id, a] : items_)
-		if (a == analyzer)
-			return true;
-	return false;
+	auto it = items_.find(id);
+	return it != items_.end() && it->second == analyzer;
 }
 
 } // namespace nowplaying

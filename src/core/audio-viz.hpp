@@ -7,6 +7,7 @@
 // No libobs here: unit tested in tests/test_audio_viz.cpp.
 #pragma once
 
+#include <complex>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -51,13 +52,36 @@ public:
 	static std::string frame_json(const VizFrame &f, bool with_wave);
 
 private:
-	mutable std::mutex mutex_;
-	std::vector<float> ring_; // last kFftSize mono samples, ring_[pos_] is the oldest
+	// Per-band part of the analysis that depends only on the sample rate.
+	struct Band {
+		size_t lo = 0, hi = 0; // bins of a wide band: the loudest one is taken
+		bool wide = false;
+		size_t i0 = 0, i1 = 0; // narrow band: interpolated between these bins at its center
+		double t = 0;
+		double tilt = 0; // dB added for the band's center frequency
+	};
+	void build_bands(uint32_t rate) const;
+	void fft() const;
+
+	mutable std::mutex mutex_; // guards the samples below: push (audio thread) and analyze
+	std::vector<float> ring_;  // last kFftSize mono samples, ring_[pos_] is the oldest
 	size_t pos_ = 0;
 	uint32_t rate_ = 48000;
 	uint64_t last_ms_ = 0;
 	bool any_ = false;
-	std::vector<float> window_; // Hann
+	// Constant tables.
+	std::vector<float> window_;                 // Hann
+	std::vector<std::complex<float>> twiddles_; // e^(-2 pi i k / kFftSize), k < kFftSize / 2
+	std::vector<uint32_t> bitrev_;              // FFT input order
+	// analyze() may run on several HTTP threads at once: its tables for the current sample rate
+	// and its scratch buffers (no allocation per call) are guarded by work_mutex_. Taken before
+	// mutex_, never the other way round; push() takes only mutex_.
+	mutable std::mutex work_mutex_;
+	mutable uint32_t bands_rate_ = 0; // sample rate bands_ was built for (0: not yet)
+	mutable std::vector<Band> bands_;
+	mutable std::vector<float> samples_;
+	mutable std::vector<std::complex<float>> spectrum_;
+	mutable std::vector<double> mag_;
 };
 
 // Analyzers of the overlay sources that have the visualizer on, by source id (the id is in the
@@ -68,8 +92,9 @@ public:
 	void set(int id, std::shared_ptr<AudioAnalyzer> analyzer);
 	void remove(int id);
 	std::shared_ptr<AudioAnalyzer> find(int id) const;
-	// Still registered (the source has not turned the visualizer off)?
-	bool contains(const std::shared_ptr<AudioAnalyzer> &analyzer) const;
+	// Is `analyzer` still registered under `id` (the source has not turned the visualizer off)?
+	// A map lookup by id, O(log n): the /api/audio streams ask this every 20 ms.
+	bool contains(int id, const std::shared_ptr<AudioAnalyzer> &analyzer) const;
 
 private:
 	mutable std::mutex mutex_;
