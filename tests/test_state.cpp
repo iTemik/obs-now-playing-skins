@@ -51,7 +51,7 @@ TEST(state_json_is_escaped)
 	std::string j = s.state_json();
 	CHECK(j.find("\"title\":\"Song \\\"1\\\" \\u003c/script\\u003e\"") != std::string::npos);
 	CHECK(j.find("\"artist\":\"A\\\\B\\n\"") != std::string::npos);
-	CHECK(j.find("\"tabId\":\"sys:X\"") != std::string::npos);
+	CHECK(j.find("\"playerId\":\"sys:X\"") != std::string::npos);
 	CHECK(j.find("\"position\":10,\"duration\":200") != std::string::npos);
 	CHECK(j.find("</script>") == std::string::npos);
 }

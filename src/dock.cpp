@@ -56,8 +56,11 @@ public:
 		f.setPointSizeF(f.pointSizeF() * 1.15);
 		title->setFont(f);
 		title->setWordWrap(true);
+		// Track texts come from any website or app: never let Qt read them as HTML.
+		title->setTextFormat(Qt::PlainText);
 		artist = new QLabel(T("Dock.NothingPlaying"), this);
 		artist->setWordWrap(true);
+		artist->setTextFormat(Qt::PlainText);
 		root->addWidget(title);
 		root->addWidget(artist);
 

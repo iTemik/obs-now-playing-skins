@@ -107,7 +107,7 @@ const State::Player *State::selected_locked(int64_t now, std::string *id) const
 static std::string track_json(const TrackInfo &t, const std::string &id)
 {
 	std::string o = "{";
-	o += "\"tabId\":" + json_quote(id);
+	o += "\"playerId\":" + json_quote(id);
 	o += ",\"title\":" + json_quote(t.title);
 	o += ",\"artist\":" + json_quote(t.artist);
 	o += ",\"album\":" + json_quote(t.album);

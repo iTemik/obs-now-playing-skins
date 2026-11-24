@@ -45,6 +45,26 @@ using winrt::Windows::Storage::Streams::DataReader;
 static std::thread worker;
 static std::atomic<bool> running{false};
 
+// Every WinRT call below goes to another process (the player app). A hung app must not freeze
+// this thread forever, or OBS would hang on exit in stop_system_media(): wait at most kCallTimeout.
+constexpr auto kCallTimeout = std::chrono::seconds(2);
+
+template<typename Op> static auto wait_result(Op const &op)
+{
+	if (op.wait_for(kCallTimeout) != winrt::Windows::Foundation::AsyncStatus::Completed) {
+		try {
+			op.Cancel();
+		} catch (...) {
+		}
+		throw winrt::hresult_error(E_ABORT, L"timed out");
+	}
+	return op.GetResults();
+}
+
+// Cover URL version, unique across all players and reconnects: a new cover never gets the URL
+// of an image the browser source has already shown.
+static std::atomic<uint64_t> cover_version{0};
+
 static double seconds(winrt::Windows::Foundation::TimeSpan t)
 {
 	return std::chrono::duration<double>(t).count();
@@ -56,19 +76,19 @@ static void exec_commands(const GlobalSystemMediaTransportControlsSession &s, co
 		try {
 			switch (c) {
 			case Command::Play:
-				s.TryPlayAsync().get();
+				wait_result(s.TryPlayAsync());
 				break;
 			case Command::Pause:
-				s.TryPauseAsync().get();
+				wait_result(s.TryPauseAsync());
 				break;
 			case Command::Toggle:
-				s.TryTogglePlayPauseAsync().get();
+				wait_result(s.TryTogglePlayPauseAsync());
 				break;
 			case Command::Next:
-				s.TrySkipNextAsync().get();
+				wait_result(s.TrySkipNextAsync());
 				break;
 			case Command::Prev:
-				s.TrySkipPreviousAsync().get();
+				wait_result(s.TrySkipPreviousAsync());
 				break;
 			}
 		} catch (...) {
@@ -79,7 +99,11 @@ static void exec_commands(const GlobalSystemMediaTransportControlsSession &s, co
 
 struct SessionCache {
 	std::string key; // title|artist|album: re-read the cover only when it changes
-	int cover_version = 0;
+	// Players often publish the new title first and the thumbnail a moment later, so the cover
+	// is read again on the next few polls after a track change.
+	int cover_reads_left = 0;
+	size_t cover_hash = 0;
+	uint64_t cover_version = 0;
 	bool has_cover = false;
 	std::string sent; // last published title/state: paused sessions are re-sent only on change
 };
@@ -87,23 +111,28 @@ struct SessionCache {
 static void read_cover(const GlobalSystemMediaTransportControlsSessionMediaProperties &props, const std::string &id,
 		       SessionCache &cache)
 {
-	cache.has_cover = false;
 	try {
 		auto thumb = props.Thumbnail();
-		if (!thumb)
+		if (!thumb) {
+			cache.has_cover = false;
 			return;
-		auto stream = thumb.OpenReadAsync().get();
+		}
+		auto stream = wait_result(thumb.OpenReadAsync());
 		uint64_t size = stream.Size();
 		if (size == 0 || size > kMaxCoverBytes)
 			return;
 		DataReader reader(stream);
-		uint32_t loaded = reader.LoadAsync((uint32_t)size).get();
+		uint32_t loaded = wait_result(reader.LoadAsync((uint32_t)size));
 		std::string bytes((size_t)loaded, '\0');
 		reader.ReadBytes(winrt::array_view<uint8_t>((uint8_t *)bytes.data(), (uint8_t *)bytes.data() + loaded));
+		size_t hash = std::hash<std::string>{}(bytes);
+		if (cache.has_cover && hash == cache.cover_hash)
+			return; // same image as before
 		// The bytes decide the content type (State sniffs them); the reported type is ignored.
-		if (State::get().set_cover(id, std::move(bytes))) {
-			cache.cover_version++;
-			cache.has_cover = true;
+		cache.has_cover = State::get().set_cover(id, std::move(bytes));
+		if (cache.has_cover) {
+			cache.cover_hash = hash;
+			cache.cover_version = ++cover_version;
 		}
 	} catch (...) {
 		// no cover for this track
@@ -113,7 +142,7 @@ static void read_cover(const GlobalSystemMediaTransportControlsSessionMediaPrope
 static void publish(const GlobalSystemMediaTransportControlsSession &s, const std::string &id, const std::string &aumid,
 		    SessionCache &cache)
 {
-	auto props = s.TryGetMediaPropertiesAsync().get();
+	auto props = wait_result(s.TryGetMediaPropertiesAsync());
 	TrackInfo t;
 	t.title = winrt::to_string(props.Title());
 	if (t.title.empty()) {
@@ -127,6 +156,11 @@ static void publish(const GlobalSystemMediaTransportControlsSession &s, const st
 	std::string key = t.title + "|" + t.artist + "|" + t.album;
 	if (key != cache.key) {
 		cache.key = key;
+		cache.has_cover = false; // the old cover is not shown for the new track
+		cache.cover_reads_left = 3;
+	}
+	if (cache.cover_reads_left > 0) {
+		cache.cover_reads_left--;
 		read_cover(props, id, cache);
 	}
 
@@ -164,7 +198,7 @@ static void publish(const GlobalSystemMediaTransportControlsSession &s, const st
 // One connection to the session manager; returns when `running` goes false or the manager fails.
 static void poll_sessions(std::map<std::string, SessionCache> &cache, std::set<std::string> &published)
 {
-	auto mgr = GlobalSystemMediaTransportControlsSessionManager::RequestAsync().get();
+	auto mgr = wait_result(GlobalSystemMediaTransportControlsSessionManager::RequestAsync());
 	obs_log(LOG_INFO, "Windows media sessions: connected");
 	int64_t next_meta = 0;
 	while (running) {

@@ -43,6 +43,11 @@ bool start_server()
 	return true;
 }
 
+bool server_running()
+{
+	return server != nullptr;
+}
+
 void stop_server()
 {
 	server.reset();

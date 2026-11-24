@@ -9,6 +9,8 @@
 namespace nowplaying {
 
 bool start_server();
+// False when the port was taken: the sources then show nothing rather than another program's page.
+bool server_running();
 void stop_server();
 void register_overlay_source();
 void register_dock();

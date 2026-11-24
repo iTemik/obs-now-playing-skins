@@ -44,9 +44,12 @@ struct OverlaySource {
 	std::shared_ptr<AudioAnalyzer> analyzer = std::make_shared<AudioAnalyzer>();
 	std::mutex audio_mutex; // guards the fields below: update (UI thread) and tick (graphics thread)
 	bool viz_on = false;
-	std::string audio_want;                  // UUID of the audio source to listen to; "" = Desktop Audio
-	obs_weak_source_t *audio_weak = nullptr; // the source the callback is attached to
-	float audio_check = 0;                   // seconds since the attachment was last checked
+	std::string audio_want; // UUID of the audio source to listen to; "" = Desktop Audio
+	// The source the callback is attached to, with a strong reference: a weak one could already be
+	// dead (OBS destroys sources later, on another thread) while that source still calls us, and
+	// then the callback could not be removed before this context is deleted.
+	obs_source_t *audio_src = nullptr;
+	float audio_check = 0; // seconds since the attachment was last checked
 };
 
 static std::atomic<int> next_source_id{1};
@@ -132,37 +135,32 @@ static obs_source_t *find_audio_source(const std::string &want)
 
 static void detach_audio_locked(OverlaySource *ctx)
 {
-	if (!ctx->audio_weak)
+	if (!ctx->audio_src)
 		return;
-	obs_source_t *s = obs_weak_source_get_source(ctx->audio_weak);
-	if (s) {
-		// Synchronous: OBS holds its callback lock while calling us, so no call is in flight after this.
-		obs_source_remove_audio_capture_callback(s, audio_captured, ctx);
-		obs_source_release(s);
-	}
-	obs_weak_source_release(ctx->audio_weak);
-	ctx->audio_weak = nullptr;
+	// Synchronous: OBS holds its callback lock while calling us, so no call is in flight after this.
+	obs_source_remove_audio_capture_callback(ctx->audio_src, audio_captured, ctx);
+	obs_source_release(ctx->audio_src);
+	ctx->audio_src = nullptr;
 }
 
 // Attaches to the wanted source if it is not attached already (it may appear later: the scene
 // collection loads sources one by one, the user may add it afterwards, or change the device).
+// A source the user removed is let go, so the reference does not keep it alive.
 static void sync_audio_locked(OverlaySource *ctx)
 {
 	obs_source_t *want = ctx->viz_on ? find_audio_source(ctx->audio_want) : nullptr;
-	if (want && !(obs_source_get_output_flags(want) & OBS_SOURCE_AUDIO)) {
+	if (want && (!(obs_source_get_output_flags(want) & OBS_SOURCE_AUDIO) || obs_source_removed(want))) {
 		obs_source_release(want);
 		want = nullptr;
 	}
-	obs_source_t *have = ctx->audio_weak ? obs_weak_source_get_source(ctx->audio_weak) : nullptr;
-	if (want != have || (!have && ctx->audio_weak)) {
+	if (want != ctx->audio_src) {
 		detach_audio_locked(ctx);
 		if (want) {
 			obs_source_add_audio_capture_callback(want, audio_captured, ctx);
-			ctx->audio_weak = obs_source_get_weak_source(want);
+			ctx->audio_src = obs_source_get_ref(want);
 			obs_log(LOG_INFO, "visualizer listens to \"%s\"", obs_source_get_name(want));
 		}
 	}
-	obs_source_release(have);
 	obs_source_release(want);
 }
 
@@ -371,7 +369,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 static void fill_browser_settings(OverlaySource *ctx, obs_data_t *bs, obs_data_t *s)
 {
 	obs_data_set_bool(bs, "is_local_file", false);
-	obs_data_set_string(bs, "url", build_url(ctx, s).c_str());
+	obs_data_set_string(bs, "url", server_running() ? build_url(ctx, s).c_str() : "about:blank");
 	obs_data_set_int(bs, "width", obs_data_get_int(s, "width") * ctx->scale);
 	obs_data_set_int(bs, "height", obs_data_get_int(s, "height") * ctx->scale);
 	obs_data_set_bool(bs, "reroute_audio", false);
