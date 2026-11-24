@@ -582,11 +582,19 @@ static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
+// Own colors replace all the palette sets (accent, card and text), so the Palette list is hidden then.
+static void update_palette_visible(obs_properties_t *p, obs_data_t *s)
+{
+	bool visible = source_caps(s).palette && !obs_data_get_bool(s, "custom_colors");
+	obs_property_set_visible(obs_properties_get(p, "palette"), visible);
+}
+
 static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	bool on = obs_data_get_bool(s, "custom_colors");
 	for (const char *name : {"accent", "bg_color", "text_color"})
 		obs_property_set_visible(obs_properties_get(p, name), on);
+	update_palette_visible(p, s);
 	return true;
 }
 
@@ -615,9 +623,9 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	// Only the settings the skin (for an own skin: its base) uses: the palette belongs to classic
-	// and minimal; minimal is one line, no shape or visualizer.
+	// and minimal (and is hidden with own colors); minimal is one line, no shape or visualizer.
 	const SkinCaps caps = source_caps(s);
-	obs_property_set_visible(obs_properties_get(p, "palette"), caps.palette);
+	update_palette_visible(p, s);
 	obs_property_set_visible(obs_properties_get(p, "shape"), caps.shape);
 	obs_property_set_visible(obs_properties_get(p, "viz"), caps.viz);
 	bool viz = obs_data_get_bool(s, "viz");
