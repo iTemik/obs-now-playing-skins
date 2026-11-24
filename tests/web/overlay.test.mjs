@@ -14,7 +14,7 @@ const repo = (rel) => fileURLToPath(new URL('../../' + rel, import.meta.url));
 const page = readFileSync(repo('data/web/overlay.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 // Built-in skins: folders with skin.css (header "key: value" lines) and art.html for the "+" variant.
-const skinDirs = readdirSync(repo('data/skins')).filter((d) => !d.startsWith('_') && statSync(repo('data/skins/' + d)).isDirectory());
+const skinDirs = readdirSync(repo('data/skins')).filter((d) => statSync(repo('data/skins/' + d)).isDirectory());
 const SKIN = Object.fromEntries(skinDirs.map((id) => {
   const css = readFileSync(repo(`data/skins/${id}/skin.css`), 'utf8');
   const head = css.match(/^\/\*([\s\S]*?)\*\//)[1];
@@ -108,10 +108,12 @@ test('palette and visualizer lists match the plugin', () => {
   assert.deepEqual([...styles.matchAll(/^\s*(\w+): \{ line: \w+, circle: \w+ \},$/gm)].map((m) => m[1]), viz);
 });
 
-test('built-in skins: nine folders, Classic and Minimal first', () => {
-  assert.deepEqual(SKINS, ['classic', 'minimal', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']);
-  assert.deepEqual(SKINS.filter((s) => SKIN[s].palette), ['classic', 'minimal']);
-  assert.deepEqual(SKINS.filter((s) => !SKIN[s].detailed || !SKIN[s].shape || !SKIN[s].viz || SKIN[s].oneLine), ['minimal']);
+test('built-in skins: eleven folders, Classic and Minimal first', () => {
+  assert.deepEqual(SKINS, ['classic', 'minimal', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro',
+    'neon', 'outline']);
+  assert.deepEqual(SKINS.filter((s) => SKIN[s].palette), ['classic', 'minimal', 'outline']);
+  assert.deepEqual(SKINS.filter((s) => !SKIN[s].shape || !SKIN[s].viz || SKIN[s].oneLine), ['minimal']);
+  assert.deepEqual(SKINS.filter((s) => !SKIN[s].detailed), ['minimal', 'neon', 'outline']);
   for (const mark of ['<!-- skin:css -->', '<!-- skin:art -->', '<!-- skin:ring -->']) assert.ok(page.includes(mark), mark);
   assert.ok(!html.includes('<!-- skin:'));
   // the page itself has no skin rules: they live in the skin folders
@@ -350,8 +352,8 @@ test('demo shows a built-in cover, real tracks cannot use it', async () => {
 });
 
 test('every skin has CSS', () => {
-  // classic is the page's base CSS; minimal has no fill
-  for (const skin of SKINS.filter((s) => s !== 'classic' && s !== 'minimal'))
+  // classic is the page's base CSS; minimal and outline take the palette's card color
+  for (const skin of SKINS.filter((s) => !SKIN[s].palette))
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
 });
 

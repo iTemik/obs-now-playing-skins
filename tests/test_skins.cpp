@@ -159,11 +159,11 @@ TEST(registry_and_compose)
 
 TEST(repo_skins)
 {
-	// every folder in data/skins is a usable built-in skin, except _examples (template and example own skins)
+	// every folder in data/skins is a usable built-in skin; the template is a file
 	std::vector<std::string> ids = load_repo_skins();
 	auto now = builtin_skins();
 	CHECK_EQ(now->size(), ids.size());
-	CHECK_EQ(now->size(), size_t(9));
+	CHECK_EQ(now->size(), size_t(11));
 	for (const BuiltinSkin &s : *now) {
 		CHECK(!s.title.empty() && s.title != s.id);
 		CHECK(s.css.find("[data-skin=\"" + s.id + "\"]") != std::string::npos || s.id == "classic");

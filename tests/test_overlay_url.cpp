@@ -92,7 +92,7 @@ TEST(unknown_skin_and_bad_opacity_are_normalized)
 
 TEST(all_skins_are_known)
 {
-	CHECK_EQ(skin_ids().size(), size_t(9));
+	CHECK_EQ(skin_ids().size(), size_t(11));
 	for (const std::string &s : skin_ids())
 		CHECK_EQ(normalize_skin(s), s);
 	CHECK_EQ(normalize_skin(""), std::string("classic"));
@@ -216,12 +216,15 @@ TEST(skin_caps_table)
 	CHECK(!m.detailed && m.palette && !m.shape && !m.viz);
 	const SkinCaps c = skin_caps("classic");
 	CHECK(c.detailed && c.palette && c.shape && c.viz);
-	// every other skin: detailed, shapes and visualizer, its own colors (no palette)
+	// every other skin: shapes and visualizer; the themed ones are detailed with their own colors,
+	// Neon has no "+" variant, Outline takes the palette
 	for (const std::string &s : skin_ids()) {
 		if (s == "classic" || s == "minimal")
 			continue;
 		const SkinCaps k = skin_caps(s);
-		CHECK(k.detailed && !k.palette && k.shape && k.viz);
+		CHECK(k.shape && k.viz);
+		CHECK_EQ(k.detailed, s != "neon" && s != "outline");
+		CHECK_EQ(k.palette, s == "outline");
 	}
 	// unknown skins are drawn as classic
 	for (const char *bad : {"", "evil", "Minimal", "minimal+"}) {

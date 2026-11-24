@@ -1,0 +1,25 @@
+/* name: Outline
+   order: 110
+   palette: yes
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md.
+   A frame and a round cover colored by the Palette list: the skin sets no colors of its own, only
+   the shape of the card, and uses the palette variables. */
+
+[data-skin="outline"] {
+  --radius: 22px;
+  --cover-radius: 50%;
+}
+
+/* A frame and a soft glow in the palette's accent color, over the palette's card color. */
+[data-skin="outline"] .deco {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 10px var(--accent), inset 0 0 0 4px var(--palette-card-to);
+}
+[data-skin="outline"] .cover { box-shadow: 0 0 0 2px var(--accent); }
+[data-skin="outline"] .label { letter-spacing: .25em; }
+[data-skin="outline"] .bar::before { background: var(--accent); opacity: .25; }
+[data-skin="outline"] .bar i { background: var(--accent); }
+
+[data-skin="outline"][data-shape="circle"] .ring { box-shadow: 0 0 0 2px var(--accent); }

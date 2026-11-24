@@ -260,10 +260,10 @@ static void fill_audio_list(obs_property_t *list)
 		obs_property_list_add_string(list, it.name.c_str(), it.uuid.c_str());
 }
 
-// Own skins: .css files in the skins folders. The user's folder (OBS config, plugin_config/
-// obs-now-playing-skins/skins) wins over the examples shipped with the plugin
-// (data/skins/_examples; the folders next to it are the built-in skins). Only files in these
-// folders, with names checked by is_valid_skin_name, are read. The CSS goes into the browser
+// Own skins: .css files in the user's skins folder (OBS config, plugin_config/
+// obs-now-playing-skins/skins), the only place they are read from (the plugin's data/skins holds
+// the built-in skin folders and the template). Only files directly in it, with names checked by
+// is_valid_skin_name, are read. The CSS goes into the browser
 // source's own "css" setting (the standard OBS way to restyle a page), so the HTTP server never
 // serves files, and the overlay CSP still blocks external images, fonts and connections.
 static std::string user_skins_dir()
@@ -274,7 +274,7 @@ static std::string user_skins_dir()
 	if (!out.empty() && !os_file_exists(out.c_str())) {
 		os_mkdirs(out.c_str());
 		// first run: put the template next to the user's skins
-		char *tpl = obs_module_file("skins/_examples/_template.css");
+		char *tpl = obs_module_file("skins/_template.css");
 		if (tpl)
 			os_copyfile(tpl, (out + "/_template.css").c_str());
 		bfree(tpl);
@@ -288,10 +288,6 @@ static std::vector<std::string> skin_dirs()
 	std::string user = user_skins_dir();
 	if (!user.empty())
 		dirs.push_back(user);
-	char *builtin = obs_module_file("skins/_examples");
-	if (builtin)
-		dirs.push_back(builtin);
-	bfree(builtin);
 	return dirs;
 }
 

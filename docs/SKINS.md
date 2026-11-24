@@ -4,9 +4,8 @@ There are two kinds of skins, and neither needs a code change:
 
 - **Own skins:** one `.css` file in a skins folder, drawn over a built-in skin. This is the way for
   everyone: the plugin finds the files by itself and lists them under **Theme** as "Own: <name>".
-- **Built-in skins:** a folder in the plugin's `data/skins` (Classic, Vikings, ...). The `_examples`
-  folder there is not a skin: it holds the template and the example own skins. They can also
-  have drawings (the detailed "+" variant); they ship with the plugin.
+- **Built-in skins:** a folder in the plugin's `data/skins` (Classic, Vikings, ..., Neon, Outline).
+  They can also have drawings (the detailed "+" variant); they ship with the plugin.
 
 The shape (rectangle, square, circle) is chosen in its own list for both.
 
@@ -17,15 +16,15 @@ The shape (rectangle, square, circle) is chosen in its own list for both.
 - **Your own:** `%APPDATA%\obs-studio\plugin_config\obs-now-playing-skins\skins` (Windows). The
   **Open own skins folder** button in the source properties opens it. The folder is created the first
   time you open the properties, and the template `_template.css` is put there.
-- **Examples:** the plugin's `data/skins/_examples` folder (the same path in the repository):
-  `neon.css` and `outline.css`, plus the template `_template.css`. If names match, your own file wins over the built-in one.
+- **Template:** `data/skins/_template.css` in the plugin, copied into your folder the first time.
 
 Files whose names start with `_` or `.` are not listed (that is how the template stays hidden). The
 file name without `.css` is up to 64 bytes, without `/ \ : + * ? " < > |`.
 
 ## Adding a skin
 
-1. Copy `_template.css` or `neon.css` under your own name, for example `Neon.css`.
+1. Copy `_template.css` under your own name, for example `My neon.css`, or start from a built-in
+   skin (see below).
 2. Put the file into your skins folder.
 3. Click **Rescan skins folder** in the source properties (or reopen the properties) and pick the theme.
    After editing the file, click **Rescan skins folder** again.
@@ -44,7 +43,7 @@ A comment at the very start of the file sets the name and the base:
 - `base`: the built-in theme the skin is drawn over: `classic`, `nord`, `forest`, `fantasy`, `glass`,
   `corporate`, `police`, `retro` or `minimal` (`classic` by default); with "+" at the end (`nord+`) it is
   drawn over the detailed variant (`minimal` has none). You can take a theme and change only the colors.
-- `palette`: `yes` lets the **Palette** list color the skin (only with base `classic` or `minimal`).
+- `palette`: `yes` lets the **Palette** list color the skin (only on a base that has it: `classic`, `minimal` or `outline`).
   Leave the colors to the palette then: do not set `--accent` or `--fg`, and use `var(--accent)`,
   `var(--fg)`, `var(--palette-card)` (the card color) and `var(--palette-card-from)` /
   `var(--palette-card-to)` (the Classic+ gradient ends); `[data-palette="red"]` selects one color.
@@ -54,7 +53,7 @@ The source properties follow the base: a skin on `minimal` is one line like the 
 Shape or visualizer settings, the source gets the minimal size when you pick it). The **Palette**
 list is shown only for skins with `palette: yes`; "Own colors" works on top of any skin.
 
-The card's classes, attributes and variables are described in `data/skins/_examples/_template.css`.
+The card's classes, attributes and variables are described in `data/skins/_template.css`.
 
 ## Limits and security
 

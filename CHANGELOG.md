@@ -4,6 +4,14 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.35.0 — 2026-11-24
+- Neon and Outline are built-in skins now, `data/skins/neon/` and `data/skins/outline/`, listed as
+  "Neon" and "Outline" after Retrowave (no "+" variant). Outline takes the Palette list like Classic.
+  They look the same as the old "Own: Neon" / "Own: Outline" (checked pixel by pixel). A source that used "Own: Neon" or "Own: Outline"
+  needs Neon or Outline picked again.
+- `data/skins/_examples` is gone: the template is `data/skins/_template.css` again, and own skins are
+  read only from the user's skins folder.
+
 ## 0.34.2 — 2026-11-24
 - The template and the example own skins (`_template.css`, `neon.css`, `outline.css`) moved from
   `data/skins` to `data/skins/_examples`, so `data/skins` holds only the built-in skin folders. The

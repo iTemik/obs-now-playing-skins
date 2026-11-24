@@ -1,0 +1,32 @@
+/* name: Neon
+   order: 100
+
+   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md.
+   Neon tubes: a magenta frame and glowing text on a dark violet card. */
+
+[data-skin="neon"] {
+  --accent: #ff4fd8;
+  --fg: #f4f0ff;
+  --radius: 12px;
+  --cover-radius: 8px;
+  --panel: #12081f;
+  --font: "Segoe UI", "Bahnschrift", system-ui, sans-serif;
+}
+
+[data-skin="neon"] .fill { background: linear-gradient(135deg, #1b0b2e, #0b0614 70%); }
+[data-skin="neon"] .deco {
+  border: 1.5px solid #ff4fd8;
+  box-shadow: 0 0 6px #ff4fd8, 0 0 18px rgba(255, 79, 216, .55), inset 0 0 12px rgba(255, 79, 216, .35);
+  background:
+    linear-gradient(90deg, transparent, #3df2ff 30%, #3df2ff 70%, transparent) bottom 4px left 16px / calc(100% - 32px) 1px no-repeat !important;
+}
+[data-skin="neon"] .label { color: #3df2ff; text-shadow: 0 0 6px #3df2ff; letter-spacing: .2em; }
+[data-skin="neon"] .title { text-shadow: 0 0 4px #fff, 0 0 12px #ff4fd8; }
+[data-skin="neon"] .artist { opacity: .85; }
+[data-skin="neon"] .cover { box-shadow: 0 0 0 1.5px #3df2ff, 0 0 14px rgba(61, 242, 255, .6); }
+[data-skin="neon"] .bar::before { background: #3df2ff; opacity: .18; }
+[data-skin="neon"] .bar i { background: linear-gradient(90deg, #3df2ff, #ff4fd8); box-shadow: 0 0 8px #ff4fd8; }
+
+[data-skin="neon"][data-shape="circle"] .ring { box-shadow: 0 0 0 2px #ff4fd8, 0 0 22px rgba(255, 79, 216, .7); }
+[data-skin="neon"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1.5px #ff4fd8, 0 0 14px rgba(255, 79, 216, .5); }

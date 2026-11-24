@@ -19,7 +19,7 @@ struct SkinCaps {
 // Capabilities of a built-in skin; an unknown skin is drawn as classic and gets classic's.
 SkinCaps skin_caps(const std::string &skin); // by value: 4 bools
 
-// Palette of the classic and minimal skins (?palette=), by hue: warm, green, cool, then the neutrals.
+// Palette of the skins with "palette: yes" in their header (classic, minimal, outline; ?palette=), by hue: warm, green, cool, then the neutrals.
 constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
 // Each palette color, same order as kPalette; must match [data-palette] in overlay.html (checked by the
 // page tests). Accent: label, progress and art. Card: the flat Classic / Minimal card color.
@@ -88,7 +88,7 @@ struct OverlayOptions {
 	std::string lang;
 	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
 	int bg_zoom = 100;         // percent, 100..400
-	std::string palette = "blue"; // classic and minimal only; empty: no palette (own skins)
+	std::string palette = "blue"; // skins with the palette only; empty: no palette (own skins)
 	// Audio visualizer: style from kVizStyles (audio-viz.hpp), empty = off. `viz_id` is the
 	// source's key in AudioRegistry; the page reads /api/audio?id=<viz_id>.
 	std::string viz;

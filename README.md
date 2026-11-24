@@ -23,10 +23,11 @@ browser cannot read its data. Details: [SECURITY.md](SECURITY.md).
 ## Appearance
 
 In the properties of the "Music: now playing" source:
-- **Theme:** Classic, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave. Each has a
-  detailed variant marked "+" (Classic+, Vikings+…): planks, knotwork, runes and a shield with
+- **Theme:** Classic, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave, Neon, Outline.
+  The first eight have a detailed variant marked "+" (Classic+, Vikings+…): planks, knotwork, runes and a shield with
   axes for the vikings; a light bar and badge for police; a sun, hills and a moving grid for retrowave;
-  ornaments and animation for the others. Themes are CSS and SVG drawn in code, one folder per
+  ornaments and animation for the others. Neon is glowing magenta and cyan tubes; Outline is a frame
+  and a round cover in the Palette color. Themes are CSS and SVG drawn in code, one folder per
   theme in `data/skins/` (a new folder is a new theme), with no third-party fonts or images.
 - **Minimal** theme (right after Classic in the list): one short line "Artist — Title" that scrolls
   when it does not fit, a bit taller than the text, progress as a thin line along the bottom edge. No
@@ -37,14 +38,13 @@ In the properties of the "Music: now playing" source:
   when you enlarge the source.
 - **Background opacity** 0–100 %: text and cover stay opaque.
 - **Own colors** (accent, background, text) instead of the theme colors.
-- **Palette** for the classic and minimal themes: a list with color tiles in the source
+- **Palette** for the Classic, Minimal and Outline themes: a list with color tiles in the source
   properties, in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
   silver, gray, dark. Gold, light yellow, mint and silver are light cards with dark text. Classic and
   Minimal use one flat color; Classic+ uses a gradient (teal into navy, blue into indigo).
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
-  change the plugin. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_examples/_template.css` and
-  the examples `data/skins/_examples/neon.css` (own colors) and `data/skins/_examples/outline.css` (colored by the
-  Palette list, `palette: yes` in its header).
+  change the plugin. See [docs/SKINS.md](docs/SKINS.md) and the template `data/skins/_template.css`;
+  any built-in skin's `skin.css` (for example `data/skins/neon/skin.css`) is a good starting point.
 - **Audio visualizer** (on/off), moving to the sound, in five styles: spectrum bars (bass, mids,
   highs), mirrored bars (growing up and down from a center line), an LED matrix (columns of square
   cells lit from the bottom, green to yellow to red), a waveform line (pulse) and fire waves (three smooth glowing layers,

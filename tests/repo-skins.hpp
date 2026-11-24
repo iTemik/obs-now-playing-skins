@@ -30,8 +30,6 @@ inline std::vector<std::string> load_repo_skins()
 		if (!e.is_directory())
 			continue;
 		std::string id = e.path().filename().string();
-		if (id[0] == '_') // _examples: the template and the example own skins
-			continue;
 		nowplaying::BuiltinSkin s;
 		fs::path art = e.path() / "art.html";
 		if (nowplaying::make_builtin_skin(id, read_repo_file(e.path() / "skin.css"),
