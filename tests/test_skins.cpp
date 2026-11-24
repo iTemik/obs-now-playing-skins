@@ -48,6 +48,16 @@ TEST(meta)
 	m = parse_skin_meta("  /* Base: GLASS\n name:\n*/", "x");
 	CHECK_EQ(m.base, std::string("classic")); // unknown skin names fall back
 	CHECK_EQ(m.title, std::string("x"));
+	for (const char *own : {"/* base: own:Neon */", "/* base: own: */", "/* base: nord\n base: own:x+ */"}) {
+		m = parse_skin_meta(own, "x"); // an own skin is no base: classic (a later line wins)
+		CHECK_EQ(m.base, std::string("classic"));
+		CHECK(!m.detailed);
+	}
+	m = parse_skin_meta("/* base: */", "x");
+	CHECK_EQ(m.base, std::string("classic"));
+	m = parse_skin_meta("/* base: nord+ */", "x");
+	CHECK_EQ(m.base, std::string("nord"));
+	CHECK(m.detailed);
 	m = parse_skin_meta("/* base: glass", "x"); // unterminated
 	CHECK_EQ(m.base, std::string("classic"));
 }

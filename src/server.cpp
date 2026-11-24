@@ -31,8 +31,15 @@ static bool read_module_file(const char *rel, std::string &out)
 
 bool start_server()
 {
-	server = std::make_unique<HttpServer>(State::get(), [](std::string &out) {
-		return read_module_file("web/overlay.html", out);
+	// Read once: the page is the same for every request until the plugin is loaded again.
+	auto page = std::make_shared<std::string>();
+	if (!read_module_file("web/overlay.html", *page))
+		page.reset(); // /overlay answers 500
+	server = std::make_unique<HttpServer>(State::get(), [page](std::string &out) {
+		if (!page)
+			return false;
+		out = *page;
+		return true;
 	});
 	if (!server->start(kPort)) {
 		obs_log(LOG_ERROR, "cannot listen on 127.0.0.1:%d: the port is used by another program", kPort);

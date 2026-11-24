@@ -3,6 +3,7 @@
 #include "skins.hpp"
 
 #include "overlay-url.hpp"
+#include "text.hpp"
 
 #include <cctype>
 
@@ -40,10 +41,7 @@ std::string skin_name_from_file(const std::string &file_name)
 {
 	if (file_name.size() <= 4)
 		return "";
-	std::string ext = file_name.substr(file_name.size() - 4);
-	for (char &c : ext)
-		c = (char)std::tolower((unsigned char)c);
-	if (ext != ".css")
+	if (ascii_lower(file_name.substr(file_name.size() - 4)) != ".css")
 		return "";
 	std::string name = file_name.substr(0, file_name.size() - 4);
 	return is_valid_skin_name(name) ? name : "";
@@ -79,9 +77,7 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 		size_t colon = line.find(':');
 		if (colon == std::string::npos)
 			continue;
-		std::string key = trim(line.substr(0, colon));
-		for (char &c : key)
-			c = (char)std::tolower((unsigned char)c);
+		std::string key = ascii_lower(trim(line.substr(0, colon)));
 		std::string value = trim(line.substr(colon + 1));
 		if (key == "name" && !value.empty() && value.size() <= 64) {
 			bool ok = true;
@@ -91,12 +87,10 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 			if (ok)
 				m.title = value;
 		} else if (key == "base") {
-			m.detailed = !value.empty() && value.back() == '+';
-			if (m.detailed)
-				value.pop_back();
-			m.base = normalize_skin(value);
-			if (m.base != value || !skin_has_detailed(m.base))
-				m.detailed = false;
+			// same rules as a theme id; "own:..." is no base: parse_theme leaves plain classic then
+			Theme t = parse_theme(value);
+			m.base = t.skin;
+			m.detailed = t.detailed;
 		}
 	}
 	return m;

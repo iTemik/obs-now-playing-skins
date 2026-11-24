@@ -2,17 +2,13 @@
 // Copyright (C) 2026 Artem
 #include "media-util.hpp"
 
+#include "text.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 
 namespace nowplaying {
-
-static std::string lower(std::string s)
-{
-	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-	return s;
-}
 
 static bool has(const std::string &s, const char *needle)
 {
@@ -21,7 +17,7 @@ static bool has(const std::string &s, const char *needle)
 
 AppInfo app_info(const std::string &aumid)
 {
-	std::string a = lower(aumid);
+	std::string a = ascii_lower(aumid);
 	if (has(a, "spotify"))
 		return {"Spotify", "Spotify"};
 	if (has(a, "yandex") && has(a, "music"))

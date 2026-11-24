@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -16,6 +17,11 @@
 namespace nowplaying {
 
 constexpr int kPort = 8765;
+
+// Player ids are "sys:<AppUserModelId>" (Windows media sessions, src/smtc.cpp).
+constexpr const char *kPlayerIdPrefix = "sys:";
+// The app part of a player id ("sys:Spotify.exe" -> "Spotify.exe"); `id` itself without the prefix.
+std::string player_id_app(const std::string &id);
 
 struct TrackInfo {
 	std::string title;
@@ -98,10 +104,12 @@ private:
 		int64_t received_at = 0;
 		int64_t play_started_at = 0;
 	};
-	struct Cover {
-		std::string bytes;
+	// Shared, so a reader copies only the pointer under the lock and the bytes after it.
+	struct Image {
+		std::shared_ptr<const std::string> bytes;
 		std::string type;
 	};
+	using Images = std::map<std::string, Image>;
 	struct Queued {
 		Command cmd;
 		int64_t at;
@@ -109,12 +117,18 @@ private:
 
 	// Caller holds mtx. Returns nullptr if no player matches.
 	const Player *selected_locked(int64_t now, std::string *id = nullptr) const;
+	// Playing and reported recently.
+	static bool is_live(const Player &p, int64_t now);
+	// Shared by covers and backgrounds. At most kMaxPlayers images; a new one still fits if its id
+	// is a known player (`player_ids`, covers) or already has an image (backgrounds).
+	bool set_image(Images &images, const std::string &id, std::string bytes, bool player_ids);
+	bool get_image(const Images &images, const std::string &id, std::string &bytes, std::string &type);
 
 	Clock clock_;
 	std::mutex mtx;
 	std::map<std::string, Player> players_;
-	std::map<std::string, Cover> covers_;
-	std::map<std::string, Cover> backgrounds_;
+	Images covers_;
+	Images backgrounds_;
 	std::string player_choice_ = "auto";
 	std::set<std::string> hidden_;
 	std::vector<Queued> queue_;

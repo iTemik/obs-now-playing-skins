@@ -58,8 +58,7 @@ void State::set_track(const std::string &id, const TrackInfo &t)
 		it = players_.emplace(id, Player{}).first;
 	}
 	Player &p = it->second;
-	bool was_live = p.track.status == "playing" && now - p.received_at <= kPlayingStaleMs;
-	if (t.status == "playing" && !was_live)
+	if (t.status == "playing" && !is_live(p, now))
 		p.play_started_at = now;
 	p.track = t;
 	p.received_at = now;
@@ -70,6 +69,11 @@ void State::remove_player(const std::string &id)
 	std::lock_guard<std::mutex> lock(mtx);
 	players_.erase(id);
 	covers_.erase(id);
+}
+
+bool State::is_live(const Player &p, int64_t now)
+{
+	return p.track.status == "playing" && now - p.received_at <= kPlayingStaleMs;
 }
 
 const State::Player *State::selected_locked(int64_t now, std::string *id) const
@@ -83,7 +87,7 @@ const State::Player *State::selected_locked(int64_t now, std::string *id) const
 			continue;
 		if (player_choice_ == "auto" && hidden_.count(kv.first))
 			continue;
-		bool live = p.track.status == "playing" && now - p.received_at <= kPlayingStaleMs;
+		bool live = is_live(p, now);
 		bool better;
 		if (!best)
 			better = true;
@@ -179,54 +183,57 @@ std::vector<Command> State::pop_commands(const std::string &id)
 	return out;
 }
 
-bool State::set_cover(const std::string &id, std::string bytes)
+bool State::set_image(Images &images, const std::string &id, std::string bytes, bool player_ids)
 {
 	const char *type = sniff_image_type(bytes);
+	std::shared_ptr<const std::string> data;
+	if (*type)
+		data = std::make_shared<const std::string>(std::move(bytes));
 	std::lock_guard<std::mutex> lock(mtx);
-	if (!*type) {
-		covers_.erase(id);
+	if (!data) {
+		images.erase(id);
 		return false;
 	}
-	if (!players_.count(id) && covers_.size() >= kMaxPlayers)
+	bool known = player_ids ? players_.count(id) > 0 : images.count(id) > 0;
+	if (!known && images.size() >= kMaxPlayers)
 		return false;
-	covers_[id] = Cover{std::move(bytes), type};
+	images[id] = Image{std::move(data), type};
 	return true;
+}
+
+bool State::get_image(const Images &images, const std::string &id, std::string &bytes, std::string &type)
+{
+	std::shared_ptr<const std::string> data;
+	{
+		std::lock_guard<std::mutex> lock(mtx);
+		auto it = images.find(id);
+		if (it == images.end())
+			return false;
+		data = it->second.bytes;
+		type = it->second.type;
+	}
+	bytes = *data; // the copy is made without holding the lock
+	return true;
+}
+
+bool State::set_cover(const std::string &id, std::string bytes)
+{
+	return set_image(covers_, id, std::move(bytes), true);
 }
 
 bool State::get_cover(const std::string &id, std::string &bytes, std::string &type)
 {
-	std::lock_guard<std::mutex> lock(mtx);
-	auto it = covers_.find(id);
-	if (it == covers_.end())
-		return false;
-	bytes = it->second.bytes;
-	type = it->second.type;
-	return true;
+	return get_image(covers_, id, bytes, type);
 }
 
 bool State::set_background(const std::string &id, std::string bytes)
 {
-	const char *type = sniff_image_type(bytes);
-	std::lock_guard<std::mutex> lock(mtx);
-	if (!*type) {
-		backgrounds_.erase(id);
-		return false;
-	}
-	if (!backgrounds_.count(id) && backgrounds_.size() >= kMaxPlayers)
-		return false;
-	backgrounds_[id] = Cover{std::move(bytes), type};
-	return true;
+	return set_image(backgrounds_, id, std::move(bytes), false);
 }
 
 bool State::get_background(const std::string &id, std::string &bytes, std::string &type)
 {
-	std::lock_guard<std::mutex> lock(mtx);
-	auto it = backgrounds_.find(id);
-	if (it == backgrounds_.end())
-		return false;
-	bytes = it->second.bytes;
-	type = it->second.type;
-	return true;
+	return get_image(backgrounds_, id, bytes, type);
 }
 
 void State::remove_background(const std::string &id)
@@ -241,10 +248,17 @@ std::string State::player_choice()
 	return player_choice_;
 }
 
+constexpr size_t kPlayerIdPrefixLen = std::char_traits<char>::length(kPlayerIdPrefix);
+
+std::string player_id_app(const std::string &id)
+{
+	return id.rfind(kPlayerIdPrefix, 0) == 0 ? id.substr(kPlayerIdPrefixLen) : id;
+}
+
 std::string State::normalize_player_choice(const std::string &choice)
 {
 	// "auto" or a pinned player id ("sys:<AppUserModelId>"); anything else is "auto".
-	if (choice.size() > 4 && choice.size() <= 512 && choice.rfind("sys:", 0) == 0)
+	if (choice.size() > kPlayerIdPrefixLen && choice.size() <= 512 && choice.rfind(kPlayerIdPrefix, 0) == 0)
 		return choice;
 	return "auto";
 }

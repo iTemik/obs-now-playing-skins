@@ -33,6 +33,8 @@ std::string normalize_palette(const std::string &palette);
 
 // How the background image is laid out (?bgfit=).
 constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};
+// A known layout, anything else "cover".
+std::string normalize_bg_fit(const std::string &fit);
 
 // Widget shapes: rect (card), square (cover fills the card), circle (round cover, text below).
 constexpr const char *kShapes[] = {"rect", "square", "circle"};
@@ -46,6 +48,7 @@ Size shape_size(const std::string &shape, bool viz = false);
 
 // The "Theme" list is a skin plus its detail level (the shape is a separate list):
 // "classic" (not detailed), "classic+" (detailed), "own:Neon" (own skin; its header picks the detail).
+constexpr const char *kOwnThemePrefix = "own:";
 struct Theme {
 	std::string skin = "classic";
 	bool detailed = false;

@@ -12,7 +12,7 @@ namespace nowplaying {
 constexpr size_t kMaxSkinBytes = 256 * 1024;
 
 // A skin name is the file name without ".css": 1..64 bytes, no path separators, no "+"
-// (it separates the shape in a theme id), not starting with "." or "_" (hidden / templates),
+// (it marks the detailed variant in a theme id), not starting with "." or "_" (hidden / templates),
 // no control characters. UTF-8 names (e.g. Cyrillic) are fine.
 bool is_valid_skin_name(const std::string &name);
 

@@ -490,7 +490,8 @@
   root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) && !MINIMAL ? q.get('shape') : 'rect';
   // ?scale=2|3: the plugin gives the browser a scale× larger frame and draws it back at 1/scale,
   // so the card stays the same size on the scene but text and art stay sharp when enlarged.
-  if (['2', '3'].includes(q.get('scale'))) root.style.zoom = q.get('scale');
+  const ZOOM = ['2', '3'].includes(q.get('scale')) ? Number(q.get('scale')) : 1;
+  if (ZOOM > 1) root.style.zoom = String(ZOOM);
   const opacity = Number(q.get('opacity'));
   if (q.get('opacity') !== null && q.get('opacity') !== '' && opacity >= 0 && opacity <= 100)
     root.style.setProperty('--alpha', String(opacity / 100));
@@ -584,14 +585,19 @@
     setTimeout(poll, 1000);
   }
 
+  // the style is written only when it changes, not on every frame
+  let shownWidth = null, shownP = null;
   function tick() {
+    let width = '0', p = '0';
     if (cur && cur.duration > 0) {
       let pos = cur.position;
       if (cur.status === 'playing') pos += (performance.now() - cur.at) / 1000;
       const pct = Math.max(0, Math.min(100, (pos / cur.duration) * 100));
-      bar.style.width = pct + '%';
-      card.style.setProperty('--p', pct.toFixed(2));
-    } else { bar.style.width = '0'; card.style.setProperty('--p', '0'); }
+      width = pct + '%';
+      p = pct.toFixed(2);
+    }
+    if (width !== shownWidth) { bar.style.width = width; shownWidth = width; }
+    if (p !== shownP) { card.style.setProperty('--p', p); shownP = p; }
     requestAnimationFrame(tick);
   }
 
@@ -650,7 +656,6 @@
     if (vizId) connectAudio();
     const g = canvas.getContext && canvas.getContext('2d');
     if (!g) return;
-    const zoom = ['2', '3'].includes(q.get('scale')) ? Number(q.get('scale')) : 1;
     let px = 1, cw = 0, ch = 0, last = performance.now(), agc = 0.5, waveGain = 1;
     let colors = null, t = 0;
 
@@ -672,21 +677,21 @@
 
     function fit() {
       const w = canvas.offsetWidth, h = canvas.offsetHeight;
-      const p = zoom * (window.devicePixelRatio || 1);
+      const p = ZOOM * (window.devicePixelRatio || 1);
       if (w === cw && h === ch && p === px) return;
       cw = w; ch = h; px = p;
       canvas.width = Math.max(1, Math.round(w * p));
       canvas.height = Math.max(1, Math.round(h * p));
     }
 
-    // `count` values from the bands, louder of each group; the top bands rarely move, skip them
-    function groups(count, use) {
+    // `count` values from `arr` (level or peak), the largest of each group of bands; the top bands
+    // rarely move, so only the first 56 are used. Every group has at least one band.
+    function maxOf(arr, count) {
       const out = new Array(count);
-      const n = use || 56;
       for (let i = 0; i < count; i++) {
+        const a = Math.floor(i * 56 / count), b = Math.max(a + 1, Math.floor((i + 1) * 56 / count));
         let m = 0;
-        for (let k = Math.floor(i * n / count); k < Math.floor((i + 1) * n / count) || k === Math.floor(i * n / count); k++)
-          m = Math.max(m, level[Math.min(NB - 1, k)]);
+        for (let k = a; k < b; k++) m = Math.max(m, arr[Math.min(NB - 1, k)]);
         out[i] = m;
       }
       return out;
@@ -714,7 +719,7 @@
     function barsLine(w, h) {
       const n = shape === 'rect' ? 14 : 24, gap = shape === 'rect' ? 3 : 3.5;
       const bw = (w - gap * (n - 1)) / n;
-      const vals = groups(n);
+      const vals = maxOf(level, n);
       const grad = g.createLinearGradient(0, h, 0, 0);
       grad.addColorStop(0, css(colors.accent)); grad.addColorStop(1, css(colors.light));
       g.fillStyle = grad;
@@ -725,7 +730,7 @@
         if (g.roundRect) g.roundRect(x, h - bh, bw, bh, Math.min(bw / 2, 2)); else g.rect(x, h - bh, bw, bh);
         g.fill();
       }
-      const pk = peaksOf(n);
+      const pk = maxOf(peak, n);
       g.fillStyle = css(colors.light, 0.9);
       for (let i = 0; i < n; i++) g.fillRect(i * (bw + gap), h - Math.max(2, lv(pk[i]) * h) - 3, bw, 1.5);
     }
@@ -734,7 +739,7 @@
     function mirrorLine(w, h) {
       const n = shape === 'rect' ? 14 : 24, gap = shape === 'rect' ? 3 : 3.5;
       const bw = (w - gap * (n - 1)) / n, mid = h / 2;
-      const vals = groups(n);
+      const vals = maxOf(level, n);
       const grad = g.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, css(colors.light)); grad.addColorStop(0.5, css(colors.accent)); grad.addColorStop(1, css(colors.light));
       g.fillStyle = grad;
@@ -751,21 +756,12 @@
     // unlit cells stay faintly visible, the peak of each column lingers as one lit cell
     const LED = [[60, 220, 90], [250, 210, 40], [245, 60, 50]];
     const ledColor = (f) => LED[f < 0.6 ? 0 : f < 0.85 ? 1 : 2]; // f: cell height, 0 bottom .. 1 top
-    function peaksOf(n) {
-      const out = new Array(n);
-      for (let i = 0; i < n; i++) {
-        let m = 0;
-        for (let k = Math.floor(i * 56 / n); k <= Math.floor((i + 1) * 56 / n) - 1; k++) m = Math.max(m, peak[k]);
-        out[i] = m;
-      }
-      return out;
-    }
     function ledLine(w, h) {
       const gap = 2, n = shape === 'rect' ? 16 : 28;
       const cell = (w - gap * (n - 1)) / n;
       const rows = Math.max(3, Math.floor((h + gap) / (cell + gap)));
       const ch2 = (h - gap * (rows - 1)) / rows; // cells fill the height exactly, close to square
-      const vals = groups(n), pk = peaksOf(n);
+      const vals = maxOf(level, n), pk = maxOf(peak, n);
       for (let i = 0; i < n; i++) {
         const on = Math.round(lv(vals[i]) * rows), top = Math.min(rows, Math.max(on, Math.round(lv(pk[i]) * rows)));
         const x = i * (cell + gap);
@@ -805,7 +801,7 @@
     function fireLayer(k, n, dt) {
       const [, , scale, up, down, shift, sway] = FIRE[k];
       if (!fireVals[k] || fireVals[k].length !== n) fireVals[k] = new Float32Array(n);
-      const v = fireVals[k], src = k === 0 ? peaksOf(n + 2) : groups(n + 2);
+      const v = fireVals[k], src = k === 0 ? maxOf(peak, n + 2) : maxOf(level, n + 2);
       for (let i = 0; i < n; i++) {
         const want = Math.min(1, (0.1 + lv(src[i + shift]) * 0.9) * scale *
           (0.9 + 0.1 * Math.sin(t * sway * 2.1 + i * 1.7 + k * 2.3)));
@@ -861,7 +857,7 @@
     const ang = (i, n, side) => -Math.PI / 2 + (side ? -1 : 1) * (i + 0.5) / n * Math.PI;
 
     function barsCircle(c) {
-      const n = 48, vals = groups(n);
+      const n = 48, vals = maxOf(level, n);
       const grad = g.createRadialGradient(c, c, R0, c, c, R0 + LEN);
       grad.addColorStop(0, css(colors.accent)); grad.addColorStop(1, css(colors.light));
       g.strokeStyle = grad; g.lineCap = 'round'; g.lineWidth = 3.6;
@@ -877,7 +873,7 @@
 
     // mirrored rays: each ray grows both ways from a center ring, outward and toward the cover
     function mirrorCircle(c) {
-      const n = 48, vals = groups(n), mid = R0 + 1.5 + LEN / 2;
+      const n = 48, vals = maxOf(level, n), mid = R0 + 1.5 + LEN / 2;
       const grad = g.createRadialGradient(c, c, R0, c, c, R0 + LEN + 2);
       grad.addColorStop(0, css(colors.light)); grad.addColorStop(0.5, css(colors.accent)); grad.addColorStop(1, css(colors.light));
       g.strokeStyle = grad; g.lineCap = 'round'; g.lineWidth = 3.6;
@@ -893,7 +889,7 @@
 
     // LED rays: each ray is a column of cells standing on the ring, green at the ring, red at the tip
     function ledCircle(c) {
-      const n = 48, rows = Math.max(5, Math.round(LEN / 6)), gap = 1, vals = groups(n), pk = peaksOf(n);
+      const n = 48, rows = Math.max(5, Math.round(LEN / 6)), gap = 1, vals = maxOf(level, n), pk = maxOf(peak, n);
       const seg = (LEN + 1 - gap * (rows - 1)) / rows;
       g.lineCap = 'butt'; g.lineWidth = 4;
       for (let side = 0; side < 2; side++)
@@ -991,7 +987,7 @@
   }
   if (vizStyle && (vizId || isDemo) && $('viz')) startViz($('viz'));
 
-  if (q.get('demo') === '1') {
+  if (isDemo) {
     cur = { title: TEXT.demoTitle, artist: TEXT.demoArtist, cover: '', status: 'playing', position: 42, duration: 200, at: performance.now(), demo: true };
     render(cur);
   } else poll();

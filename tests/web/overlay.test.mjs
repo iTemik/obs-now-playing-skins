@@ -10,6 +10,14 @@ import vm from 'node:vm';
 
 const html = readFileSync(fileURLToPath(new URL('../../data/web/overlay.html', import.meta.url)), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const header = (name) => readFileSync(fileURLToPath(new URL('../../src/core/' + name, import.meta.url)), 'utf8');
+const overlayHpp = header('overlay-url.hpp');
+// The strings of `constexpr const char *name[] = {...}` in a C++ header.
+const list = (hpp, name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
+// The strings of `const NAME = [...]` in the page script.
+const pageList = (name) => script.match(new RegExp('const ' + name + ' = \\[([^\\]]*)\\]'))[1].match(/'[^']*'/g).map((s) => s.slice(1, -1));
+const SKINS = list(overlayHpp, 'kSkins');
+const DETAILED_SKINS = SKINS.filter((s) => s !== 'minimal'); // minimal has no detailed variant
 
 function el() {
   const classes = new Set();
@@ -42,7 +50,7 @@ async function run(query, state, { status = 200 } = {}) {
   let resolveDone;
   const done = new Promise((r) => (resolveDone = r));
   const ctx = {
-    location: { search: query, protocol: 'http:' },
+    location: { search: query },
     URLSearchParams,
     document: { getElementById: (id) => els[id], documentElement: root, body },
     performance: { now: () => 1000 },
@@ -66,6 +74,12 @@ const track = (over = {}) => ({
   now: 5000, receivedAt: 4900,
   track: { title: 'Song', artist: 'Band', cover: '/cover?player=sys%3AA&v=1', status: 'playing',
     serviceName: 'Spotify', position: 10, duration: 100, ...over },
+});
+
+test('skin, palette and visualizer lists match the plugin', () => {
+  assert.deepEqual(pageList('SKINS'), SKINS);
+  assert.deepEqual(pageList('PALETTE'), list(overlayHpp, 'kPalette'));
+  assert.deepEqual(pageList('VIZ'), list(header('audio-viz.hpp'), 'kVizStyles'));
 });
 
 test('page uses no HTML sinks or eval', () => {
@@ -162,7 +176,7 @@ test('demo mode does not fetch', async () => {
 });
 
 test('known skins are applied, unknown fall back to classic', async () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']) {
+  for (const skin of SKINS) {
     const { root } = await run('?skin=' + skin, track());
     assert.equal(root.dataset.skin, skin);
   }
@@ -182,7 +196,7 @@ test('detailed only when asked', async () => {
 });
 
 test('every skin has a detailed art layer', () => {
-  for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']) {
+  for (const skin of DETAILED_SKINS) {
     assert.ok(html.includes(`class="art art-${skin}"`), skin);
     assert.ok(html.includes(`[data-detailed="1"][data-skin="${skin}"] .art-${skin}`), skin);
   }
@@ -235,10 +249,9 @@ test('palette: classic and minimal only, known colors only', async () => {
 });
 
 test('palette colors match the plugin (dock tiles)', () => {
-  const hpp = readFileSync(fileURLToPath(new URL('../../src/core/overlay-url.hpp', import.meta.url)), 'utf8');
-  const list = (name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
-  const names = list('kPalette'), colors = list('kPaletteAccents'), bases = list('kPaletteBases');
-  const mix = hpp.match(/kPaletteMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
+  const names = list(overlayHpp, 'kPalette'), colors = list(overlayHpp, 'kPaletteAccents');
+  const bases = list(overlayHpp, 'kPaletteBases');
+  const mix = overlayHpp.match(/kPaletteMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
   assert.equal(names.length, colors.length);
   assert.equal(names.length, bases.length);
   assert.equal(names.length, mix.length);
@@ -258,14 +271,9 @@ test('minimal: one line that scrolls when too long, no detailed variant, shape o
   assert.equal(r.root.dataset.viz, undefined);
   assert.equal(r.sources.length, 0);
   assert.equal(r.els.title.firstElementChild.textContent, 'Band \u2014 Song');
-  assert.ok(html.includes("['classic', 'minimal', 'nord'"));
   const noArtist = await run('?skin=minimal', track({ artist: '' }));
   assert.equal(noArtist.els.title.firstElementChild.textContent, 'Song');
   assert.ok(html.includes('[data-skin="minimal"] .card {') && html.includes('transition: none'));
-});
-
-test('no equalizer and no rainbow line', () => {
-  assert.ok(!html.includes('class="eq"') && !html.includes('prism'));
 });
 
 test('art loads nothing external', () => {
@@ -289,7 +297,8 @@ test('demo shows a built-in cover, real tracks cannot use it', async () => {
 });
 
 test('every skin has CSS', () => {
-  for (const skin of ['nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'])
+  // classic is the page's base CSS; minimal has no fill
+  for (const skin of SKINS.filter((s) => s !== 'classic' && s !== 'minimal'))
     assert.ok(html.includes(`[data-skin="${skin}"] .fill`), skin);
 });
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
+#include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
+#include "core/text.hpp"
 #include "test.hpp"
 
 #include <iterator>
@@ -210,6 +212,39 @@ TEST(themes)
 			CHECK_EQ(r.detailed, d && skin_has_detailed(sk));
 		}
 	CHECK_EQ(theme_id(parse_theme("own:Neon")), std::string("own:Neon"));
+}
+
+TEST(pick_and_normalize)
+{
+	CHECK_EQ(pick("b", std::initializer_list<const char *>{"a", "b"}, "z"), std::string("b"));
+	CHECK_EQ(pick("c", std::initializer_list<const char *>{"a", "b"}, "z"), std::string("z"));
+	CHECK_EQ(pick("", kShapes, "rect"), std::string("rect"));
+	for (const char *f : kBgFits)
+		CHECK_EQ(normalize_bg_fit(f), std::string(f));
+	for (const char *bad : {"", "COVER", "tile ", "x;}"})
+		CHECK_EQ(normalize_bg_fit(bad), std::string("cover"));
+	CHECK_EQ(normalize_shape("circle"), std::string("circle"));
+	CHECK_EQ(normalize_shape("Circle"), std::string("rect"));
+	CHECK_EQ(normalize_palette("mint"), std::string("mint"));
+	CHECK_EQ(normalize_palette("light"), std::string("blue"));
+	CHECK_EQ(normalize_viz_style("fire"), std::string("fire"));
+	CHECK_EQ(normalize_viz_style("rainbow"), std::string("bars"));
+	CHECK_EQ(normalize_skin("retro"), std::string("retro"));
+	CHECK_EQ(normalize_skin("own:Neon"), std::string("classic"));
+}
+
+TEST(ascii_lower_changes_only_ascii_letters)
+{
+	CHECK_EQ(ascii_lower("LocalHost:8765"), std::string("localhost:8765"));
+	CHECK_EQ(ascii_lower("Неон.CSS"), std::string("Неон.css")); // UTF-8 bytes stay as they are
+	CHECK_EQ(ascii_lower("@[`{"), std::string("@[`{"));
+	CHECK_EQ(ascii_lower(""), std::string(""));
+}
+
+TEST(own_theme_prefix)
+{
+	CHECK_EQ(own_theme_id("Neon"), std::string(kOwnThemePrefix) + "Neon");
+	CHECK_EQ(parse_theme(own_theme_id("Neon")).own_skin, std::string("Neon"));
 }
 
 TEST(hex)

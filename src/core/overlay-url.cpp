@@ -4,6 +4,7 @@
 
 #include "audio-viz.hpp"
 #include "skins.hpp"
+#include "text.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -12,10 +13,7 @@ namespace nowplaying {
 
 std::string normalize_skin(const std::string &skin)
 {
-	for (const char *s : kSkins)
-		if (skin == s)
-			return skin;
-	return "classic";
+	return pick(skin, kSkins, "classic");
 }
 
 bool skin_has_detailed(const std::string &skin)
@@ -31,18 +29,17 @@ bool skin_has_palette(const std::string &skin)
 
 std::string normalize_palette(const std::string &palette)
 {
-	for (const char *t : kPalette)
-		if (palette == t)
-			return palette;
-	return "blue";
+	return pick(palette, kPalette, "blue");
+}
+
+std::string normalize_bg_fit(const std::string &fit)
+{
+	return pick(fit, kBgFits, "cover");
 }
 
 std::string normalize_shape(const std::string &shape)
 {
-	for (const char *s : kShapes)
-		if (shape == s)
-			return shape;
-	return "rect";
+	return pick(shape, kShapes, "rect");
 }
 
 Size shape_size(const std::string &shape, bool viz)
@@ -58,8 +55,9 @@ Size shape_size(const std::string &shape, bool viz)
 Theme parse_theme(const std::string &theme)
 {
 	Theme s;
-	if (theme.rfind("own:", 0) == 0) {
-		std::string name = theme.substr(4);
+	constexpr size_t prefix_len = std::char_traits<char>::length(kOwnThemePrefix);
+	if (theme.rfind(kOwnThemePrefix, 0) == 0) {
+		std::string name = theme.substr(prefix_len);
 		if (is_valid_skin_name(name))
 			s.own_skin = name;
 		return s;
@@ -82,7 +80,7 @@ std::string theme_id(const std::string &skin, bool detailed)
 
 std::string own_theme_id(const std::string &own_skin)
 {
-	return "own:" + own_skin;
+	return kOwnThemePrefix + own_skin;
 }
 
 std::string theme_id(const Theme &s)
@@ -128,10 +126,7 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	url += "&opacity=" + std::to_string(std::clamp(o.opacity, 0, 100));
 	if (o.background_id > 0) {
 		url += "&bgimg=" + std::to_string(o.background_id) + "&bgv=" + std::to_string(o.background_version);
-		std::string fit = "cover";
-		for (const char *f : kBgFits)
-			if (o.bg_fit == f)
-				fit = f;
+		std::string fit = normalize_bg_fit(o.bg_fit);
 		if (fit != "cover")
 			url += "&bgfit=" + fit;
 		url += "&bgx=" + std::to_string(std::clamp(o.bg_x, 0, 100));

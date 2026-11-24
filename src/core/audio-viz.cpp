@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Artem
 #include "audio-viz.hpp"
 
+#include "text.hpp"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -71,10 +73,7 @@ uint64_t viz_now_ms()
 
 std::string normalize_viz_style(const std::string &style)
 {
-	for (const char *s : kVizStyles)
-		if (style == s)
-			return style;
-	return "bars";
+	return pick(style, kVizStyles, "bars");
 }
 
 AudioAnalyzer::AudioAnalyzer() : ring_(kFftSize, 0.0f), window_(kFftSize)

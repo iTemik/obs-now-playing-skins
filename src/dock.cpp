@@ -24,6 +24,12 @@ static QString T(const char *key)
 	return QString::fromUtf8(obs_module_text(key));
 }
 
+// A player in the lists: its app name, or its id while the app is not known.
+static QString player_label(const std::string &id, const std::string &app)
+{
+	return QString::fromStdString(app.empty() ? id : app);
+}
+
 class MusicDock : public QWidget {
 public:
 	explicit MusicDock(QWidget *parent = nullptr) : QWidget(parent)
@@ -103,14 +109,15 @@ private:
 			for (auto &p : list)
 				seen = seen || p.first == id;
 			if (!seen)
-				list.emplace_back(id, id.substr(4) + " — " + obs_module_text("Dock.Player.NotRunning"));
+				list.emplace_back(id, player_id_app(id) + " — " +
+							      obs_module_text("Dock.Player.NotRunning"));
 		}
 		if (list.empty()) {
 			hideMenu->addAction(T("Dock.Hide.Empty"))->setEnabled(false);
 			return;
 		}
 		for (auto &[id, app] : list) {
-			QAction *a = hideMenu->addAction(QString::fromStdString(app.empty() ? id : app));
+			QAction *a = hideMenu->addAction(player_label(id, app));
 			a->setCheckable(true);
 			a->setChecked(State::get().is_hidden(id));
 			std::string pid = id;
@@ -130,7 +137,7 @@ private:
 		bool pinned_seen = choice == "auto";
 		for (auto &[id, app] : State::get().players()) {
 			ids << QString::fromStdString(id);
-			QString name = QString::fromStdString(app.empty() ? id : app);
+			QString name = player_label(id, app);
 			if (State::get().is_hidden(id))
 				name += " — " + T("Dock.Hide.Marked");
 			names << name;
@@ -139,8 +146,7 @@ private:
 		}
 		if (!pinned_seen) { // pinned player is closed right now: keep it selectable
 			ids << QString::fromStdString(choice);
-			names << QString::fromStdString(choice.rfind("sys:", 0) == 0 ? choice.substr(4) : choice) +
-					 " — " + T("Dock.Player.NotRunning");
+			names << QString::fromStdString(player_id_app(choice)) + " — " + T("Dock.Player.NotRunning");
 		}
 
 		bool same = player->count() == ids.size();

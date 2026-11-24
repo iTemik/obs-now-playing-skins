@@ -206,7 +206,7 @@ static void poll_sessions(std::map<std::string, SessionCache> &cache, std::set<s
 		std::set<std::string> seen;
 		for (auto const &s : mgr.GetSessions()) {
 			std::string aumid = winrt::to_string(s.SourceAppUserModelId());
-			std::string id = "sys:" + aumid;
+			std::string id = kPlayerIdPrefix + aumid;
 			seen.insert(id);
 			exec_commands(s, State::get().pop_commands(id));
 			if (now >= next_meta) {

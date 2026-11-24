@@ -13,6 +13,7 @@
 #include "http-server.hpp"
 #include "audio-viz.hpp"
 #include "state.hpp"
+#include "text.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -20,15 +21,9 @@
 
 namespace nowplaying {
 
-static std::string lower(std::string s)
-{
-	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-	return s;
-}
-
 bool is_allowed_host(const std::string &host, int port)
 {
-	std::string h = lower(host);
+	std::string h = ascii_lower(host);
 	std::string p = ":" + std::to_string(port);
 	return h == "127.0.0.1" + p || h == "localhost" + p;
 }
@@ -39,7 +34,7 @@ bool is_allowed_origin(const std::string &origin, const std::string &fetch_site,
 		return false;
 	if (origin.empty())
 		return true;
-	std::string o = lower(origin);
+	std::string o = ascii_lower(origin);
 	std::string p = ":" + std::to_string(port);
 	return o == "http://127.0.0.1" + p || o == "http://localhost" + p;
 }
@@ -55,6 +50,18 @@ static void common_headers(httplib::Response &res)
 	res.set_header("Cross-Origin-Resource-Policy", "same-origin");
 	res.set_header("Referrer-Policy", "no-referrer");
 	res.set_header("X-Frame-Options", "DENY");
+}
+
+// A cover or background image: the bytes were sniffed as an image when stored (State), and the
+// sandbox CSP keeps even a misdetected file from running anything. 404 when not `found`.
+static void send_image(httplib::Response &res, bool found, std::string &bytes, const std::string &type)
+{
+	if (!found) {
+		res.status = 404;
+		return;
+	}
+	res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
+	res.set_content(std::move(bytes), type);
 }
 
 HttpServer::HttpServer(State &state, PageLoader overlay) : state_(state), overlay_(std::move(overlay)) {}
@@ -139,22 +146,12 @@ bool HttpServer::start(int port)
 	srv.Get("/cover", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;
 		std::string player = req.get_param_value("player");
-		if (player.size() > 512 || !state_.get_cover(player, bytes, type)) {
-			res.status = 404;
-			return;
-		}
-		res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
-		res.set_content(std::move(bytes), type);
+		send_image(res, player.size() <= 512 && state_.get_cover(player, bytes, type), bytes, type);
 	});
 	srv.Get("/background", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;
 		std::string id = req.get_param_value("id");
-		if (id.size() > 64 || !state_.get_background(id, bytes, type)) {
-			res.status = 404;
-			return;
-		}
-		res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
-		res.set_content(std::move(bytes), type);
+		send_image(res, id.size() <= 64 && state_.get_background(id, bytes, type), bytes, type);
 	});
 	srv.Get("/overlay", [this](const httplib::Request &, httplib::Response &res) {
 		std::string body;

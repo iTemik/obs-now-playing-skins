@@ -243,6 +243,36 @@ TEST(backgrounds_must_be_images)
 	CHECK(!s.get_background("1", bytes, type));
 }
 
+TEST(image_storage_is_bounded)
+{
+	FakeClock c;
+	State s(c.fn());
+	std::string bytes, type;
+	for (size_t i = 0; i < State::kMaxPlayers; i++) {
+		CHECK(s.set_cover("sys:" + std::to_string(i), kPng));
+		CHECK(s.set_background(std::to_string(i), kPng));
+	}
+	// full: a new id does not fit, an id that already has a background is replaced
+	CHECK(!s.set_cover("sys:new", kPng));
+	CHECK(!s.set_background("new", kPng));
+	CHECK(s.set_background("0", kPng));
+	// a cover of a known player still fits (its id is in the player list)
+	s.set_track("sys:new", track("t", "paused"));
+	CHECK(s.set_cover("sys:new", kPng));
+	CHECK(s.get_cover("sys:new", bytes, type));
+	CHECK_EQ(bytes, kPng);
+}
+
+TEST(player_id_app_part)
+{
+	CHECK_EQ(std::string(kPlayerIdPrefix), std::string("sys:"));
+	CHECK_EQ(player_id_app("sys:Spotify.exe"), std::string("Spotify.exe"));
+	CHECK_EQ(player_id_app("sys:"), std::string(""));
+	CHECK_EQ(player_id_app("Chrome"), std::string("Chrome")); // no prefix: unchanged
+	CHECK_EQ(player_id_app("auto"), std::string("auto"));
+	CHECK_EQ(player_id_app("xsys:A"), std::string("xsys:A"));
+}
+
 TEST(remove_player_drops_cover)
 {
 	FakeClock c;
