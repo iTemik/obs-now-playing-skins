@@ -157,8 +157,8 @@ TEST(palette_only_for_classic)
 TEST(palette_and_minimal_skin)
 {
 	CHECK_EQ(std::size(kPalette), std::size(kPaletteAccents));
-	CHECK_EQ(std::size(kPalette), std::size(kPaletteBases));
-	CHECK_EQ(std::size(kPalette), std::size(kPaletteMix));
+	CHECK_EQ(std::size(kPalette), std::size(kPaletteCards));
+	CHECK_EQ(std::size(kPalette), std::size(kPaletteCardsTo));
 	CHECK_EQ(normalize_palette("evil"), std::string("blue"));
 	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;

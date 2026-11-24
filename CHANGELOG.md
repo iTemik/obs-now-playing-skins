@@ -4,6 +4,20 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.31.0 — 2026-11-24
+- Palette revised: every palette color has its own saturated card color instead of a mix into a dark
+  blue-gray base, so red is red, gold is golden and blue and teal no longer look alike. Classic (and
+  Minimal) is one flat color; Classic+ is a gradient into a second shade (teal into navy, blue into
+  indigo). Gold is now a light golden card with dark text, like light yellow, mint and silver.
+  Labels and progress use a light tint of the color. The color tiles in the Palette list show the
+  card color with the accent.
+
+## 0.30.1 — 2026-11-24
+- CI runs the tests (Linux ASan/UBSan, Windows MSVC, overlay page tests) on pull requests and before
+  a release; tagged releases get `SHA256SUMS.txt` and a build provenance attestation; the Windows
+  package step builds both archives with CPack. New CodeQL and OpenSSF Scorecard workflows,
+  dependabot, CODEOWNERS, issue and pull request templates.
+
 ## 0.30.0 — 2026-11-24
 - Own skins drawn on the minimal skin show only the settings that have an effect: no Shape and no
   visualizer settings in the source properties, and the source gets the one-line size of the minimal

@@ -39,7 +39,8 @@ In the properties of the "Music: now playing" source:
 - **Own colors** (accent, background, text) instead of the theme colors.
 - **Palette** for the classic and minimal themes: a list with color tiles in the source
   properties, in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
-  silver, gray, dark. Light yellow, mint and silver are light cards with dark text.
+  silver, gray, dark. Gold, light yellow, mint and silver are light cards with dark text. Classic and
+  Minimal use one flat color; Classic+ uses a gradient (teal into navy, blue into indigo).
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
   edit `overlay.html`. See [docs/SKINS.md](docs/SKINS.md), the template `data/skins/_template.css` and
   the example `data/skins/neon.css`.

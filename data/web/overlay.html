@@ -181,29 +181,26 @@
   [data-skin="retro"][data-shape="circle"] .meta::before { background: linear-gradient(180deg, #2b0b4f, #6a1466); box-shadow: inset 0 0 0 1.5px #ff3cac, 0 0 16px rgba(255, 60, 172, .55); }
   [data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
 
-  /* Classic: color from the palette (?palette=) */
-  [data-palette="red"] { --accent: #f2444b; }
-  [data-palette="orange"] { --accent: #ff7417; }
-  [data-palette="gold"] { --accent: #d9a521; }
-  [data-palette="lightyellow"] { --accent: #8c6d00; }
-  [data-palette="green"] { --accent: #3cb94a; }
-  [data-palette="mint"] { --accent: #18b48f; }
-  [data-palette="teal"] { --accent: #1fc7c1; }
-  [data-palette="blue"] { --accent: #2787f5; }
-  [data-palette="purple"] { --accent: #9b6bff; }
-  [data-palette="pink"] { --accent: #ff5fa8; }
-  [data-palette="silver"] { --accent: #78828f; }
-  [data-palette="gray"] { --accent: #a3aab4; }
-  [data-palette="dark"] { --accent: #d6dae0; }
-  /* Card base (--palette-base, default #0e1016) and how much accent goes into it (--palette-mix, default 24%);
-     lightyellow, mint and silver are light cards with dark text. Must match kPaletteBases / kPaletteMix in overlay-url.hpp. */
-  [data-palette="lightyellow"] { --palette-base: #fff7b8; --fg: #3a3000; }
-  [data-palette="mint"] { --palette-base: #d6f8ec; --fg: #0c2a22; }
-  [data-palette="silver"] { --palette-base: #dde1e7; --palette-mix: 30%; --fg: #1b1e24; }
-  [data-palette="gray"] { --palette-base: #2a2d33; --fg: #f1f2f4; }
-  [data-palette="dark"] { --palette-base: #050506; --palette-mix: 8%; --fg: #f4f5f7; }
-  [data-palette] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--palette-mix, 24%), var(--palette-base, #0e1016)), var(--palette-base, #0e1016) 75%); }
-  [data-palette] { --panel: color-mix(in srgb, var(--accent) 18%, var(--palette-base, #0e1016)); }
+  /* Palette (Classic and Minimal): --accent is the label, progress and art color, --palette-card the
+     card color. Classic and Minimal are one flat color; Classic+ is a gradient into --palette-card-to.
+     gold, lightyellow, mint and silver are light cards with dark text.
+     Must match kPaletteAccents / kPaletteCards / kPaletteCardsTo in overlay-url.hpp. */
+  [data-palette="red"] { --accent: #ffc2c5; --palette-card: #c0262f; --palette-card-to: #5a0b16; }
+  [data-palette="orange"] { --accent: #ffd2b0; --palette-card: #c8520f; --palette-card-to: #6e1f05; }
+  [data-palette="gold"] { --accent: #5a3c00; --palette-card: #d9a92c; --palette-card-to: #9a680c; --fg: #2b1d00; }
+  [data-palette="lightyellow"] { --accent: #7a5f00; --palette-card: #fff3a0; --palette-card-to: #f0d458; --fg: #3a3000; }
+  [data-palette="green"] { --accent: #b9f5c3; --palette-card: #23843a; --palette-card-to: #0b3a1c; }
+  [data-palette="mint"] { --accent: #0d7a5f; --palette-card: #bff2df; --palette-card-to: #7fd9bd; --fg: #0c2a22; }
+  [data-palette="teal"] { --accent: #b8fffb; --palette-card: #138a87; --palette-card-to: #0b1f4d; }
+  [data-palette="blue"] { --accent: #c6dcff; --palette-card: #1f5fd0; --palette-card-to: #130b3a; }
+  [data-palette="purple"] { --accent: #e0d2ff; --palette-card: #6a3fd1; --palette-card-to: #24104f; }
+  [data-palette="pink"] { --accent: #ffd0e6; --palette-card: #d63f86; --palette-card-to: #5c0f3a; }
+  [data-palette="silver"] { --accent: #4a5260; --palette-card: #dde1e7; --palette-card-to: #a9b1bc; --fg: #1b1e24; }
+  [data-palette="gray"] { --accent: #d5d9df; --palette-card: #4a4f57; --palette-card-to: #23262b; }
+  [data-palette="dark"] { --accent: #d6dae0; --palette-card: #0b0c0f; --palette-card-to: #000000; }
+  [data-palette] .fill { background: var(--palette-card); }
+  [data-palette][data-detailed="1"] .fill { background: linear-gradient(135deg, var(--palette-card), var(--palette-card-to) 85%); }
+  [data-palette] { --panel: var(--palette-card); }
 
   /* Minimal: one line "Artist - Title" (scrolls when too long), a bit taller than the text, progress as a
      thin line along the bottom edge (?progress=0 hides it); no cover, label, card animation or detailed variant; colors from

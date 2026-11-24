@@ -17,7 +17,7 @@ One name per thing, in the UI, the docs and the code. Use these words when addin
 | **Detailed** ("+") | The variant of a skin with ornaments, drawings and animation. | `detailed`, `?detailed=1`, `data-detailed="1"` | `+` at the end of `theme` |
 | **Own skin** | A `.css` file in the skins folders, listed as "Own: <name>". | `own_skin`, `own_theme_id()`, `src/core/skins.*` | `theme` = `own:<name>` |
 | **Shape** | rect (Rectangle), square, circle. | `kShapes`, `?shape=`, `data-shape` | source setting `shape` |
-| **Palette** | The color list of the classic and minimal skins; one item is a palette color. | `kPalette`, `kPaletteAccents`, `kPaletteBases`, `kPaletteMix`, `?palette=`, `data-palette`, `src/palette-icons.cpp` | source setting `palette` |
+| **Palette** | The color list of the classic and minimal skins; one item is a palette color. | `kPalette`, `kPaletteAccents`, `kPaletteCards`, `kPaletteCardsTo`, `?palette=`, `data-palette`, `src/palette-icons.cpp` | source setting `palette` |
 | **Own colors** | Accent, background and text colors set by hand instead of the theme's. | `custom_colors`, `accent`, `bg_color`, `text_color`; `?accent= ?bg= ?fg=` | source settings of the same names |
 | **Background image** | A picture behind the card. | `bg_image`, `/background?id=`, `?bgimg=` | source settings `bg_image`, `bg_fit`, `bg_x`, `bg_y`, `bg_zoom` |
 | **Visualizer** | Moving spectrum/wave drawing. Styles: bars, mirror, led, line, fire (fire waves). | `viz`, `kVizStyles`, `AudioRegistry`, `/api/audio?id=` | source settings `viz`, `viz_style`, `viz_audio` |

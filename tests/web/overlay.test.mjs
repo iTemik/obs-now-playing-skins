@@ -279,17 +279,13 @@ test('palette: classic and minimal only, known colors only', async () => {
 });
 
 test('palette colors match the plugin (dock tiles)', () => {
-  const names = list(overlayHpp, 'kPalette'), colors = list(overlayHpp, 'kPaletteAccents');
-  const bases = list(overlayHpp, 'kPaletteBases');
-  const mix = overlayHpp.match(/kPaletteMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
-  assert.equal(names.length, colors.length);
-  assert.equal(names.length, bases.length);
-  assert.equal(names.length, mix.length);
+  const names = list(overlayHpp, 'kPalette'), accents = list(overlayHpp, 'kPaletteAccents');
+  const cards = list(overlayHpp, 'kPaletteCards'), to = list(overlayHpp, 'kPaletteCardsTo');
+  assert.equal(names.length, accents.length);
+  assert.equal(names.length, cards.length);
+  assert.equal(names.length, to.length);
   names.forEach((n, i) => {
-    assert.ok(html.includes(`[data-palette="${n}"] { --accent: ${colors[i]}; }`), n);
-    // light/own bases are declared on the palette color; the default base is the page fallback
-    if (bases[i] !== '#0e1016') assert.ok(html.includes(`[data-palette="${n}"] { --palette-base: ${bases[i]};`), n + ' base');
-    if (mix[i] !== '24') assert.ok(new RegExp(`\\[data-palette="${n}"\\] \\{[^}]*--palette-mix: ${mix[i]}%`).test(html), n + ' mix');
+    assert.ok(html.includes(`[data-palette="${n}"] { --accent: ${accents[i]}; --palette-card: ${cards[i]}; --palette-card-to: ${to[i]};`), n);
   });
 });
 

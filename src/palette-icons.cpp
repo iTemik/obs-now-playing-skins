@@ -17,13 +17,9 @@
 
 namespace nowplaying {
 
-// The accent color in the top-left half, the palette card background in the other
-// (the mix the overlay uses: kPaletteMix % accent over the palette color's base, kPaletteBases).
-static QIcon palette_icon(const QColor &accent, const QColor &base, int mix_percent, int size, qreal dpr)
+// The card color (kPaletteCards) with the accent (kPaletteAccents) in the top-left half.
+static QIcon palette_icon(const QColor &accent, const QColor &bg, int size, qreal dpr)
 {
-	double m = mix_percent / 100.0;
-	QColor bg(int(accent.red() * m + base.red() * (1 - m)), int(accent.green() * m + base.green() * (1 - m)),
-		  int(accent.blue() * m + base.blue() * (1 - m)));
 	QPixmap pm(int(size * dpr), int(size * dpr));
 	pm.setDevicePixelRatio(dpr);
 	pm.fill(Qt::transparent);
@@ -65,7 +61,7 @@ protected:
 				c->setIconSize(QSize(size, size));
 				for (int i = 0; i < c->count(); i++)
 					c->setItemIcon(i, palette_icon(QColor(kPaletteAccents[i]),
-								       QColor(kPaletteBases[i]), kPaletteMix[i], size,
+								       QColor(kPaletteCards[i]), size,
 								       c->devicePixelRatioF()));
 			}
 		}

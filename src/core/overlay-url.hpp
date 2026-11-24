@@ -40,13 +40,12 @@ constexpr int kMinimalWidth = 312, kMinimalHeight = 42;
 
 // Palette of the classic and minimal skins (?palette=), by hue: warm, green, cool, then the neutrals.
 constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
-// Accent color of each palette, same order; must match [data-palette] in overlay.html (checked by the page tests).
-constexpr const char *kPaletteAccents[] = {"#f2444b", "#ff7417", "#d9a521", "#8c6d00", "#3cb94a", "#18b48f", "#1fc7c1", "#2787f5", "#9b6bff", "#ff5fa8", "#78828f", "#a3aab4", "#d6dae0"};
-// Card base color of each palette, same order: the dark palette colors share #0e1016, the others have their own
-// (lightyellow, mint and silver are light cards with dark text); must match --palette-base in overlay.html.
-constexpr const char *kPaletteBases[] = {"#0e1016", "#0e1016", "#0e1016", "#fff7b8", "#0e1016", "#d6f8ec", "#0e1016", "#0e1016", "#0e1016", "#0e1016", "#dde1e7", "#2a2d33", "#050506"};
-// How much of the accent is mixed into the card base, percent, same order (--palette-mix, default 24).
-constexpr int kPaletteMix[] = {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 30, 24, 8};
+// Each palette color, same order as kPalette; must match [data-palette] in overlay.html (checked by the
+// page tests). Accent: label, progress and art. Card: the flat Classic / Minimal card color.
+// CardTo: where the Classic+ gradient ends. gold, lightyellow, mint and silver are light cards.
+constexpr const char *kPaletteAccents[] = {"#ffc2c5", "#ffd2b0", "#5a3c00", "#7a5f00", "#b9f5c3", "#0d7a5f", "#b8fffb", "#c6dcff", "#e0d2ff", "#ffd0e6", "#4a5260", "#d5d9df", "#d6dae0"};
+constexpr const char *kPaletteCards[] = {"#c0262f", "#c8520f", "#d9a92c", "#fff3a0", "#23843a", "#bff2df", "#138a87", "#1f5fd0", "#6a3fd1", "#d63f86", "#dde1e7", "#4a4f57", "#0b0c0f"};
+constexpr const char *kPaletteCardsTo[] = {"#5a0b16", "#6e1f05", "#9a680c", "#f0d458", "#0b3a1c", "#7fd9bd", "#0b1f4d", "#130b3a", "#24104f", "#5c0f3a", "#a9b1bc", "#23262b", "#000000"};
 // A known palette, anything else "blue".
 std::string normalize_palette(const std::string &palette);
 
