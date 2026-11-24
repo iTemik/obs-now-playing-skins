@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.28...3.30)
 
+# Windows only for now (Windows media controls); Linux builds for the tests. macOS was removed in 0.33.0.
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
+  message(FATAL_ERROR "macOS is not supported: the plugin reads the Windows media controls.")
+endif()
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/bootstrap.cmake" NO_POLICY_SCOPE)
 
 project(${_name} VERSION ${_version})

@@ -4,6 +4,14 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.33.0 — 2026-11-24
+- macOS removed from the build until someone asks for it: it came from obs-plugintemplate and was
+  never tested, and the plugin reads the Windows media controls, so a Mac build showed nothing.
+  Removed `cmake/macos`, the macOS presets, the macOS hashes in `buildspec.json`, the macOS CI job,
+  code signing and notarization, and `.pkg` files in releases. CMake on a Mac now stops with a clear
+  message. `platformConfig.macos.bundleId` stays in `buildspec.json` because the template's
+  `bootstrap.cmake` reads it. Linux stays for the tests.
+
 ## 0.32.0 — 2026-11-24
 - Own skins can use the palette: `palette: yes` in the skin header (base `classic` or `minimal`)
   shows the Palette list for the skin and colors it; the skin then uses `var(--accent)`, `var(--fg)`,

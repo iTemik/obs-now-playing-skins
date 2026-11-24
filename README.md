@@ -137,7 +137,7 @@ How to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md). Repository settings:
 ### CI
 
 The project is based on [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate).
-Builds for Windows / macOS / Ubuntu, tests (Linux with ASan/UBSan, Windows MSVC), format checks and
+Builds for Windows and Ubuntu, tests (Linux with ASan/UBSan, Windows MSVC), format checks and
 CodeQL run in GitHub Actions on every pull request and push to `main`; a tag like `0.1.0` creates a
 draft release with `SHA256SUMS.txt` and a build provenance attestation.
 

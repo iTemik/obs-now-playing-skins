@@ -117,8 +117,9 @@ Files: `tests/` (C++ unit tests, alloc-count leak check, perf), `tests/web/overl
 Files: `CMakeLists.txt`, `CMakePresets.json`, `buildspec.json`, `cmake/`, `packaging/`, `.github/`,
 `_github-update/github/` (git-ignored).
 
-- [ ] **Apply `_github-update/github/` to `.github/`** (by hand): tests job in push/PR workflows, `SHA256SUMS.txt` and build provenance attestation on tags, CodeQL, OpenSSF Scorecard, dependabot, CODEOWNERS, issue and PR templates. README.md, SECURITY.md, CONTRIBUTING.md and docs/MAINTAINING.md already describe these as present.
-- [ ] Decide on macOS and Ubuntu builds: the plugin only works on Windows (SMTC), the other builds produce packages that show nothing. Either drop those jobs and `cmake/macos`, `cmake/linux`, `.github/scripts/*-macos|ubuntu`, or keep them only for compiling/tests and do not publish their packages.
+- [x] **Apply `_github-update/github/` to `.github/`** (by hand): tests job in push/PR workflows, `SHA256SUMS.txt` and build provenance attestation on tags, CodeQL, OpenSSF Scorecard, dependabot, CODEOWNERS, issue and PR templates. README.md, SECURITY.md, CONTRIBUTING.md and docs/MAINTAINING.md already describe these as present.
+- [x] macOS build removed in 0.33.0 (never tested; the plugin only works on Windows, SMTC).
+- [ ] Decide on the Ubuntu build: the plugin shows nothing on Linux (no MPRIS yet). Either drop its job, `cmake/linux` and `.github/scripts/*-ubuntu`, or keep it only for compiling and the tests and do not publish its package.
 - [ ] Pin third-party actions by commit SHA (docs/MAINTAINING.md); least-privilege `permissions:` per job; no secrets in PR jobs.
 - [ ] `buildspec.json`: OBS/obs-deps/Qt versions and SHA-256 hashes; `name`, `displayName`, `version`, `author`, `website` are final (repository URL `iTemik/obs-now-playing-skins`).
 - [ ] Packages: both zips (OBS 33+ layout and legacy layout) contain the DLL, `data/`, both INSTALL guides, `LICENSE`, `THIRD-PARTY-NOTICES.md`; no PDB/debug files unless intended; no build paths leaked into the DLL.

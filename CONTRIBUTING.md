@@ -28,7 +28,7 @@ Put new logic in `src/core/` whenever it does not need libobs, Qt or WinRT, and 
 ## Build and test
 
 The plugin presets build the tests too, so VS Code (CMake Tools) and Visual Studio list them; run
-them with `ctest --preset windows-x64` (or `ubuntu-x86_64`, `macos`). `-DENABLE_TESTS=OFF` leaves
+them with `ctest --preset windows-x64` (or `ubuntu-x86_64`). `-DENABLE_TESTS=OFF` leaves
 them out. Standalone, the tests need only CMake ≥ 3.16, a C++17 compiler and (optionally) Node.js ≥ 20:
 
 ```
@@ -44,7 +44,7 @@ ctest --test-dir build-tests -C Release --output-on-failure
   sanitizer builds) and checks that long runs keep memory flat. Add a case when you add a path that
   runs per audio block, per frame or per request.
 
-On Linux/macOS add `-DNOWPLAYING_SANITIZE=ON` to the first command to run with AddressSanitizer and
+On Linux add `-DNOWPLAYING_SANITIZE=ON` to the first command to run with AddressSanitizer and
 UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test tests/web/overlay.test.mjs`.
 
 The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md).

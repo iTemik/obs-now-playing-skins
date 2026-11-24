@@ -63,7 +63,7 @@ from tags, so a tag is a release.
 
 1. Everything is in `main`, CI is green. The version in `buildspec.json` and the `CHANGELOG.md` entry are ready.
 2. Version tag: `git tag -s 0.7.0 -m "0.7.0" && git push origin 0.7.0` (signed tag).
-3. The `Push` workflow builds Windows/macOS/Linux and creates a **draft** release with the files,
+3. The `Push` workflow builds Windows and Linux and creates a **draft** release with the files,
    `SHA256SUMS.txt` and a build provenance attestation (`gh attestation verify …`).
 4. Download the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
    `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. If the draft has only one Windows

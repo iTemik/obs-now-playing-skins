@@ -130,7 +130,7 @@ ctest --test-dir build-tests -C Release --output-on-failure
 ### CI
 
 Проект основан на [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate).
-Сборка для Windows / macOS / Ubuntu, тесты (Linux с ASan/UBSan, Windows MSVC), проверка
+Сборка для Windows и Ubuntu, тесты (Linux с ASan/UBSan, Windows MSVC), проверка
 форматирования и CodeQL идут в GitHub Actions на каждый pull request и push в `main`;
 тег вида `0.1.0` создаёт черновик релиза с `SHA256SUMS.txt` и аттестацией происхождения.
 
