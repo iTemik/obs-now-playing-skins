@@ -13,23 +13,23 @@ namespace nowplaying {
 constexpr const char *kSkins[] = {"classic", "minimal", "nord", "forest", "fantasy", "glass", "corporate", "police",
 				  "retro"};
 // True when the skin has a detailed ("+") variant (all but minimal).
-bool skin_has_detail(const std::string &skin);
-// True when the skin uses the classic palette (?tint=): classic and minimal.
-bool skin_has_tint(const std::string &skin);
+bool skin_has_detailed(const std::string &skin);
+// True when the skin uses the classic palette (?palette=): classic and minimal.
+bool skin_has_palette(const std::string &skin);
 // Browser source size for the minimal skin (one-line strip).
 constexpr int kMinimalWidth = 312, kMinimalHeight = 42;
 
-// Palette of the classic and minimal skins (?tint=), by hue: warm, green, cool, then the neutrals.
-constexpr const char *kTints[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
-// Accent color of each tint, same order; must match [data-tint] in overlay.html (checked by the page tests).
-constexpr const char *kTintColors[] = {"#f2444b", "#ff7417", "#d9a521", "#8c6d00", "#3cb94a", "#18b48f", "#1fc7c1", "#2787f5", "#9b6bff", "#ff5fa8", "#78828f", "#a3aab4", "#d6dae0"};
-// Card base color of each tint, same order: the dark tints share #0e1016, the others have their own
-// (lightyellow, mint and silver are light cards with dark text); must match --tint-base in overlay.html.
-constexpr const char *kTintBases[] = {"#0e1016", "#0e1016", "#0e1016", "#fff7b8", "#0e1016", "#d6f8ec", "#0e1016", "#0e1016", "#0e1016", "#0e1016", "#dde1e7", "#2a2d33", "#050506"};
-// How much of the accent is mixed into the card base, percent, same order (--tint-mix, default 24).
-constexpr int kTintMix[] = {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 30, 24, 8};
-// A known tint, anything else "blue".
-std::string normalize_tint(const std::string &tint);
+// Palette of the classic and minimal skins (?palette=), by hue: warm, green, cool, then the neutrals.
+constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
+// Accent color of each palette, same order; must match [data-palette] in overlay.html (checked by the page tests).
+constexpr const char *kPaletteAccents[] = {"#f2444b", "#ff7417", "#d9a521", "#8c6d00", "#3cb94a", "#18b48f", "#1fc7c1", "#2787f5", "#9b6bff", "#ff5fa8", "#78828f", "#a3aab4", "#d6dae0"};
+// Card base color of each palette, same order: the dark palette colors share #0e1016, the others have their own
+// (lightyellow, mint and silver are light cards with dark text); must match --palette-base in overlay.html.
+constexpr const char *kPaletteBases[] = {"#0e1016", "#0e1016", "#0e1016", "#fff7b8", "#0e1016", "#d6f8ec", "#0e1016", "#0e1016", "#0e1016", "#0e1016", "#dde1e7", "#2a2d33", "#050506"};
+// How much of the accent is mixed into the card base, percent, same order (--palette-mix, default 24).
+constexpr int kPaletteMix[] = {24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 30, 24, 8};
+// A known palette, anything else "blue".
+std::string normalize_palette(const std::string &palette);
 
 // How the background image is laid out (?bgfit=).
 constexpr const char *kBgFits[] = {"cover", "contain", "fill", "tile"};
@@ -45,16 +45,16 @@ struct Size {
 Size shape_size(const std::string &shape, bool viz = false);
 
 // The "Theme" list is a skin plus its detail level (the shape is a separate list):
-// "classic" (simple), "classic+" (detailed), "user:Neon" (own skin; its header picks the detail).
-struct Style {
+// "classic" (simple), "classic+" (detailed), "own:Neon" (own skin; its header picks the detail).
+struct Theme {
 	std::string skin = "classic";
 	bool detailed = false;
-	std::string user_skin;
+	std::string own_skin;
 };
-Style parse_style(const std::string &style);
-std::string style_id(const std::string &skin, bool detailed);
-std::string user_style_id(const std::string &user_skin);
-std::string style_id(const Style &s);
+Theme parse_theme(const std::string &theme);
+std::string theme_id(const std::string &skin, bool detailed);
+std::string own_theme_id(const std::string &own_skin);
+std::string theme_id(const Theme &s);
 
 // Returns `skin` if it is one of kSkins, otherwise "classic".
 std::string normalize_skin(const std::string &skin);
@@ -66,7 +66,7 @@ struct OverlayOptions {
 	bool demo = false;
 	std::string skin = "classic";
 	std::string shape = "rect";
-	bool detailed = false; // "rich" variant of the skin: ornaments, figures, animation
+	bool detailed = false; // detailed ("+") variant of the skin: ornaments, figures, animation
 	// Own colors instead of the skin's (OBS color property format 0xAABBGGRR).
 	bool custom_colors = false;
 	uint32_t accent_abgr = 0xFFF58727;     // #2787f5
@@ -85,7 +85,7 @@ struct OverlayOptions {
 	std::string lang;
 	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
 	int bg_zoom = 100;         // percent, 100..400
-	std::string tint = "blue"; // classic skin only
+	std::string palette = "blue"; // classic skin only
 	// Audio visualizer: style from kVizStyles (audio-viz.hpp), empty = off. `viz_id` is the
 	// source's key in AudioRegistry; the page reads /api/audio?id=<viz_id>.
 	std::string viz;

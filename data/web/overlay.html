@@ -12,7 +12,7 @@
      ?progress=0      - no progress bar
      ?align=right     - align to the right edge
      ?skin=nord       - skin: classic | nord | forest | fantasy | glass | corporate | police | retro | minimal
-     ?detail=rich     - detailed variant of the skin (runes, ornaments, animation)
+     ?detailed=1      - detailed ("+") variant of the skin (runes, ornaments, animation)
      ?scale=2         - render 2 or 3 times larger for sharpness (the plugin scales it back)
      ?shape=square    - shape: rect (default) | square | circle
      ?opacity=80      - card background opacity, 0..100
@@ -21,7 +21,7 @@
      ?bgfit=cover     - image layout: cover (fill and crop) | contain | fill | tile
      ?bgx=50&bgy=50   - image offset, 0..100: 50 centered, 0 = left/up by half a card, 100 = right/down
      ?bgzoom=150      - image zoom, 100..400 %
-     ?tint=red        - classic and minimal color: red | orange | gold | lightyellow | green | mint | teal |
+     ?palette=red        - classic and minimal color: red | orange | gold | lightyellow | green | mint | teal |
                         blue | purple | pink | silver | gray | dark
      ?service=0       - do not show the service name (Spotify / Yandex Music)
      ?lang=ru         - card texts in Russian (English by default)
@@ -181,33 +181,33 @@
   [data-skin="retro"][data-shape="circle"] .meta::before { background: linear-gradient(180deg, #2b0b4f, #6a1466); box-shadow: inset 0 0 0 1.5px #ff3cac, 0 0 16px rgba(255, 60, 172, .55); }
   [data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
 
-  /* Classic: color from the palette (?tint=) */
-  [data-tint="red"] { --accent: #f2444b; }
-  [data-tint="orange"] { --accent: #ff7417; }
-  [data-tint="gold"] { --accent: #d9a521; }
-  [data-tint="lightyellow"] { --accent: #8c6d00; }
-  [data-tint="green"] { --accent: #3cb94a; }
-  [data-tint="mint"] { --accent: #18b48f; }
-  [data-tint="teal"] { --accent: #1fc7c1; }
-  [data-tint="blue"] { --accent: #2787f5; }
-  [data-tint="purple"] { --accent: #9b6bff; }
-  [data-tint="pink"] { --accent: #ff5fa8; }
-  [data-tint="silver"] { --accent: #78828f; }
-  [data-tint="gray"] { --accent: #a3aab4; }
-  [data-tint="dark"] { --accent: #d6dae0; }
-  /* Card base (--tint-base, default #0e1016) and how much accent goes into it (--tint-mix, default 24%);
+  /* Classic: color from the palette (?palette=) */
+  [data-palette="red"] { --accent: #f2444b; }
+  [data-palette="orange"] { --accent: #ff7417; }
+  [data-palette="gold"] { --accent: #d9a521; }
+  [data-palette="lightyellow"] { --accent: #8c6d00; }
+  [data-palette="green"] { --accent: #3cb94a; }
+  [data-palette="mint"] { --accent: #18b48f; }
+  [data-palette="teal"] { --accent: #1fc7c1; }
+  [data-palette="blue"] { --accent: #2787f5; }
+  [data-palette="purple"] { --accent: #9b6bff; }
+  [data-palette="pink"] { --accent: #ff5fa8; }
+  [data-palette="silver"] { --accent: #78828f; }
+  [data-palette="gray"] { --accent: #a3aab4; }
+  [data-palette="dark"] { --accent: #d6dae0; }
+  /* Card base (--palette-base, default #0e1016) and how much accent goes into it (--palette-mix, default 24%);
      lightyellow, mint and silver are light cards with dark text. Must match kTintBases / kTintMix in overlay-url.hpp. */
-  [data-tint="lightyellow"] { --tint-base: #fff7b8; --fg: #3a3000; }
-  [data-tint="mint"] { --tint-base: #d6f8ec; --fg: #0c2a22; }
-  [data-tint="silver"] { --tint-base: #dde1e7; --tint-mix: 30%; --fg: #1b1e24; }
-  [data-tint="gray"] { --tint-base: #2a2d33; --fg: #f1f2f4; }
-  [data-tint="dark"] { --tint-base: #050506; --tint-mix: 8%; --fg: #f4f5f7; }
-  [data-tint] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--tint-mix, 24%), var(--tint-base, #0e1016)), var(--tint-base, #0e1016) 75%); }
-  [data-tint] { --panel: color-mix(in srgb, var(--accent) 18%, var(--tint-base, #0e1016)); }
+  [data-palette="lightyellow"] { --palette-base: #fff7b8; --fg: #3a3000; }
+  [data-palette="mint"] { --palette-base: #d6f8ec; --fg: #0c2a22; }
+  [data-palette="silver"] { --palette-base: #dde1e7; --palette-mix: 30%; --fg: #1b1e24; }
+  [data-palette="gray"] { --palette-base: #2a2d33; --fg: #f1f2f4; }
+  [data-palette="dark"] { --palette-base: #050506; --palette-mix: 8%; --fg: #f4f5f7; }
+  [data-palette] .fill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--palette-mix, 24%), var(--palette-base, #0e1016)), var(--palette-base, #0e1016) 75%); }
+  [data-palette] { --panel: color-mix(in srgb, var(--accent) 18%, var(--palette-base, #0e1016)); }
 
   /* Minimal: one line "Artist - Title" (scrolls when too long), a bit taller than the text, progress as a
      thin line along the bottom edge (?progress=0 hides it); no cover, label, card animation or detailed variant; colors from
-     the classic palette (?tint=). */
+     the classic palette (?palette=). */
   [data-skin="minimal"] { --radius: 7px; }
   [data-skin="minimal"] body { padding: 6px; }
   [data-skin="minimal"] .card { width: max-content; max-width: min(300px, calc(100vw - 12px)); overflow: hidden;
@@ -219,17 +219,17 @@
   [data-skin="minimal"] .bar i { border-radius: 0; }
   [data-skin="minimal"] .title { font-size: 15px; font-weight: 600; line-height: 20px; }
 
-  /* Detailed variants (?detail=rich): the skin's own .art layer */
+  /* Detailed variants (?detailed=1): the skin's own .art layer */
   .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; display: none; }
   .art > * { position: absolute; }
-  [data-detail="rich"][data-skin="classic"] .art-classic, [data-detail="rich"][data-skin="nord"] .art-nord,
-  [data-detail="rich"][data-skin="forest"] .art-forest, [data-detail="rich"][data-skin="fantasy"] .art-fantasy,
-  [data-detail="rich"][data-skin="glass"] .art-glass, [data-detail="rich"][data-skin="corporate"] .art-corporate,
-  [data-detail="rich"][data-skin="police"] .art-police, [data-detail="rich"][data-skin="retro"] .art-retro { display: block; }
-  [data-detail="rich"] .card { min-height: 112px; }
+  [data-detailed="1"][data-skin="classic"] .art-classic, [data-detailed="1"][data-skin="nord"] .art-nord,
+  [data-detailed="1"][data-skin="forest"] .art-forest, [data-detailed="1"][data-skin="fantasy"] .art-fantasy,
+  [data-detailed="1"][data-skin="glass"] .art-glass, [data-detailed="1"][data-skin="corporate"] .art-corporate,
+  [data-detailed="1"][data-skin="police"] .art-police, [data-detailed="1"][data-skin="retro"] .art-retro { display: block; }
+  [data-detailed="1"] .card { min-height: 112px; }
 
-  [data-detail="rich"][data-skin="nord"] .deco { background-image: none; border-color: #3c4147; }
-  [data-detail="rich"][data-skin="nord"] .card { padding: 24px 20px 24px 18px; min-height: 124px; }
+  [data-detailed="1"][data-skin="nord"] .deco { background-image: none; border-color: #3c4147; }
+  [data-detailed="1"][data-skin="nord"] .card { padding: 24px 20px 24px 18px; min-height: 124px; }
   .art-nord .planks { inset: 0; opacity: var(--alpha); }
   .custom .art-nord .planks, .has-bgimg .art-nord .planks { display: none; }
   .art-nord .knot-band { left: 0; top: 4px; }
@@ -237,7 +237,7 @@
   .art-nord .corner.tl { left: 0; top: 0; } .art-nord .corner.tr { right: 0; top: 0; transform: scaleX(-1); }
   .art-nord .corner.bl { left: 0; bottom: 0; transform: scaleY(-1); } .art-nord .corner.br { right: 0; bottom: 0; transform: scale(-1); }
   .art-nord .shield { right: 0; top: 50%; margin-top: -58px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
-  [data-detail="rich"][data-skin="retro"] .fill { background: linear-gradient(180deg, #0d0322 0%, #24093f 40%, #5a1160 70%, #a51f6c 100%); }
+  [data-detailed="1"][data-skin="retro"] .fill { background: linear-gradient(180deg, #0d0322 0%, #24093f 40%, #5a1160 70%, #a51f6c 100%); }
   .art-retro .stars { inset: 0 0 40% 0; opacity: .9; }
   .art-retro .sun { right: 34px; bottom: 30%; width: 84px; height: 84px; border-radius: 50%;
     background: linear-gradient(180deg, #ffe66b 0%, #ffae42 35%, #ff4f8b 70%, #c2238f 100%);
@@ -256,8 +256,8 @@
   @keyframes grid-run { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 0 17.5px; } }
   .art-retro .horizon { left: 0; right: 0; bottom: 30%; height: 2px; background: #ff9be4; box-shadow: 0 0 10px #ff3cac, 0 0 20px #ff3cac; }
   .art-retro .scan { inset: 0; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
-  [data-detail="rich"][data-skin="retro"] .card { min-height: 124px; }
-  [data-detail="rich"][data-skin="retro"] .meta { padding-right: 112px; }
+  [data-detailed="1"][data-skin="retro"] .card { min-height: 124px; }
+  [data-detailed="1"][data-skin="retro"] .meta { padding-right: 112px; }
   [data-shape="square"] .art-retro .sun { top: 22px; bottom: auto; right: 20px; width: 64px; height: 64px; }
   [data-shape="square"] .art-retro .hills, [data-shape="square"] .art-retro .horizon, [data-shape="square"] .art-retro .floor, [data-shape="square"] .art-retro .stars { display: none; }
   .ring .rim { display: none; position: absolute; left: -12px; top: -12px; pointer-events: none; }
@@ -271,7 +271,7 @@
   @keyframes fly { from { transform: translate(0, 0); opacity: .35; } to { transform: translate(-8px, -6px); opacity: 1; } }
 
   .art-fantasy .vine { left: 0; opacity: .8; } .art-fantasy .vine.top { top: 2px; } .art-fantasy .vine.bottom { bottom: 2px; transform: scaleY(-1); }
-  [data-detail="rich"][data-skin="fantasy"] .card { padding-top: 20px; padding-bottom: 20px; }
+  [data-detailed="1"][data-skin="fantasy"] .card { padding-top: 20px; padding-bottom: 20px; }
   .art-fantasy .moon { right: 20px; top: 50%; transform: translateY(-50%); opacity: .85; filter: drop-shadow(0 0 8px rgba(243,232,194,.7)); }
   .art-fantasy .stars { inset: 0; opacity: .9; }
   .art-fantasy .gem.g1 { left: 50%; top: 0; transform: translateX(-50%); } .art-fantasy .gem.g2 { left: 50%; bottom: 0; transform: translateX(-50%) rotate(180deg); }
@@ -286,8 +286,8 @@
   .art-classic .glow { left: -20%; top: -60%; width: 70%; height: 220%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); }
   .art-classic .waves { right: 0; top: 0; height: 100%; width: 46%; fill: none; stroke: var(--accent); }
 
-  [data-detail="rich"][data-skin="police"] .deco { background-position: top left -999px, bottom left; }
-  [data-detail="rich"][data-skin="police"] .card { padding-top: 20px; }
+  [data-detailed="1"][data-skin="police"] .deco { background-position: top left -999px, bottom left; }
+  [data-detailed="1"][data-skin="police"] .card { padding-top: 20px; }
   .art-police .lightbar { left: 0; right: 0; top: 0; height: 8px; display: flex; }
   .art-police .lightbar b { flex: 1; }
   .art-police .lightbar .r { background: linear-gradient(180deg, #ff5a60, #b3121b); animation: flash-r 1.4s ease-in-out infinite; }
@@ -300,12 +300,12 @@
   @keyframes flash-b { 0%, 45% { opacity: .25; } 55%, 100% { opacity: 1; } }
   .art-police .stripes { inset: 0; opacity: .08; background: repeating-linear-gradient(-45deg, #fff 0 2px, transparent 2px 12px); }
   .art-police .badge { right: 12px; top: 50%; margin-top: -32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
-  [data-detail="rich"][data-skin="police"] .meta { padding-right: 62px; }
+  [data-detailed="1"][data-skin="police"] .meta { padding-right: 62px; }
   [data-shape="square"] .art-police .beam, [data-shape="square"] .art-police .stripes { display: none; }
   [data-shape="square"] .art-police .badge { top: 18px; margin-top: 0; }
-  [data-detail="rich"] .meta { padding-right: 34px; }
+  [data-detailed="1"] .meta { padding-right: 34px; }
 
-  [data-detail="rich"][data-skin="nord"] .meta { padding-right: 96px; }
+  [data-detailed="1"][data-skin="nord"] .meta { padding-right: 96px; }
 
   /* Shape (?shape=): rect as is; square - cover fills the square, text on top at the bottom;
      circle - round cover, progress as a ring, text below. --panel is the text backdrop color. */
@@ -331,7 +331,7 @@
   [data-shape="circle"] .fill, [data-shape="circle"] .bgimg, [data-shape="circle"] .art, [data-shape="circle"] .deco { display: none !important; }
   [data-shape="circle"] .ring { display: block; }
   /* Forest+ circle: only the fireflies, over the cover */
-  [data-detail="rich"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }
+  [data-detailed="1"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }
   [data-shape="circle"] .art-forest > :not(.fly) { display: none; }
   [data-shape="circle"] .art-forest .fly { width: 5px; height: 5px; box-shadow: 0 0 10px 4px rgba(246,243,154,.65); }
   [data-shape="circle"] .art-forest .f1 { left: 52px; right: auto; top: 46px; } [data-shape="circle"] .art-forest .f2 { left: 196px; right: auto; top: 70px; }
@@ -348,9 +348,9 @@
     background: repeating-linear-gradient(180deg, transparent 0 25px, rgba(0,0,0,.45) 25px 27px), linear-gradient(160deg, #3b2c1f, #22180f 75%); }
   [data-skin="nord"] .custom .meta::before { background: var(--custom-bg); }
   [data-skin="nord"][data-shape="circle"] .ring { box-shadow: 0 0 0 4px #3c4147, 0 0 0 5px #9c7434, 0 8px 28px rgba(0,0,0,.5); }
-  [data-detail="rich"][data-skin="nord"][data-shape="circle"] .ring { box-shadow: 0 8px 30px rgba(0,0,0,.55); }
-  [data-detail="rich"][data-skin="nord"][data-shape="circle"] .ring .rim { display: block; }
-  [data-detail="rich"][data-skin="nord"][data-shape="circle"] .card { margin-top: 12px; }
+  [data-detailed="1"][data-skin="nord"][data-shape="circle"] .ring { box-shadow: 0 8px 30px rgba(0,0,0,.55); }
+  [data-detailed="1"][data-skin="nord"][data-shape="circle"] .ring .rim { display: block; }
+  [data-detailed="1"][data-skin="nord"][data-shape="circle"] .card { margin-top: 12px; }
   [data-skin="fantasy"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(234,217,164,.55); }
   [data-skin="glass"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
   [data-skin="corporate"][data-shape="circle"] .meta::before { box-shadow: 0 4px 18px rgba(16,24,40,.22); }
@@ -373,7 +373,7 @@
   /* circle with a visualizer: a smaller cover (180 px ring) and a 300 px canvas, so the rays get
      about 50 px around the ring; the card keeps the same total height */
   [data-viz][data-shape="circle"] .card { margin-top: 44px; gap: 56px; }
-  [data-viz][data-detail="rich"][data-skin="nord"][data-shape="circle"] .card { margin-top: 44px; }
+  [data-viz][data-detailed="1"][data-skin="nord"][data-shape="circle"] .card { margin-top: 44px; }
   [data-viz][data-shape="circle"] .ring { width: 180px; height: 180px; }
   [data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
   [data-viz][data-shape="circle"] .ring .rim { left: -9px; top: -9px; width: 198px; height: 198px; }
@@ -481,12 +481,12 @@
   const root = document.documentElement;
   const hex = (name) => { const v = (q.get(name) || '').replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
   const SKINS = ['classic', 'minimal', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro'];
-  const TINTS = ['red', 'orange', 'gold', 'lightyellow', 'green', 'mint', 'teal', 'blue', 'purple', 'pink',
+  const PALETTE = ['red', 'orange', 'gold', 'lightyellow', 'green', 'mint', 'teal', 'blue', 'purple', 'pink',
     'silver', 'gray', 'dark'];
   root.dataset.skin = SKINS.includes(q.get('skin')) ? q.get('skin') : 'classic';
-  // minimal: one line (scrolls when too long), no detail, shape or visualizer
+  // minimal: one line (scrolls when too long), no detailed variant, shape or visualizer
   const MINIMAL = root.dataset.skin === 'minimal';
-  root.dataset.detail = q.get('detail') === 'rich' && !MINIMAL ? 'rich' : 'simple';
+  root.dataset.detailed = q.get('detailed') === '1' && !MINIMAL ? '1' : '0';
   root.dataset.shape = ['square', 'circle'].includes(q.get('shape')) && !MINIMAL ? q.get('shape') : 'rect';
   // ?scale=2|3: the plugin gives the browser a scale× larger frame and draws it back at 1/scale,
   // so the card stays the same size on the scene but text and art stay sharp when enlarged.
@@ -511,7 +511,7 @@
     if (pct('bgzoom', 100, 400) !== null) root.style.setProperty('--bgzoom', String(pct('bgzoom', 100, 400) / 100));
   }
   // Classic theme color from the palette (own colors, when on, still win).
-  if (TINTS.includes(q.get('tint')) && ['classic', 'minimal'].includes(root.dataset.skin)) root.dataset.tint = q.get('tint');
+  if (PALETTE.includes(q.get('palette')) && ['classic', 'minimal'].includes(root.dataset.skin)) root.dataset.palette = q.get('palette');
 
   const $ = (id) => document.getElementById(id);
   const card = $('card'), cover = $('cover'), bar = $('bar');

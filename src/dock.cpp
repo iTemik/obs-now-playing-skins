@@ -31,9 +31,9 @@ public:
 		auto *root = new QVBoxLayout(this);
 
 		auto *srcRow = new QHBoxLayout();
-		srcRow->addWidget(new QLabel(T("Dock.Source"), this));
+		srcRow->addWidget(new QLabel(T("Dock.Player"), this));
 		source = new QComboBox(this);
-		source->setToolTip(T("Dock.Source.Tip"));
+		source->setToolTip(T("Dock.Player.Tip"));
 		srcRow->addWidget(source, 1);
 		// "Hide" menu: players ticked here are skipped by "Auto" (for example a browser with YouTube).
 		auto *hide = new QToolButton(this);
@@ -46,7 +46,7 @@ public:
 		srcRow->addWidget(hide);
 		root->addLayout(srcRow);
 		connect(source, &QComboBox::activated, [this](int i) {
-			if (State::get().set_mode(source->itemData(i).toString().toStdString()))
+			if (State::get().set_player_choice(source->itemData(i).toString().toStdString()))
 				save_settings();
 		});
 
@@ -90,17 +90,17 @@ private:
 	QComboBox *source;
 	QMenu *hideMenu;
 
-	// Players seen now plus excluded ones that are not running, each a checkable item.
+	// Players seen now plus hidden ones that are not running, each a checkable item.
 	void fill_hide_menu()
 	{
 		hideMenu->clear();
 		std::vector<std::pair<std::string, std::string>> list = State::get().players();
-		for (auto &id : State::get().excluded()) {
+		for (auto &id : State::get().hidden()) {
 			bool seen = false;
 			for (auto &p : list)
 				seen = seen || p.first == id;
 			if (!seen)
-				list.emplace_back(id, id.substr(4) + " — " + obs_module_text("Dock.Source.NotRunning"));
+				list.emplace_back(id, id.substr(4) + " — " + obs_module_text("Dock.Player.NotRunning"));
 		}
 		if (list.empty()) {
 			hideMenu->addAction(T("Dock.Hide.Empty"))->setEnabled(false);
@@ -109,10 +109,10 @@ private:
 		for (auto &[id, app] : list) {
 			QAction *a = hideMenu->addAction(QString::fromStdString(app.empty() ? id : app));
 			a->setCheckable(true);
-			a->setChecked(State::get().is_excluded(id));
+			a->setChecked(State::get().is_hidden(id));
 			std::string pid = id;
 			connect(a, &QAction::toggled, [pid](bool on) {
-				if (State::get().set_excluded(pid, on))
+				if (State::get().set_hidden(pid, on))
 					save_settings();
 			});
 		}
@@ -121,23 +121,23 @@ private:
 	// Rebuild the list only when the set of players changes, so an open popup is not reset.
 	void refresh_sources()
 	{
-		std::string mode = State::get().mode();
+		std::string choice = State::get().player_choice();
 		QStringList ids{"auto"};
-		QStringList names{T("Dock.Source.Auto")};
-		bool pinned_seen = mode == "auto";
+		QStringList names{T("Dock.Player.Auto")};
+		bool pinned_seen = choice == "auto";
 		for (auto &[id, app] : State::get().players()) {
 			ids << QString::fromStdString(id);
 			QString name = QString::fromStdString(app.empty() ? id : app);
-			if (State::get().is_excluded(id))
+			if (State::get().is_hidden(id))
 				name += " — " + T("Dock.Hide.Marked");
 			names << name;
-			if (id == mode)
+			if (id == choice)
 				pinned_seen = true;
 		}
 		if (!pinned_seen) { // pinned player is closed right now: keep it selectable
-			ids << QString::fromStdString(mode);
-			names << QString::fromStdString(mode.rfind("sys:", 0) == 0 ? mode.substr(4) : mode) + " — " +
-					 T("Dock.Source.NotRunning");
+			ids << QString::fromStdString(choice);
+			names << QString::fromStdString(choice.rfind("sys:", 0) == 0 ? choice.substr(4) : choice) + " — " +
+					 T("Dock.Player.NotRunning");
 		}
 
 		bool same = source->count() == ids.size();
@@ -149,7 +149,7 @@ private:
 			for (int i = 0; i < ids.size(); i++)
 				source->addItem(names[i], ids[i]);
 		}
-		int idx = source->findData(QString::fromStdString(mode));
+		int idx = source->findData(QString::fromStdString(choice));
 		if (idx >= 0 && idx != source->currentIndex()) {
 			QSignalBlocker block(source);
 			source->setCurrentIndex(idx);

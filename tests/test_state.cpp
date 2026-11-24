@@ -38,7 +38,7 @@ TEST(empty_state)
 	CHECK_EQ(s.state_json(), std::string("{\"now\":1000000,\"receivedAt\":0,\"track\":null}"));
 	CHECK(s.track().title.empty());
 	CHECK(s.players().empty());
-	CHECK_EQ(s.mode(), std::string("auto"));
+	CHECK_EQ(s.player_choice(), std::string("auto"));
 }
 
 TEST(state_json_is_escaped)
@@ -114,15 +114,15 @@ TEST(pinned_mode_shows_only_that_player)
 {
 	FakeClock c;
 	State s(c.fn());
-	CHECK(s.set_mode("sys:B"));
-	CHECK(!s.set_mode("sys:B"));
+	CHECK(s.set_player_choice("sys:B"));
+	CHECK(!s.set_player_choice("sys:B"));
 	s.set_track("sys:A", track("A", "playing"));
 	CHECK(s.track().title.empty());
 	s.set_track("sys:B", track("B", "paused"));
 	CHECK_EQ(s.track().title, std::string("B"));
 }
 
-TEST(excluded_players_are_skipped_in_auto)
+TEST(hidden_players_are_skipped_in_auto)
 {
 	FakeClock c;
 	State s(c.fn());
@@ -130,43 +130,43 @@ TEST(excluded_players_are_skipped_in_auto)
 	c.now += 10;
 	s.set_track("sys:Edge", track("YouTube", "playing"));
 	CHECK_EQ(s.track().title, std::string("YouTube"));
-	CHECK(s.set_excluded("sys:Edge", true));
-	CHECK(!s.set_excluded("sys:Edge", true));
-	CHECK(s.is_excluded("sys:Edge"));
+	CHECK(s.set_hidden("sys:Edge", true));
+	CHECK(!s.set_hidden("sys:Edge", true));
+	CHECK(s.is_hidden("sys:Edge"));
 	CHECK_EQ(s.track().title, std::string("Music"));
-	// Only the excluded one plays: nothing else to show but the paused/other player.
+	// Only the hidden one plays: nothing else to show but the paused/other player.
 	s.remove_player("sys:Chrome");
 	CHECK(s.track().title.empty());
-	// Pinning an excluded player still shows it.
-	CHECK(s.set_mode("sys:Edge"));
+	// Pinning an hidden player still shows it.
+	CHECK(s.set_player_choice("sys:Edge"));
 	CHECK_EQ(s.track().title, std::string("YouTube"));
-	CHECK(s.set_mode("auto"));
-	CHECK(s.set_excluded("sys:Edge", false));
+	CHECK(s.set_player_choice("auto"));
+	CHECK(s.set_hidden("sys:Edge", false));
 	CHECK_EQ(s.track().title, std::string("YouTube"));
 }
 
-TEST(excluded_list_is_validated)
+TEST(hidden_list_is_validated)
 {
 	State s;
-	s.set_excluded_list({"sys:A", "auto", "vk", "", "sys:", "sys:" + std::string(600, 'x'), "sys:B", "sys:A"});
-	auto e = s.excluded();
+	s.set_hidden_list({"sys:A", "auto", "vk", "", "sys:", "sys:" + std::string(600, 'x'), "sys:B", "sys:A"});
+	auto e = s.hidden();
 	CHECK_EQ(e.size(), size_t(2));
 	CHECK_EQ(e[0], std::string("sys:A"));
 	CHECK_EQ(e[1], std::string("sys:B"));
 	for (int i = 0; i < 100; i++)
-		s.set_excluded("sys:x" + std::to_string(i), true);
-	CHECK_EQ(s.excluded().size(), State::kMaxExcluded);
-	s.set_excluded_list({});
-	CHECK(s.excluded().empty());
+		s.set_hidden("sys:x" + std::to_string(i), true);
+	CHECK_EQ(s.hidden().size(), State::kMaxHidden);
+	s.set_hidden_list({});
+	CHECK(s.hidden().empty());
 }
 
 TEST(mode_is_normalized)
 {
-	CHECK_EQ(State::normalize_mode(""), std::string("auto"));
-	CHECK_EQ(State::normalize_mode("vk"), std::string("auto")); // old versions
-	CHECK_EQ(State::normalize_mode("sys:"), std::string("auto"));
-	CHECK_EQ(State::normalize_mode("sys:Chrome"), std::string("sys:Chrome"));
-	CHECK_EQ(State::normalize_mode("sys:" + std::string(600, 'x')), std::string("auto"));
+	CHECK_EQ(State::normalize_player_choice(""), std::string("auto"));
+	CHECK_EQ(State::normalize_player_choice("vk"), std::string("auto")); // old versions
+	CHECK_EQ(State::normalize_player_choice("sys:"), std::string("auto"));
+	CHECK_EQ(State::normalize_player_choice("sys:Chrome"), std::string("sys:Chrome"));
+	CHECK_EQ(State::normalize_player_choice("sys:" + std::string(600, 'x')), std::string("auto"));
 }
 
 TEST(commands_go_only_to_selected_player)
@@ -188,7 +188,7 @@ TEST(commands_expire)
 {
 	FakeClock c;
 	State s(c.fn());
-	s.set_mode("sys:Pinned"); // not running yet
+	s.set_player_choice("sys:Pinned"); // not running yet
 	s.push_command(Command::Toggle);
 	c.now += State::kCommandTtlMs + 1;
 	s.set_track("sys:Pinned", track("P", "paused"));
@@ -204,7 +204,7 @@ TEST(command_queue_is_bounded_and_cleared_on_mode_change)
 		s.push_command(Command::Next);
 	CHECK_EQ(s.pop_commands("sys:A").size(), State::kMaxQueue);
 	s.push_command(Command::Next);
-	s.set_mode("sys:A");
+	s.set_player_choice("sys:A");
 	CHECK(s.pop_commands("sys:A").empty());
 }
 
@@ -282,7 +282,7 @@ TEST(concurrent_access_is_safe)
 		s.players();
 		s.push_command(Command::Toggle);
 		if (i % 100 == 0)
-			s.set_mode(i % 200 ? "auto" : "sys:1");
+			s.set_player_choice(i % 200 ? "auto" : "sys:1");
 	}
 	w.join();
 	CHECK(true);

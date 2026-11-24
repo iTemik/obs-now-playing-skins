@@ -150,7 +150,7 @@ static void publish(const GlobalSystemMediaTransportControlsSession &s, const st
 	t.service_name = app.service_name;
 	t.app = app.app;
 	if (cache.has_cover)
-		t.cover = "/cover?tab=" + url_encode(id) + "&v=" + std::to_string(cache.cover_version);
+		t.cover = "/cover?player=" + url_encode(id) + "&v=" + std::to_string(cache.cover_version);
 
 	// Playing: send every second (position, liveness). Paused/stopped: only on change, so an
 	// idle player does not look "most recent" compared with a paused browser tab.

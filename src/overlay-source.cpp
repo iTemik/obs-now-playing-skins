@@ -31,7 +31,7 @@ namespace nowplaying {
 struct OverlaySource {
 	obs_source_t *self = nullptr;
 	obs_source_t *browser = nullptr;
-	int bg_id = 0;      // key of this source in State (background image) and AudioRegistry
+	int source_id = 0;      // key of this source in State (background image) and AudioRegistry
 	int bg_version = 0; // bumped on every reload, so the page fetches the new image
 	bool has_bg = false;
 	int scale = 1;         // the browser renders scale× larger; we draw it back at 1/scale
@@ -49,7 +49,7 @@ struct OverlaySource {
 	float audio_check = 0;   // seconds since the attachment was last checked
 };
 
-static std::atomic<int> next_bg_id{1};
+static std::atomic<int> next_source_id{1};
 
 // Reads the background image the user picked in the properties. Only this path (chosen in the
 // OBS file dialog) is ever read; the HTTP server serves the bytes from memory, by id.
@@ -78,16 +78,16 @@ static void update_background(OverlaySource *ctx, obs_data_t *s)
 	const char *path = obs_data_get_string(s, "bg_image");
 	ctx->has_bg = false;
 	if (!path || !*path) {
-		State::get().remove_background(std::to_string(ctx->bg_id));
+		State::get().remove_background(std::to_string(ctx->source_id));
 		return;
 	}
 	std::string bytes;
 	if (!read_image_file(path, bytes)) {
 		obs_log(LOG_WARNING, "background image cannot be read or is larger than 10 MB");
-		State::get().remove_background(std::to_string(ctx->bg_id));
+		State::get().remove_background(std::to_string(ctx->source_id));
 		return;
 	}
-	if (!State::get().set_background(std::to_string(ctx->bg_id), std::move(bytes))) {
+	if (!State::get().set_background(std::to_string(ctx->source_id), std::move(bytes))) {
 		obs_log(LOG_WARNING, "background image is not PNG, JPEG, GIF, WebP or BMP");
 		return;
 	}
@@ -169,8 +169,8 @@ static void sync_audio_locked(OverlaySource *ctx)
 // The minimal skin has no visualizer; the setting is kept for when another skin is picked.
 static bool is_minimal(obs_data_t *s)
 {
-	Style st = parse_style(obs_data_get_string(s, "style"));
-	return st.user_skin.empty() && st.skin == "minimal";
+	Theme st = parse_theme(obs_data_get_string(s, "theme"));
+	return st.own_skin.empty() && st.skin == "minimal";
 }
 
 static void update_viz(OverlaySource *ctx, obs_data_t *s)
@@ -179,9 +179,9 @@ static void update_viz(OverlaySource *ctx, obs_data_t *s)
 	ctx->viz_on = obs_data_get_bool(s, "viz") && !is_minimal(s) && ctx->skin_base != "minimal";
 	ctx->audio_want = obs_data_get_string(s, "viz_audio");
 	if (ctx->viz_on)
-		AudioRegistry::get().set(ctx->bg_id, ctx->analyzer);
+		AudioRegistry::get().set(ctx->source_id, ctx->analyzer);
 	else
-		AudioRegistry::get().remove(ctx->bg_id);
+		AudioRegistry::get().remove(ctx->source_id);
 	sync_audio_locked(ctx);
 }
 
@@ -300,27 +300,27 @@ static std::map<std::string, SkinMeta> list_skins()
 	return skins;
 }
 
-static void update_skin_css(OverlaySource *ctx, const Style &th)
+static void update_skin_css(OverlaySource *ctx, const Theme &th)
 {
 	ctx->skin_css.clear();
 	ctx->skin_base = "classic";
 	ctx->skin_detailed = false;
-	if (th.user_skin.empty())
+	if (th.own_skin.empty())
 		return;
 	std::string css;
-	if (!read_skin(th.user_skin, css)) {
-		obs_log(LOG_WARNING, "skin \"%s\" not found in the skins folders", th.user_skin.c_str());
+	if (!read_skin(th.own_skin, css)) {
+		obs_log(LOG_WARNING, "skin \"%s\" not found in the skins folders", th.own_skin.c_str());
 		return;
 	}
-	SkinMeta meta = parse_skin_meta(css, th.user_skin);
+	SkinMeta meta = parse_skin_meta(css, th.own_skin);
 	ctx->skin_base = meta.base;
 	ctx->skin_detailed = meta.detailed;
 	ctx->skin_css = std::move(css);
 }
 
-static Style source_style(obs_data_t *s)
+static Theme source_theme(obs_data_t *s)
 {
-	return parse_style(obs_data_get_string(s, "style"));
+	return parse_theme(obs_data_get_string(s, "theme"));
 }
 
 static std::string source_shape(obs_data_t *s)
@@ -341,9 +341,9 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.hide_on_pause = obs_data_get_bool(s, "hide_on_pause");
 	o.show_progress = obs_data_get_bool(s, "show_progress");
 	o.demo = obs_data_get_bool(s, "demo");
-	Style st = source_style(s);
-	o.skin = st.user_skin.empty() ? st.skin : ctx->skin_base;
-	o.detailed = st.user_skin.empty() ? st.detailed : ctx->skin_detailed;
+	Theme st = source_theme(s);
+	o.skin = st.own_skin.empty() ? st.skin : ctx->skin_base;
+	o.detailed = st.own_skin.empty() ? st.detailed : ctx->skin_detailed;
 	o.shape = source_shape(s);
 	o.scale = ctx->scale;
 	o.custom_colors = obs_data_get_bool(s, "custom_colors");
@@ -351,14 +351,14 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.background_abgr = (uint32_t)obs_data_get_int(s, "bg_color");
 	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
 	o.opacity = (int)obs_data_get_int(s, "opacity");
-	o.tint = obs_data_get_string(s, "tint");
+	o.palette = obs_data_get_string(s, "palette");
 	o.lang = obs_get_locale() ? obs_get_locale() : "";
 	if (obs_data_get_bool(s, "viz")) {
 		o.viz = obs_data_get_string(s, "viz_style");
-		o.viz_id = ctx->bg_id;
+		o.viz_id = ctx->source_id;
 	}
 	if (ctx->has_bg) {
-		o.background_id = ctx->bg_id;
+		o.background_id = ctx->source_id;
 		o.background_version = ctx->bg_version;
 		o.bg_fit = obs_data_get_string(s, "bg_fit");
 		o.bg_x = (int)obs_data_get_int(s, "bg_x");
@@ -378,7 +378,7 @@ static void fill_browser_settings(OverlaySource *ctx, obs_data_t *bs, obs_data_t
 	obs_data_set_bool(bs, "shutdown", false);
 	std::string css = "body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }";
 	if (!ctx->skin_css.empty())
-		css += "\n/* user skin */\n" + ctx->skin_css;
+		css += "\n/* own skin */\n" + ctx->skin_css;
 	obs_data_set_string(bs, "css", css.c_str());
 }
 
@@ -392,7 +392,7 @@ static void src_update(void *data, obs_data_t *settings)
 	auto *ctx = static_cast<OverlaySource *>(data);
 	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
-	update_skin_css(ctx, source_style(settings));
+	update_skin_css(ctx, source_theme(settings));
 	update_viz(ctx, settings);
 	if (!ctx->browser)
 		return;
@@ -406,10 +406,10 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 {
 	auto *ctx = new OverlaySource;
 	ctx->self = source;
-	ctx->bg_id = next_bg_id++;
+	ctx->source_id = next_source_id++;
 	ctx->scale = source_scale(settings);
 	update_background(ctx, settings);
-	update_skin_css(ctx, source_style(settings));
+	update_skin_css(ctx, source_theme(settings));
 	update_viz(ctx, settings);
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
@@ -426,10 +426,10 @@ static void src_destroy(void *data)
 	{
 		std::lock_guard<std::mutex> lock(ctx->audio_mutex);
 		detach_audio_locked(ctx);
-		AudioRegistry::get().remove(ctx->bg_id);
+		AudioRegistry::get().remove(ctx->source_id);
 	}
 	obs_source_release(ctx->browser);
-	State::get().remove_background(std::to_string(ctx->bg_id));
+	State::get().remove_background(std::to_string(ctx->source_id));
 	delete ctx;
 }
 
@@ -476,7 +476,7 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_bool(s, "hide_on_pause", true);
 	obs_data_set_default_bool(s, "show_progress", true);
 	obs_data_set_default_string(s, "shape", "rect");
-	obs_data_set_default_string(s, "style", "classic");
+	obs_data_set_default_string(s, "theme", "classic");
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
 	obs_data_set_default_int(s, "bg_color", 0xFF16100E); // #0e1016
@@ -487,7 +487,7 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_int(s, "bg_x", 50);
 	obs_data_set_default_int(s, "bg_y", 50);
 	obs_data_set_default_int(s, "bg_zoom", 100);
-	obs_data_set_default_string(s, "tint", "blue");
+	obs_data_set_default_string(s, "palette", "blue");
 	obs_data_set_default_bool(s, "demo", false);
 	obs_data_set_default_bool(s, "viz", false);
 	obs_data_set_default_string(s, "viz_style", "bars");
@@ -541,11 +541,11 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 
 // Picking another shape also picks a fitting source size (only when the shape really changed,
 // so a size the user set by hand is kept when the properties are reopened).
-static bool style_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
+static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	// the palette belongs to the classic and minimal skins only
-	Style st = source_style(s);
-	obs_property_set_visible(obs_properties_get(p, "tint"), skin_has_tint(st.skin) && st.user_skin.empty());
+	Theme st = source_theme(s);
+	obs_property_set_visible(obs_properties_get(p, "palette"), skin_has_palette(st.skin) && st.own_skin.empty());
 	// minimal: one line, no shape or visualizer
 	bool minimal = is_minimal(s);
 	for (const char *name : {"shape", "viz"})
@@ -591,17 +591,17 @@ static void fill_theme_list(obs_property_t *list)
 	obs_property_list_clear(list);
 	for (const char *sk : kSkins)
 		for (bool detailed : {false, true}) {
-			if (detailed && !skin_has_detail(sk))
+			if (detailed && !skin_has_detailed(sk))
 				continue;
 			std::string name = obs_module_text((std::string("Source.Skin.") + sk).c_str());
 			if (detailed)
 				name += "+";
-			obs_property_list_add_string(list, name.c_str(), style_id(sk, detailed).c_str());
+			obs_property_list_add_string(list, name.c_str(), theme_id(sk, detailed).c_str());
 		}
 	for (const auto &[name, meta] : list_skins())
 		obs_property_list_add_string(list,
-					     (std::string(obs_module_text("Source.UserSkin")) + meta.title).c_str(),
-					     user_style_id(name).c_str());
+					     (std::string(obs_module_text("Source.OwnSkin")) + meta.title).c_str(),
+					     own_theme_id(name).c_str());
 }
 
 static bool skins_open_clicked(obs_properties_t *, obs_property_t *, void *)
@@ -616,7 +616,7 @@ static bool skins_open_clicked(obs_properties_t *, obs_property_t *, void *)
 static bool skins_refresh_clicked(obs_properties_t *p, obs_property_t *, void *data)
 {
 	auto *ctx = static_cast<OverlaySource *>(data);
-	fill_theme_list(obs_properties_get(p, "style"));
+	fill_theme_list(obs_properties_get(p, "theme"));
 	obs_source_update(ctx->self, nullptr);
 	return true;
 }
@@ -627,11 +627,11 @@ static obs_properties_t *src_properties(void *data)
 	obs_properties_add_int(p, "width", obs_module_text("Source.Width"), 100, 4096, 1);
 	obs_properties_add_int(p, "height", obs_module_text("Source.Height"), 50, 2160, 1);
 
-	obs_property_t *style = obs_properties_add_list(p, "style", obs_module_text("Source.Theme"),
+	obs_property_t *theme = obs_properties_add_list(p, "theme", obs_module_text("Source.Theme"),
 							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-	fill_theme_list(style);
-	obs_property_set_modified_callback(style, style_changed);
-	obs_property_set_long_description(style, obs_module_text("Source.Theme.Tip"));
+	fill_theme_list(theme);
+	obs_property_set_modified_callback(theme, theme_changed);
+	obs_property_set_long_description(theme, obs_module_text("Source.Theme.Tip"));
 	obs_property_t *shape = obs_properties_add_list(p, "shape", obs_module_text("Source.Shape"),
 							OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	for (const char *id : kShapes)
@@ -652,10 +652,10 @@ static obs_properties_t *src_properties(void *data)
 	obs_properties_add_button2(p, "skins_open", obs_module_text("Source.SkinsOpen"), skins_open_clicked, data);
 	obs_properties_add_button2(p, "skins_refresh", obs_module_text("Source.SkinsRefresh"), skins_refresh_clicked,
 				   data);
-	obs_property_t *tint = obs_properties_add_list(p, "tint", obs_module_text("Source.Tint"), OBS_COMBO_TYPE_LIST,
+	obs_property_t *palette = obs_properties_add_list(p, "palette", obs_module_text("Source.Palette"), OBS_COMBO_TYPE_LIST,
 						       OBS_COMBO_FORMAT_STRING);
-	for (const char *id : kTints)
-		obs_property_list_add_string(tint, obs_module_text((std::string("Source.Tint.") + id).c_str()), id);
+	for (const char *id : kPalette)
+		obs_property_list_add_string(palette, obs_module_text((std::string("Source.Palette.") + id).c_str()), id);
 	obs_properties_add_int_slider(p, "opacity", obs_module_text("Source.Opacity"), 0, 100, 1);
 	obs_property_t *custom = obs_properties_add_bool(p, "custom_colors", obs_module_text("Source.CustomColors"));
 	obs_property_set_modified_callback(custom, custom_colors_changed);

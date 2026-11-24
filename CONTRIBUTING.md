@@ -79,6 +79,7 @@ Explain these in the "Security notes" part of the pull request template:
 
 ## Code style
 
+- Names: one word per thing, see [docs/GLOSSARY.md](docs/GLOSSARY.md) (theme, skin, detailed, own skin, palette, player choice, hidden players).
 - C/C++: `.clang-format` (run `build-aux/run-clang-format`, needs clang-format 19); CMake: `gersemi`.
 - No exceptions escaping into OBS callbacks; WinRT calls are wrapped in `try/catch`.
 - Anything shared between threads goes through `State`, which locks internally.

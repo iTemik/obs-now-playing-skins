@@ -172,19 +172,19 @@ test('known skins are applied, unknown fall back to classic', async () => {
   }
 });
 
-test('detail: rich only when asked', async () => {
-  let r = await run('?skin=nord&detail=rich', track());
-  assert.equal(r.root.dataset.detail, 'rich');
-  for (const q of ['?skin=nord', '?detail=RICH', '?detail=' + encodeURIComponent('rich"]')]) {
+test('detailed only when asked', async () => {
+  let r = await run('?skin=nord&detailed=1', track());
+  assert.equal(r.root.dataset.detailed, '1');
+  for (const q of ['?skin=nord', '?detailed=true', '?detailed=' + encodeURIComponent('1"]')]) {
     r = await run(q, track());
-    assert.equal(r.root.dataset.detail, 'simple', q);
+    assert.equal(r.root.dataset.detailed, '0', q);
   }
 });
 
 test('every skin has a detailed art layer', () => {
   for (const skin of ['classic', 'nord', 'forest', 'fantasy', 'glass', 'corporate', 'police', 'retro']) {
     assert.ok(html.includes(`class="art art-${skin}"`), skin);
-    assert.ok(html.includes(`[data-detail="rich"][data-skin="${skin}"] .art-${skin}`), skin);
+    assert.ok(html.includes(`[data-detailed="1"][data-skin="${skin}"] .art-${skin}`), skin);
   }
   // viking: planks, interlace, engraved runes, shield with axes, iron rim for the circle
   for (const part of ["id='runes'", "class='planks'", "id='nknot'", "class='shield'", "class='rim'"])
@@ -219,41 +219,41 @@ test('background layout: fit, focus and zoom are validated', async () => {
   assert.equal(r.root.props['--bgx'], undefined);
 });
 
-test('palette tint: classic and minimal only, known colors only', async () => {
-  let r = await run('?skin=classic&tint=red', track());
-  assert.equal(r.root.dataset.tint, 'red');
+test('palette: classic and minimal only, known colors only', async () => {
+  let r = await run('?skin=classic&palette=red', track());
+  assert.equal(r.root.dataset.palette, 'red');
   for (const t of ['mint', 'gray', 'dark', 'silver', 'lightyellow']) {
-    r = await run('?skin=classic&tint=' + t, track());
-    assert.equal(r.root.dataset.tint, t, t);
+    r = await run('?skin=classic&palette=' + t, track());
+    assert.equal(r.root.dataset.palette, t, t);
   }
-  r = await run('?skin=minimal&tint=lightyellow', track());
-  assert.equal(r.root.dataset.tint, 'lightyellow');
-  for (const q of ['?skin=nord&tint=red', '?skin=classic&tint=RED', '?skin=classic&tint=' + encodeURIComponent('red"]')]) {
+  r = await run('?skin=minimal&palette=lightyellow', track());
+  assert.equal(r.root.dataset.palette, 'lightyellow');
+  for (const q of ['?skin=nord&palette=red', '?skin=classic&palette=RED', '?skin=classic&palette=' + encodeURIComponent('red"]')]) {
     r = await run(q, track());
-    assert.equal(r.root.dataset.tint, undefined, q);
+    assert.equal(r.root.dataset.palette, undefined, q);
   }
 });
 
 test('palette colors match the plugin (dock tiles)', () => {
   const hpp = readFileSync(fileURLToPath(new URL('../../src/core/overlay-url.hpp', import.meta.url)), 'utf8');
   const list = (name) => hpp.match(new RegExp(name + '\\[\\] = \\{([^}]*)\\}'))[1].match(/"[^"]*"/g).map((s) => s.slice(1, -1));
-  const names = list('kTints'), colors = list('kTintColors'), bases = list('kTintBases');
-  const mix = hpp.match(/kTintMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
+  const names = list('kPalette'), colors = list('kPaletteAccents'), bases = list('kPaletteBases');
+  const mix = hpp.match(/kPaletteMix\[\] = \{([^}]*)\}/)[1].split(',').map((v) => v.trim());
   assert.equal(names.length, colors.length);
   assert.equal(names.length, bases.length);
   assert.equal(names.length, mix.length);
   names.forEach((n, i) => {
-    assert.ok(html.includes(`[data-tint="${n}"] { --accent: ${colors[i]}; }`), n);
-    // light/own bases are declared on the tint; the default base is the page fallback
-    if (bases[i] !== '#0e1016') assert.ok(html.includes(`[data-tint="${n}"] { --tint-base: ${bases[i]};`), n + ' base');
-    if (mix[i] !== '24') assert.ok(new RegExp(`\\[data-tint="${n}"\\] \\{[^}]*--tint-mix: ${mix[i]}%`).test(html), n + ' mix');
+    assert.ok(html.includes(`[data-palette="${n}"] { --accent: ${colors[i]}; }`), n);
+    // light/own bases are declared on the palette color; the default base is the page fallback
+    if (bases[i] !== '#0e1016') assert.ok(html.includes(`[data-palette="${n}"] { --palette-base: ${bases[i]};`), n + ' base');
+    if (mix[i] !== '24') assert.ok(new RegExp(`\\[data-palette="${n}"\\] \\{[^}]*--palette-mix: ${mix[i]}%`).test(html), n + ' mix');
   });
 });
 
-test('minimal: one line that scrolls when too long, no detail, shape or visualizer', async () => {
-  const r = await run('?skin=minimal&detail=rich&shape=circle&viz=bars&vizid=2', track());
+test('minimal: one line that scrolls when too long, no detailed variant, shape or visualizer', async () => {
+  const r = await run('?skin=minimal&detailed=1&shape=circle&viz=bars&vizid=2', track());
   assert.equal(r.root.dataset.skin, 'minimal');
-  assert.equal(r.root.dataset.detail, 'simple');
+  assert.equal(r.root.dataset.detailed, '0');
   assert.equal(r.root.dataset.shape, 'rect');
   assert.equal(r.root.dataset.viz, undefined);
   assert.equal(r.sources.length, 0);

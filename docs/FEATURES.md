@@ -17,9 +17,9 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
 
 - Current track: title, artist and paused state.
 - Previous / Play-Pause / Next buttons that control the selected player.
-- "Source" picker: Auto (a playing player wins; if several play, the one started last) or one pinned
+- "Player" picker: Auto (a playing player wins; if several play, the one started last) or one pinned
   app; apps that are not running are marked.
-- "Hide…": players excluded from Auto (for example the browser with YouTube).
+- "Hide…": players hidden from Auto (for example the browser with YouTube).
 - Choice and hidden list are saved in `settings.json` in the plugin config folder.
 
 ## "Music: now playing" source (viewers see it)

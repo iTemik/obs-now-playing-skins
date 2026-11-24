@@ -59,7 +59,7 @@ target_sources(
     src/server.cpp
     src/settings.cpp
     src/smtc.cpp
-    src/tint-icons.cpp
+    src/palette-icons.cpp
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(${CMAKE_PROJECT_NAME} SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/deps/httplib")

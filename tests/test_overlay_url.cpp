@@ -55,7 +55,7 @@ TEST(all_options)
 	o.background_version = 7;
 	CHECK_EQ(overlay_url(o, 1234),
 		 std::string("http://127.0.0.1:1234/overlay?x=1&hideOnPause=0&progress=0"
-			     "&align=right&demo=1&skin=nord&shape=circle&detail=rich&accent=ff3b5c&bg=112233"
+			     "&align=right&demo=1&skin=nord&shape=circle&detailed=1&accent=ff3b5c&bg=112233"
 			     "&fg=efcdab&opacity=35&bgimg=3&bgv=7&bgx=50&bgy=50"));
 }
 
@@ -137,38 +137,38 @@ TEST(background_layout)
 	CHECK(overlay_url(o, 8765).find("bgx") == std::string::npos);
 }
 
-TEST(tint_only_for_classic)
+TEST(palette_only_for_classic)
 {
 	OverlayOptions o;
-	o.tint = "red";
-	CHECK(overlay_url(o, 8765).find("&tint=red") != std::string::npos);
-	o.tint = "blue"; // the default color needs no parameter
-	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
-	o.tint = "red&x";
-	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
-	o.tint = "red";
+	o.palette = "red";
+	CHECK(overlay_url(o, 8765).find("&palette=red") != std::string::npos);
+	o.palette = "blue"; // the default color needs no parameter
+	CHECK(overlay_url(o, 8765).find("palette") == std::string::npos);
+	o.palette = "red&x";
+	CHECK(overlay_url(o, 8765).find("palette") == std::string::npos);
+	o.palette = "red";
 	o.skin = "nord";
-	CHECK(overlay_url(o, 8765).find("tint") == std::string::npos);
+	CHECK(overlay_url(o, 8765).find("palette") == std::string::npos);
 	CHECK(normalize_skin("police") == "police");
 }
 
-TEST(new_tints_and_minimal_skin)
+TEST(palette_and_minimal_skin)
 {
-	CHECK_EQ(std::size(kTints), std::size(kTintColors));
-	CHECK_EQ(std::size(kTints), std::size(kTintBases));
-	CHECK_EQ(std::size(kTints), std::size(kTintMix));
-	CHECK_EQ(normalize_tint("evil"), std::string("blue"));
+	CHECK_EQ(std::size(kPalette), std::size(kPaletteAccents));
+	CHECK_EQ(std::size(kPalette), std::size(kPaletteBases));
+	CHECK_EQ(std::size(kPalette), std::size(kPaletteMix));
+	CHECK_EQ(normalize_palette("evil"), std::string("blue"));
 	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;
-	o.tint = "light"; // unknown: the default color, no parameter
-	CHECK(overlay_url(o, 8765).find("tint=") == std::string::npos);
+	o.palette = "light"; // unknown: the default color, no parameter
+	CHECK(overlay_url(o, 8765).find("palette=") == std::string::npos);
 	for (const char *t : {"mint", "gray", "dark", "silver", "lightyellow"}) {
-		o.tint = t;
-		CHECK(overlay_url(o, 8765).find(std::string("&tint=") + t) != std::string::npos);
+		o.palette = t;
+		CHECK(overlay_url(o, 8765).find(std::string("&palette=") + t) != std::string::npos);
 	}
 	// minimal: classic palette, one line, so no shape, detail or visualizer; progress stays optional
 	o.skin = "minimal";
-	o.tint = "mint";
+	o.palette = "mint";
 	o.shape = "circle";
 	o.detailed = true;
 	o.show_progress = false;
@@ -176,40 +176,40 @@ TEST(new_tints_and_minimal_skin)
 	o.viz_id = 3;
 	std::string u = overlay_url(o, 8765);
 	CHECK(u.find("&skin=minimal") != std::string::npos);
-	CHECK(u.find("&tint=mint") != std::string::npos);
-	for (const char *no : {"shape=", "detail=", "viz="})
+	CHECK(u.find("&palette=mint") != std::string::npos);
+	for (const char *no : {"shape=", "detailed=", "viz="})
 		CHECK(u.find(no) == std::string::npos);
 	CHECK(u.find("&progress=0") != std::string::npos);
-	CHECK(skin_has_tint("minimal") && skin_has_tint("classic") && !skin_has_tint("nord"));
-	CHECK(!skin_has_detail("minimal") && skin_has_detail("classic"));
-	CHECK_EQ(style_id("minimal", true), std::string("minimal"));
-	CHECK(!parse_style("minimal+").detailed);
-	CHECK_EQ(parse_style("minimal+").skin, std::string("minimal"));
+	CHECK(skin_has_palette("minimal") && skin_has_palette("classic") && !skin_has_palette("nord"));
+	CHECK(!skin_has_detailed("minimal") && skin_has_detailed("classic"));
+	CHECK_EQ(theme_id("minimal", true), std::string("minimal"));
+	CHECK(!parse_theme("minimal+").detailed);
+	CHECK_EQ(parse_theme("minimal+").skin, std::string("minimal"));
 	CHECK(kMinimalHeight < shape_size("rect").height && kMinimalWidth < shape_size("rect").width);
 }
 
-TEST(styles)
+TEST(themes)
 {
-	Style s = parse_style("nord+");
+	Theme s = parse_theme("nord+");
 	CHECK_EQ(s.skin, std::string("nord"));
 	CHECK(s.detailed);
-	s = parse_style("nord");
+	s = parse_theme("nord");
 	CHECK(!s.detailed);
-	s = parse_style("evil+");
+	s = parse_theme("evil+");
 	CHECK_EQ(s.skin, std::string("classic"));
 	CHECK(!s.detailed);
-	CHECK(parse_style("+").skin == "classic" && !parse_style("+").detailed);
-	CHECK_EQ(parse_style("user:Neon").user_skin, std::string("Neon"));
-	CHECK_EQ(parse_style("user:Неон").user_skin, std::string("Неон"));
-	for (const char *bad : {"user:../x", "user:", "user:_template", "user:a\\b"})
-		CHECK(parse_style(bad).user_skin.empty());
+	CHECK(parse_theme("+").skin == "classic" && !parse_theme("+").detailed);
+	CHECK_EQ(parse_theme("own:Neon").own_skin, std::string("Neon"));
+	CHECK_EQ(parse_theme("own:Неон").own_skin, std::string("Неон"));
+	for (const char *bad : {"own:../x", "own:", "own:_template", "own:a\\b"})
+		CHECK(parse_theme(bad).own_skin.empty());
 	for (const char *sk : kSkins)
 		for (bool d : {false, true}) {
-			Style r = parse_style(style_id(sk, d));
+			Theme r = parse_theme(theme_id(sk, d));
 			CHECK_EQ(r.skin, std::string(sk));
-			CHECK_EQ(r.detailed, d && skin_has_detail(sk));
+			CHECK_EQ(r.detailed, d && skin_has_detailed(sk));
 		}
-	CHECK_EQ(style_id(parse_style("user:Neon")), std::string("user:Neon"));
+	CHECK_EQ(theme_id(parse_theme("own:Neon")), std::string("own:Neon"));
 }
 
 TEST(hex)

@@ -25,7 +25,7 @@
    Attributes on <html> you can select on:
      data-skin="classic|nord|forest|fantasy|glass|corporate|police|retro"   - chosen theme
      data-shape="rect|square|circle"                                  - shape
-     data-detail="simple|rich"                                        - detail level
+     data-detailed="0|1"                                              - detailed ("+") variant
      lang="en|ru"                                                     - card text language
    Classes on <body>: .custom (own colors on), .has-bgimg (background image set),
      .noprogress (no progress bar), .right (aligned right).

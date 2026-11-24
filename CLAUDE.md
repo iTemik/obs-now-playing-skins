@@ -7,4 +7,5 @@
   the plugin presets build them too: `ctest --preset <preset>`)
   and add tests for new logic in `src/core/`. Rules for the HTTP server and overlay: CONTRIBUTING.md, SECURITY.md.
 - Everything is in English (code, comments, docs, CHANGELOG). Only `README.ru.md` and `packaging/INSTALL[-legacy].ru.txt` are Russian copies of `README.md` and `packaging/INSTALL[-legacy].en.txt` (UTF-8 BOM, CRLF): change both languages together.
+- Naming: use the terms in `docs/GLOSSARY.md` (UI, docs and code alike).
 - License: GPL-2.0-or-later; new source files start with `SPDX-License-Identifier: GPL-2.0-or-later`.

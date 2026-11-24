@@ -79,9 +79,9 @@ const State::Player *State::selected_locked(int64_t now, std::string *id) const
 	bool best_live = false;
 	for (auto &kv : players_) {
 		const Player &p = kv.second;
-		if (mode_ != "auto" && kv.first != mode_)
+		if (player_choice_ != "auto" && kv.first != player_choice_)
 			continue;
-		if (mode_ == "auto" && excluded_.count(kv.first))
+		if (player_choice_ == "auto" && hidden_.count(kv.first))
 			continue;
 		bool live = p.track.status == "playing" && now - p.received_at <= kPlayingStaleMs;
 		bool better;
@@ -235,66 +235,66 @@ void State::remove_background(const std::string &id)
 	backgrounds_.erase(id);
 }
 
-std::string State::mode()
+std::string State::player_choice()
 {
 	std::lock_guard<std::mutex> lock(mtx);
-	return mode_;
+	return player_choice_;
 }
 
-std::string State::normalize_mode(const std::string &mode)
+std::string State::normalize_player_choice(const std::string &choice)
 {
-	// Older versions stored service names (vk/yandex/spotify); players are now pinned by id.
-	if (mode.size() > 4 && mode.size() <= 512 && mode.rfind("sys:", 0) == 0)
-		return mode;
+	// "auto" or a pinned player id ("sys:<AppUserModelId>"); anything else is "auto".
+	if (choice.size() > 4 && choice.size() <= 512 && choice.rfind("sys:", 0) == 0)
+		return choice;
 	return "auto";
 }
 
-bool State::set_mode(const std::string &mode)
+bool State::set_player_choice(const std::string &choice)
 {
-	std::string m = normalize_mode(mode);
+	std::string m = normalize_player_choice(choice);
 	std::lock_guard<std::mutex> lock(mtx);
-	if (mode_ == m)
+	if (player_choice_ == m)
 		return false;
-	mode_ = m;
+	player_choice_ = m;
 	queue_.clear(); // commands were meant for the previously selected player
 	return true;
 }
 
-std::vector<std::string> State::excluded()
+std::vector<std::string> State::hidden()
 {
 	std::lock_guard<std::mutex> lock(mtx);
-	return {excluded_.begin(), excluded_.end()};
+	return {hidden_.begin(), hidden_.end()};
 }
 
-bool State::is_excluded(const std::string &id)
+bool State::is_hidden(const std::string &id)
 {
 	std::lock_guard<std::mutex> lock(mtx);
-	return excluded_.count(id) > 0;
+	return hidden_.count(id) > 0;
 }
 
-bool State::set_excluded(const std::string &id, bool excluded)
+bool State::set_hidden(const std::string &id, bool hidden)
 {
-	if (normalize_mode(id) != id || id == "auto")
+	if (normalize_player_choice(id) != id || id == "auto")
 		return false;
 	std::lock_guard<std::mutex> lock(mtx);
-	if (!excluded)
-		return excluded_.erase(id) > 0;
-	if (excluded_.size() >= kMaxExcluded)
+	if (!hidden)
+		return hidden_.erase(id) > 0;
+	if (hidden_.size() >= kMaxHidden)
 		return false;
-	bool added = excluded_.insert(id).second;
-	if (added && mode_ == "auto")
+	bool added = hidden_.insert(id).second;
+	if (added && player_choice_ == "auto")
 		queue_.clear(); // the selected player may have changed
 	return added;
 }
 
-void State::set_excluded_list(const std::vector<std::string> &ids)
+void State::set_hidden_list(const std::vector<std::string> &ids)
 {
 	{
 		std::lock_guard<std::mutex> lock(mtx);
-		excluded_.clear();
+		hidden_.clear();
 	}
 	for (auto &id : ids)
-		set_excluded(id, true);
+		set_hidden(id, true);
 }
 
 } // namespace nowplaying

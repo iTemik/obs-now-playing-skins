@@ -18,22 +18,22 @@ std::string normalize_skin(const std::string &skin)
 	return "classic";
 }
 
-bool skin_has_detail(const std::string &skin)
+bool skin_has_detailed(const std::string &skin)
 {
 	return normalize_skin(skin) != "minimal";
 }
 
-bool skin_has_tint(const std::string &skin)
+bool skin_has_palette(const std::string &skin)
 {
 	std::string s = normalize_skin(skin);
 	return s == "classic" || s == "minimal";
 }
 
-std::string normalize_tint(const std::string &tint)
+std::string normalize_palette(const std::string &palette)
 {
-	for (const char *t : kTints)
-		if (tint == t)
-			return tint;
+	for (const char *t : kPalette)
+		if (palette == t)
+			return palette;
 	return "blue";
 }
 
@@ -55,39 +55,39 @@ Size shape_size(const std::string &shape, bool viz)
 	return {480, 170};
 }
 
-Style parse_style(const std::string &style)
+Theme parse_theme(const std::string &theme)
 {
-	Style s;
-	if (style.rfind("user:", 0) == 0) {
-		std::string name = style.substr(5);
+	Theme s;
+	if (theme.rfind("own:", 0) == 0) {
+		std::string name = theme.substr(4);
 		if (is_valid_skin_name(name))
-			s.user_skin = name;
+			s.own_skin = name;
 		return s;
 	}
-	std::string skin = style;
+	std::string skin = theme;
 	if (!skin.empty() && skin.back() == '+') {
 		s.detailed = true;
 		skin.pop_back();
 	}
 	s.skin = normalize_skin(skin);
-	if (s.skin != skin || !skin_has_detail(s.skin))
+	if (s.skin != skin || !skin_has_detailed(s.skin))
 		s.detailed = false; // unknown skin: plain classic; minimal has no "+"
 	return s;
 }
 
-std::string style_id(const std::string &skin, bool detailed)
+std::string theme_id(const std::string &skin, bool detailed)
 {
-	return normalize_skin(skin) + (detailed && skin_has_detail(skin) ? "+" : "");
+	return normalize_skin(skin) + (detailed && skin_has_detailed(skin) ? "+" : "");
 }
 
-std::string user_style_id(const std::string &user_skin)
+std::string own_theme_id(const std::string &own_skin)
 {
-	return "user:" + user_skin;
+	return "own:" + own_skin;
 }
 
-std::string style_id(const Style &s)
+std::string theme_id(const Theme &s)
 {
-	return s.user_skin.empty() ? style_id(s.skin, s.detailed) : user_style_id(s.user_skin);
+	return s.own_skin.empty() ? theme_id(s.skin, s.detailed) : own_theme_id(s.own_skin);
 }
 
 std::string abgr_hex(uint32_t c)
@@ -116,7 +116,7 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	if (shape != "rect" && !minimal)
 		url += "&shape=" + shape;
 	if (o.detailed && !minimal)
-		url += "&detail=rich";
+		url += "&detailed=1";
 	if (o.custom_colors) {
 		url += "&accent=" + abgr_hex(o.accent_abgr);
 		url += "&bg=" + abgr_hex(o.background_abgr);
@@ -142,10 +142,10 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	}
 	if (o.lang.rfind("ru", 0) == 0)
 		url += "&lang=ru";
-	if (skin_has_tint(skin)) {
-		std::string tint = normalize_tint(o.tint);
-		if (tint != "blue") // the default color needs no parameter
-			url += "&tint=" + tint;
+	if (skin_has_palette(skin)) {
+		std::string palette = normalize_palette(o.palette);
+		if (palette != "blue") // the default color needs no parameter
+			url += "&palette=" + palette;
 	}
 	if (!o.viz.empty() && o.viz_id > 0 && !minimal)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);

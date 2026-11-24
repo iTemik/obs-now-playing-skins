@@ -35,7 +35,7 @@ bool obs_module_load(void)
 	nowplaying::start_system_media();
 	nowplaying::register_overlay_source();
 	nowplaying::register_dock();
-	nowplaying::register_tint_icons();
+	nowplaying::register_palette_icons();
 	obs_log(LOG_INFO, "plugin loaded successfully (version %s)", PLUGIN_VERSION);
 	return true;
 }

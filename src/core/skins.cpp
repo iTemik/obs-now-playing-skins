@@ -95,7 +95,7 @@ SkinMeta parse_skin_meta(const std::string &css, const std::string &file_name)
 			if (m.detailed)
 				value.pop_back();
 			m.base = normalize_skin(value);
-			if (m.base != value || !skin_has_detail(m.base))
+			if (m.base != value || !skin_has_detailed(m.base))
 				m.detailed = false;
 		}
 	}

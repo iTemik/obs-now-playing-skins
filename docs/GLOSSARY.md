@@ -1,0 +1,27 @@
+# Glossary
+
+One name per thing, in the UI, the docs and the code. Use these words when adding features.
+
+| Term (UI / docs) | Meaning | Code | Stored as |
+| --- | --- | --- | --- |
+| **Plugin** "Now Playing - Widget" | The OBS module (`obs-now-playing-skins`). | `nowplaying` namespace | — |
+| **Player** | One app in Windows media controls (a browser, Spotify, Yandex Music). Not a browser tab: a browser shows Windows only one tab. | `State::players()`, id `sys:<AppUserModelId>` | — |
+| **Player choice** ("Player" in the dock) | "Auto" or one pinned player. | `State::player_choice()`, `set_player_choice()` | `settings.json` → `player` (`auto` or a player id) |
+| **Hidden players** ("Hide…" in the dock) | Players that Auto never picks. | `State::hidden()`, `is_hidden()`, `set_hidden()` | `settings.json` → `hidden_players` |
+| **Dock** "Music" | The streamer's panel: player choice, track, ⏮ ⏯ ⏭. | `src/dock.cpp` | — |
+| **Source** "Music: now playing" | The OBS source viewers see; it wraps a private Browser Source. | `OverlaySource`, `source_id` (numeric, per source) | OBS scene collection |
+| **Overlay** | The page the source shows, `http://127.0.0.1:8765/overlay`. | `data/web/overlay.html`, `overlay_url()` | — |
+| **Card** | The visible box on the overlay (cover, text, progress). | `.card` | — |
+| **Theme** | What the "Theme" list picks: a skin plus "detailed" or not, or an own skin. | `struct Theme`, `parse_theme()`, `theme_id()` | source setting `theme`: `nord`, `nord+`, `own:Neon` |
+| **Skin** | A built-in look: classic, minimal, nord (Vikings), forest, fantasy (Elven), glass, corporate, police, retro (Retrowave). | `kSkins`, `?skin=`, `data-skin` | part of `theme` |
+| **Detailed** ("+") | The variant of a skin with ornaments, drawings and animation. | `detailed`, `?detailed=1`, `data-detailed="1"` | `+` at the end of `theme` |
+| **Own skin** | A `.css` file in the skins folders, listed as "Own: <name>". | `own_skin`, `own_theme_id()`, `src/core/skins.*` | `theme` = `own:<name>` |
+| **Shape** | rect (Rectangle), square, circle. | `kShapes`, `?shape=`, `data-shape` | source setting `shape` |
+| **Palette** | The color list of the classic and minimal skins; one item is a palette color. | `kPalette`, `kPaletteAccents`, `kPaletteBases`, `kPaletteMix`, `?palette=`, `data-palette`, `src/palette-icons.cpp` | source setting `palette` |
+| **Own colors** | Accent, background and text colors set by hand instead of the theme's. | `custom_colors`, `accent`, `bg_color`, `text_color`; `?accent= ?bg= ?fg=` | source settings of the same names |
+| **Background image** | A picture behind the card. | `bg_image`, `/background?id=`, `?bgimg=` | source settings `bg_image`, `bg_fit`, `bg_x`, `bg_y`, `bg_zoom` |
+| **Visualizer** | Moving spectrum/wave drawing. Styles: bars, mirror, led, line, fire (fire waves). | `viz`, `kVizStyles`, `AudioRegistry`, `/api/audio?id=` | source settings `viz`, `viz_style`, `viz_audio` |
+
+Words not to use for these: "style" (it is a theme; "style" is only a visualizer style),
+"tint" or "color" for a palette color, "mode" or "source" for the player choice, "excluded" for
+hidden players, "user skin" for an own skin, "tab" for a player, "rich"/"simple" for detailed.

@@ -3,7 +3,7 @@
 **English** | [Русский](README.ru.md)
 
 Shows your viewers the cover, artist and title of the track that is playing, and gives you a control
-dock in OBS: source picker and ⏮ ⏯ ⏭.
+dock in OBS: player picker and ⏮ ⏯ ⏭.
 
 The plugin takes the track from Windows media sessions (System Media Transport Controls). Browsers
 (Chrome, Edge, Firefox: VK Music, Yandex Music, Spotify in any tab) and the Spotify / Yandex Music apps
@@ -37,7 +37,7 @@ In the properties of the "Music: now playing" source:
   when you enlarge the source.
 - **Background opacity** 0–100 %: text and cover stay opaque.
 - **Own colors** (accent, background, text) instead of the theme colors.
-- **Color** of the classic and minimal themes from a palette: a list with color tiles in the source
+- **Palette** for the classic and minimal themes: a list with color tiles in the source
   properties, in hue order: red, orange, gold, light yellow, green, mint, teal, blue, purple, pink,
   silver, gray, dark. Light yellow, mint and silver are light cards with dark text.
 - **Own skins:** `.css` files in the skins folder show up in the Theme list by themselves, no need to
@@ -80,7 +80,7 @@ Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
 - `src/smtc.cpp` reads `GlobalSystemMediaTransportControlsSessionManager` sessions once a second
   (C++/WinRT): title, artist, album, cover, status, position. Each session is a separate player with
   id `sys:<AppUserModelId>`; the dock buttons call `TryPlay/Pause/SkipNext…`.
-- "Source" in the dock: "Auto" (the playing player; if several play, the one started last) or one
+- "Player" in the dock: "Auto" (the playing player; if several play, the one started last) or one
   specific app. "Hide…" removes ticked apps from "Auto" (for example the browser with YouTube). The
   choice and the hidden list are stored in `settings.json` in the plugin's settings folder.
 - A browser gives Windows only one tab with media, so keep YouTube and music in different browsers.

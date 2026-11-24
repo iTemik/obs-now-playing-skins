@@ -116,7 +116,7 @@ TEST(rejects_cross_site_requests)
 	Fixture f;
 	auto r1 = f.get("/api/state", {{"Origin", "https://evil.example"}});
 	CHECK(r1 && r1->status == 403);
-	auto r2 = f.get("/cover?tab=sys:A", {{"Sec-Fetch-Site", "cross-site"}});
+	auto r2 = f.get("/cover?player=sys:A", {{"Sec-Fetch-Site", "cross-site"}});
 	CHECK(r2 && r2->status == 403);
 	auto r3 = f.get("/api/state", {{"Sec-Fetch-Site", "same-origin"}});
 	CHECK(r3 && r3->status == 200);
@@ -149,16 +149,16 @@ TEST(cover_is_served_as_sniffed_image)
 {
 	Fixture f;
 	f.state.set_cover("sys:A", kPng);
-	auto r = f.get("/cover?tab=sys%3AA&v=1");
+	auto r = f.get("/cover?player=sys%3AA&v=1");
 	CHECK(r && r->status == 200);
 	if (!r)
 		return;
 	CHECK_EQ(r->get_header_value("Content-Type"), std::string("image/png"));
 	CHECK_EQ(r->body, kPng);
 	CHECK(r->get_header_value("Content-Security-Policy").find("sandbox") != std::string::npos);
-	auto missing = f.get("/cover?tab=sys%3AB");
+	auto missing = f.get("/cover?player=sys%3AB");
 	CHECK(missing && missing->status == 404);
-	auto huge = f.get("/cover?tab=" + std::string(600, 'a'));
+	auto huge = f.get("/cover?player=" + std::string(600, 'a'));
 	CHECK(huge && huge->status == 404);
 }
 

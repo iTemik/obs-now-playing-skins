@@ -138,8 +138,8 @@ bool HttpServer::start(int port)
 	});
 	srv.Get("/cover", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;
-		std::string tab = req.get_param_value("tab");
-		if (tab.size() > 512 || !state_.get_cover(tab, bytes, type)) {
+		std::string player = req.get_param_value("player");
+		if (player.size() > 512 || !state_.get_cover(player, bytes, type)) {
 			res.status = 404;
 			return;
 		}

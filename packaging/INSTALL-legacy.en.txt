@@ -48,7 +48,7 @@ IF IT DOES NOT WORK
 - The source is not in the list: check that the file is at obs-plugins\64bit\obs-now-playing-skins.dll.
 - No track: it has to show in the Windows media pop-up that appears when you press the volume
   keys. If Windows does not show it, the plugin does not see it either.
-- YouTube shows instead of music: see "Source" below.
+- YouTube shows instead of music: see "Player" below.
 - OBS log: Help → Log Files, lines with [obs-now-playing-skins].
 
 
@@ -58,13 +58,13 @@ The plugin reads Windows media sessions, the same data the Windows media pop-up 
 Browsers (Chrome, Edge, Firefox: VK, Yandex Music, Spotify and any other site) and the Spotify and
 Yandex Music apps publish music there. Nothing needs to be installed in the browser.
 
-"Source" in the dock:
+"Player" in the dock:
 - Auto: the player that is playing; if several play, the one started last.
 - A specific app (Google Chrome, Firefox, Spotify...): only that one.
 "Hide..." next to it: apps ticked there are never picked by Auto (for example the browser with
-YouTube). An app pinned in "Source" is always shown.
+YouTube). An app pinned in "Player" is always shown.
 A browser gives Windows only one tab with media. If music and YouTube are open in the same browser,
-YouTube may show. Keep them in different browsers and pin the browser with music in "Source".
+YouTube may show. Keep them in different browsers and pin the browser with music in "Player".
 
 The overlay is the page http://127.0.0.1:8765/overlay inside OBS. The server is reachable only
 from this computer and accepts no commands.

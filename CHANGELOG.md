@@ -4,6 +4,20 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.29.0 — 2026-11-24
+- One name per thing everywhere (UI, docs, code, settings): see the new `docs/GLOSSARY.md`.
+  - The dock's "Source" list is now **Player** ("Плеер"), so it is not confused with OBS sources.
+  - The "Color" list of the classic and minimal themes is now **Palette** ("Палитра").
+  - Code: `Style` → `Theme`, `tint` → `palette`, user skin → own skin, mode → player choice,
+    excluded → hidden players, `bg_id` → `source_id`, `tint-icons.cpp` → `palette-icons.cpp`.
+  - Overlay URL: `?tint=` → `?palette=`, `?detail=rich` → `?detailed=1`; cover URL
+    `/cover?tab=` → `/cover?player=`.
+- **Saved settings were renamed** (no conversion: the plugin is not published yet): source settings
+  `style` → `theme` (own skins `user:Name` → `own:Name`) and `tint` → `palette`; dock
+  `settings.json` keys `source_mode` → `player` and `excluded_players` → `hidden_players`. Existing
+  sources fall back to the Classic theme and blue palette color once, and the dock to Auto with no
+  hidden players.
+
 ## 0.28.1 — 2026-11-24
 - Cleanup before the pre-release review. Removed the conversions of settings saved by old versions
   (the 0.11–0.15 "theme" / "detail" / "skin" settings, pre-0.14.2 source heights, "light" →

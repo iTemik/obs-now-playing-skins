@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Artem
 // Color tiles for the "Color" list (classic theme palette) in the source properties.
 // OBS property lists have no icon API, so this finds the list's QComboBox when it is shown (its
-// items carry exactly the kTints values as data) and sets an icon on each item.
+// items carry exactly the kPalette values as data) and sets an icon on each item.
 #include "core/overlay-url.hpp"
 #include "plugin.hpp"
 
@@ -17,9 +17,9 @@
 
 namespace nowplaying {
 
-// The accent color in the top-left half, the tinted card background in the other
-// (the mix the overlay uses: kTintMix % accent over the tint's base, kTintBases).
-static QIcon tint_icon(const QColor &accent, const QColor &base, int mix_percent, int size, qreal dpr)
+// The accent color in the top-left half, the palette card background in the other
+// (the mix the overlay uses: kPaletteMix % accent over the palette color's base, kPaletteBases).
+static QIcon palette_icon(const QColor &accent, const QColor &base, int mix_percent, int size, qreal dpr)
 {
 	double m = mix_percent / 100.0;
 	QColor bg(int(accent.red() * m + base.red() * (1 - m)), int(accent.green() * m + base.green() * (1 - m)),
@@ -41,17 +41,17 @@ static QIcon tint_icon(const QColor &accent, const QColor &base, int mix_percent
 	return QIcon(pm);
 }
 
-static bool is_tint_combo(const QComboBox *c)
+static bool is_palette_combo(const QComboBox *c)
 {
-	if (c->count() != int(std::size(kTints)))
+	if (c->count() != int(std::size(kPalette)))
 		return false;
 	for (int i = 0; i < c->count(); i++)
-		if (c->itemData(i).toString() != QString::fromUtf8(kTints[i]))
+		if (c->itemData(i).toString() != QString::fromUtf8(kPalette[i]))
 			return false;
 	return true;
 }
 
-class TintIconDecorator : public QObject {
+class PaletteIconDecorator : public QObject {
 public:
 	using QObject::QObject;
 
@@ -60,23 +60,23 @@ protected:
 	{
 		if (ev->type() == QEvent::Show) {
 			auto *c = qobject_cast<QComboBox *>(obj);
-			if (c && is_tint_combo(c)) {
+			if (c && is_palette_combo(c)) {
 				int size = c->fontMetrics().height();
 				c->setIconSize(QSize(size, size));
 				for (int i = 0; i < c->count(); i++)
-					c->setItemIcon(i,
-						       tint_icon(QColor(kTintColors[i]), QColor(kTintBases[i]), kTintMix[i],
-								 size, c->devicePixelRatioF()));
+					c->setItemIcon(i, palette_icon(QColor(kPaletteAccents[i]),
+								       QColor(kPaletteBases[i]), kPaletteMix[i], size,
+								       c->devicePixelRatioF()));
 			}
 		}
 		return false;
 	}
 };
 
-void register_tint_icons()
+void register_palette_icons()
 {
 	if (qApp)
-		qApp->installEventFilter(new TintIconDecorator(qApp));
+		qApp->installEventFilter(new PaletteIconDecorator(qApp));
 }
 
 } // namespace nowplaying
