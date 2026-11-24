@@ -4,6 +4,10 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.31.2 — 2026-11-24
+- Classic+ palette gradient in three shades: a lighter shade of the color, then the Classic color
+  over the middle half of the card, then the darker shade. Gray and dark no longer look alike.
+
 ## 0.31.1 — 2026-11-24
 - Stronger Classic+ palette gradient: a darker second shade for every color, reached sooner across
   the card. Classic and Minimal are unchanged.
