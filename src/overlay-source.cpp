@@ -31,7 +31,7 @@ namespace nowplaying {
 struct OverlaySource {
 	obs_source_t *self = nullptr;
 	obs_source_t *browser = nullptr;
-	int source_id = 0;      // key of this source in State (background image) and AudioRegistry
+	int source_id = 0;  // key of this source in State (background image) and AudioRegistry
 	int bg_version = 0; // bumped on every reload, so the page fetches the new image
 	bool has_bg = false;
 	int scale = 1;         // the browser renders scale× larger; we draw it back at 1/scale
@@ -42,11 +42,11 @@ struct OverlaySource {
 	// Audio visualizer. The analyzer lives as long as the source (the audio callback uses it);
 	// it is in AudioRegistry only while the visualizer is on.
 	std::shared_ptr<AudioAnalyzer> analyzer = std::make_shared<AudioAnalyzer>();
-	std::mutex audio_mutex;  // guards the fields below: update (UI thread) and tick (graphics thread)
+	std::mutex audio_mutex; // guards the fields below: update (UI thread) and tick (graphics thread)
 	bool viz_on = false;
-	std::string audio_want;  // UUID of the audio source to listen to; "" = Desktop Audio
+	std::string audio_want;                  // UUID of the audio source to listen to; "" = Desktop Audio
 	obs_weak_source_t *audio_weak = nullptr; // the source the callback is attached to
-	float audio_check = 0;   // seconds since the attachment was last checked
+	float audio_check = 0;                   // seconds since the attachment was last checked
 };
 
 static std::atomic<int> next_source_id{1};
@@ -652,10 +652,11 @@ static obs_properties_t *src_properties(void *data)
 	obs_properties_add_button2(p, "skins_open", obs_module_text("Source.SkinsOpen"), skins_open_clicked, data);
 	obs_properties_add_button2(p, "skins_refresh", obs_module_text("Source.SkinsRefresh"), skins_refresh_clicked,
 				   data);
-	obs_property_t *palette = obs_properties_add_list(p, "palette", obs_module_text("Source.Palette"), OBS_COMBO_TYPE_LIST,
-						       OBS_COMBO_FORMAT_STRING);
+	obs_property_t *palette = obs_properties_add_list(p, "palette", obs_module_text("Source.Palette"),
+							  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
 	for (const char *id : kPalette)
-		obs_property_list_add_string(palette, obs_module_text((std::string("Source.Palette.") + id).c_str()), id);
+		obs_property_list_add_string(palette, obs_module_text((std::string("Source.Palette.") + id).c_str()),
+					     id);
 	obs_properties_add_int_slider(p, "opacity", obs_module_text("Source.Opacity"), 0, 100, 1);
 	obs_property_t *custom = obs_properties_add_bool(p, "custom_colors", obs_module_text("Source.CustomColors"));
 	obs_property_set_modified_callback(custom, custom_colors_changed);

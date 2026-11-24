@@ -45,7 +45,7 @@ struct Size {
 Size shape_size(const std::string &shape, bool viz = false);
 
 // The "Theme" list is a skin plus its detail level (the shape is a separate list):
-// "classic" (simple), "classic+" (detailed), "own:Neon" (own skin; its header picks the detail).
+// "classic" (not detailed), "classic+" (detailed), "own:Neon" (own skin; its header picks the detail).
 struct Theme {
 	std::string skin = "classic";
 	bool detailed = false;

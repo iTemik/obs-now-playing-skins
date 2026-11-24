@@ -110,7 +110,7 @@ TEST(stale_playing_player_loses)
 	CHECK_EQ(s.track().title, std::string("C"));
 }
 
-TEST(pinned_mode_shows_only_that_player)
+TEST(pinned_player_is_the_only_one_shown)
 {
 	FakeClock c;
 	State s(c.fn());
@@ -160,7 +160,7 @@ TEST(hidden_list_is_validated)
 	CHECK(s.hidden().empty());
 }
 
-TEST(mode_is_normalized)
+TEST(player_choice_is_normalized)
 {
 	CHECK_EQ(State::normalize_player_choice(""), std::string("auto"));
 	CHECK_EQ(State::normalize_player_choice("vk"), std::string("auto")); // old versions
@@ -195,7 +195,7 @@ TEST(commands_expire)
 	CHECK(s.pop_commands("sys:Pinned").empty());
 }
 
-TEST(command_queue_is_bounded_and_cleared_on_mode_change)
+TEST(command_queue_is_bounded_and_cleared_on_player_change)
 {
 	FakeClock c;
 	State s(c.fn());

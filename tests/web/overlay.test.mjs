@@ -64,7 +64,7 @@ async function run(query, state, { status = 200 } = {}) {
 
 const track = (over = {}) => ({
   now: 5000, receivedAt: 4900,
-  track: { title: 'Song', artist: 'Band', cover: '/cover?tab=sys%3AA&v=1', status: 'playing',
+  track: { title: 'Song', artist: 'Band', cover: '/cover?player=sys%3AA&v=1', status: 'playing',
     serviceName: 'Spotify', position: 10, duration: 100, ...over },
 });
 
@@ -86,7 +86,7 @@ test('shows a playing track as text', async () => {
   assert.equal(els.title.firstElementChild.textContent, '<img src=x onerror=alert(1)>');
   assert.equal(els.artist.firstElementChild.textContent, 'Band');
   assert.equal(els.label.textContent, 'Now playing · Spotify');
-  assert.equal(els.cover.src, '/cover?tab=sys%3AA&v=1');
+  assert.equal(els.cover.src, '/cover?player=sys%3AA&v=1');
 });
 
 test('service=0 hides the service name', async () => {
@@ -132,7 +132,7 @@ test('nothing playing, server error, or bad JSON shape keep the card hidden', as
 
 test('covers from other hosts are not loaded', async () => {
   for (const cover of ['https://evil.example/x.png', '//evil.example/x', 'javascript:alert(1)',
-    'data:image/svg+xml,<svg/>', '/cover?tab=a"b']) {
+    'data:image/svg+xml,<svg/>', '/cover?player=a"b']) {
     const { els } = await run('?x=1', track({ cover }));
     assert.ok(els.cover.src.startsWith('data:image/gif;base64,'), cover);
   }

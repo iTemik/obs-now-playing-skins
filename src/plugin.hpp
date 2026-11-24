@@ -15,7 +15,7 @@ void register_dock();
 void register_palette_icons();
 void start_system_media(); // Windows: polls GlobalSystemMediaTransportControlsSessionManager
 void stop_system_media();
-void load_settings(); // the dock's "Source" choice, from <OBS config>/plugin_config/.../settings.json
+void load_settings(); // the dock's player choice, from <OBS config>/plugin_config/.../settings.json
 void save_settings();
 
 } // namespace nowplaying

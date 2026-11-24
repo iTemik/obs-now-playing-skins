@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
-// Native Qt dock: source picker, current track, prev / play-pause / next.
+// Native Qt dock: player choice, current track, prev / play-pause / next.
 // Only the streamer sees it; viewers see the overlay source.
 #include "plugin.hpp"
 
@@ -32,9 +32,9 @@ public:
 
 		auto *srcRow = new QHBoxLayout();
 		srcRow->addWidget(new QLabel(T("Dock.Player"), this));
-		source = new QComboBox(this);
-		source->setToolTip(T("Dock.Player.Tip"));
-		srcRow->addWidget(source, 1);
+		player = new QComboBox(this);
+		player->setToolTip(T("Dock.Player.Tip"));
+		srcRow->addWidget(player, 1);
 		// "Hide" menu: players ticked here are skipped by "Auto" (for example a browser with YouTube).
 		auto *hide = new QToolButton(this);
 		hide->setText(T("Dock.Hide"));
@@ -45,8 +45,8 @@ public:
 		connect(hideMenu, &QMenu::aboutToShow, [this] { fill_hide_menu(); });
 		srcRow->addWidget(hide);
 		root->addLayout(srcRow);
-		connect(source, &QComboBox::activated, [this](int i) {
-			if (State::get().set_player_choice(source->itemData(i).toString().toStdString()))
+		connect(player, &QComboBox::activated, [this](int i) {
+			if (State::get().set_player_choice(player->itemData(i).toString().toStdString()))
 				save_settings();
 		});
 
@@ -87,7 +87,7 @@ public:
 private:
 	QLabel *title, *artist;
 	QPushButton *toggle;
-	QComboBox *source;
+	QComboBox *player;
 	QMenu *hideMenu;
 
 	// Players seen now plus hidden ones that are not running, each a checkable item.
@@ -119,7 +119,7 @@ private:
 	}
 
 	// Rebuild the list only when the set of players changes, so an open popup is not reset.
-	void refresh_sources()
+	void refresh_players()
 	{
 		std::string choice = State::get().player_choice();
 		QStringList ids{"auto"};
@@ -136,29 +136,29 @@ private:
 		}
 		if (!pinned_seen) { // pinned player is closed right now: keep it selectable
 			ids << QString::fromStdString(choice);
-			names << QString::fromStdString(choice.rfind("sys:", 0) == 0 ? choice.substr(4) : choice) + " — " +
-					 T("Dock.Player.NotRunning");
+			names << QString::fromStdString(choice.rfind("sys:", 0) == 0 ? choice.substr(4) : choice) +
+					 " — " + T("Dock.Player.NotRunning");
 		}
 
-		bool same = source->count() == ids.size();
+		bool same = player->count() == ids.size();
 		for (int i = 0; same && i < ids.size(); i++)
-			same = source->itemData(i).toString() == ids[i] && source->itemText(i) == names[i];
+			same = player->itemData(i).toString() == ids[i] && player->itemText(i) == names[i];
 		if (!same) {
-			QSignalBlocker block(source);
-			source->clear();
+			QSignalBlocker block(player);
+			player->clear();
 			for (int i = 0; i < ids.size(); i++)
-				source->addItem(names[i], ids[i]);
+				player->addItem(names[i], ids[i]);
 		}
-		int idx = source->findData(QString::fromStdString(choice));
-		if (idx >= 0 && idx != source->currentIndex()) {
-			QSignalBlocker block(source);
-			source->setCurrentIndex(idx);
+		int idx = player->findData(QString::fromStdString(choice));
+		if (idx >= 0 && idx != player->currentIndex()) {
+			QSignalBlocker block(player);
+			player->setCurrentIndex(idx);
 		}
 	}
 
 	void refresh()
 	{
-		refresh_sources();
+		refresh_players();
 
 		TrackInfo t = State::get().track();
 		if (t.title.empty()) {
