@@ -123,8 +123,8 @@ cmake --build build-tests --config Release
 ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
-Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Итоги ревью перед публикацией —
-[docs/REVIEW-2026-11.md](docs/REVIEW-2026-11.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
+Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Список возможностей —
+[docs/FEATURES.md](docs/FEATURES.md), план ревью перед публикацией — [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
 ### CI
 

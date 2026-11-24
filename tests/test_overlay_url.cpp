@@ -105,35 +105,6 @@ TEST(shapes)
 	CHECK_EQ(shape_size("circle", true).height, 420);
 	CHECK_EQ(shape_size("rect", true).height, 170);
 	CHECK_EQ(shape_size("square", true).height, 320);
-	CHECK_EQ(fix_old_height("rect", 130), 170);
-	CHECK_EQ(fix_old_height("square", 300), 320);
-	CHECK_EQ(fix_old_height("circle", 380), 390);
-	CHECK_EQ(fix_old_height("rect", 300), 300); // set by hand: kept
-	CHECK_EQ(fix_old_height("circle", 130), 130);
-}
-
-TEST(themes)
-{
-	Theme t = parse_theme("nord+circle");
-	CHECK_EQ(t.skin, std::string("nord"));
-	CHECK_EQ(t.shape, std::string("circle"));
-	t = parse_theme("glass");
-	CHECK_EQ(t.skin, std::string("glass"));
-	CHECK_EQ(t.shape, std::string("rect"));
-	t = parse_theme("evil+../x");
-	CHECK_EQ(t.skin, std::string("classic"));
-	CHECK_EQ(t.shape, std::string("rect"));
-	t = parse_theme("");
-	CHECK_EQ(t.skin, std::string("classic"));
-	CHECK_EQ(theme_id("nord", "rect"), std::string("nord"));
-	CHECK_EQ(theme_id("forest", "square"), std::string("forest+square"));
-	CHECK_EQ(theme_id("bad", "bad"), std::string("classic"));
-	for (const char *sk : kSkins)
-		for (const char *sh : kShapes) {
-			Theme r = parse_theme(theme_id(sk, sh));
-			CHECK_EQ(r.skin, std::string(sk));
-			CHECK_EQ(r.shape, std::string(sh));
-		}
 }
 
 TEST(scale)
@@ -186,12 +157,11 @@ TEST(new_tints_and_minimal_skin)
 	CHECK_EQ(std::size(kTints), std::size(kTintColors));
 	CHECK_EQ(std::size(kTints), std::size(kTintBases));
 	CHECK_EQ(std::size(kTints), std::size(kTintMix));
-	CHECK_EQ(normalize_tint("light"), std::string("silver")); // renamed in 0.26.0
 	CHECK_EQ(normalize_tint("evil"), std::string("blue"));
 	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;
-	o.tint = "light";
-	CHECK(overlay_url(o, 8765).find("&tint=silver") != std::string::npos);
+	o.tint = "light"; // unknown: the default color, no parameter
+	CHECK(overlay_url(o, 8765).find("tint=") == std::string::npos);
 	for (const char *t : {"mint", "gray", "dark", "silver", "lightyellow"}) {
 		o.tint = t;
 		CHECK(overlay_url(o, 8765).find(std::string("&tint=") + t) != std::string::npos);
@@ -218,22 +188,6 @@ TEST(new_tints_and_minimal_skin)
 	CHECK(kMinimalHeight < shape_size("rect").height && kMinimalWidth < shape_size("rect").width);
 }
 
-TEST(user_themes)
-{
-	Theme t = parse_theme("user:Неон+circle");
-	CHECK_EQ(t.user_skin, std::string("Неон"));
-	CHECK_EQ(t.shape, std::string("circle"));
-	CHECK_EQ(t.skin, std::string("classic"));
-	t = parse_theme("user:Neon");
-	CHECK_EQ(t.user_skin, std::string("Neon"));
-	CHECK_EQ(t.shape, std::string("rect"));
-	CHECK_EQ(user_theme_id("Neon", "square"), std::string("user:Neon+square"));
-	CHECK_EQ(parse_theme(user_theme_id("Neon", "square")).user_skin, std::string("Neon"));
-	for (const char *bad : {"user:../x", "user:", "user:_template", "user:a\\b+circle"})
-		CHECK(parse_theme(bad).user_skin.empty());
-	CHECK(parse_theme("nord+circle").user_skin.empty());
-}
-
 TEST(styles)
 {
 	Style s = parse_style("nord+");
@@ -246,7 +200,9 @@ TEST(styles)
 	CHECK(!s.detailed);
 	CHECK(parse_style("+").skin == "classic" && !parse_style("+").detailed);
 	CHECK_EQ(parse_style("user:Neon").user_skin, std::string("Neon"));
-	CHECK(parse_style("user:../x").user_skin.empty());
+	CHECK_EQ(parse_style("user:Неон").user_skin, std::string("Неон"));
+	for (const char *bad : {"user:../x", "user:", "user:_template", "user:a\\b"})
+		CHECK(parse_style(bad).user_skin.empty());
 	for (const char *sk : kSkins)
 		for (bool d : {false, true}) {
 			Style r = parse_style(style_id(sk, d));
@@ -254,15 +210,6 @@ TEST(styles)
 			CHECK_EQ(r.detailed, d && skin_has_detail(sk));
 		}
 	CHECK_EQ(style_id(parse_style("user:Neon")), std::string("user:Neon"));
-}
-
-TEST(legacy_styles)
-{
-	Style s = legacy_style(parse_theme("nord+circle"), "rich");
-	CHECK_EQ(style_id(s), std::string("nord+"));
-	CHECK_EQ(style_id(legacy_style(parse_theme("glass+square"), "simple")), std::string("glass"));
-	CHECK_EQ(style_id(legacy_style(parse_theme("user:Neon+circle"), "rich")), std::string("user:Neon"));
-	CHECK_EQ(style_id(legacy_style(parse_theme(""), "")), std::string("classic"));
 }
 
 TEST(hex)

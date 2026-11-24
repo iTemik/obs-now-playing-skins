@@ -31,8 +31,6 @@ bool skin_has_tint(const std::string &skin)
 
 std::string normalize_tint(const std::string &tint)
 {
-	if (tint == "light")
-		return "silver";
 	for (const char *t : kTints)
 		if (tint == t)
 			return tint;
@@ -55,44 +53,6 @@ Size shape_size(const std::string &shape, bool viz)
 	if (s == "circle")
 		return {300, viz ? 420 : 390};
 	return {480, 170};
-}
-
-int fix_old_height(const std::string &shape, int height)
-{
-	// Up to 0.14.1 the sizes were 480x130, 300x300 and 300x380: too small for the detailed
-	// skins and the card shadow, so the bottom edge was cut off.
-	std::string s = normalize_shape(shape);
-	int old = s == "square" ? 300 : s == "circle" ? 380 : 130;
-	return height == old ? shape_size(s).height : height;
-}
-
-Theme parse_theme(const std::string &theme)
-{
-	Theme t;
-	if (theme.rfind("user:", 0) == 0) {
-		size_t plus = theme.find('+');
-		std::string name = theme.substr(5, plus == std::string::npos ? std::string::npos : plus - 5);
-		if (is_valid_skin_name(name))
-			t.user_skin = name;
-		t.shape = plus == std::string::npos ? "rect" : normalize_shape(theme.substr(plus + 1));
-		return t;
-	}
-	size_t plus = theme.find('+');
-	t.skin = normalize_skin(theme.substr(0, plus));
-	t.shape = plus == std::string::npos ? "rect" : normalize_shape(theme.substr(plus + 1));
-	return t;
-}
-
-std::string theme_id(const std::string &skin, const std::string &shape)
-{
-	std::string sh = normalize_shape(shape);
-	return normalize_skin(skin) + (sh == "rect" ? "" : "+" + sh);
-}
-
-std::string user_theme_id(const std::string &user_skin, const std::string &shape)
-{
-	std::string sh = normalize_shape(shape);
-	return "user:" + user_skin + (sh == "rect" ? "" : "+" + sh);
 }
 
 Style parse_style(const std::string &style)
@@ -128,15 +88,6 @@ std::string user_style_id(const std::string &user_skin)
 std::string style_id(const Style &s)
 {
 	return s.user_skin.empty() ? style_id(s.skin, s.detailed) : user_style_id(s.user_skin);
-}
-
-Style legacy_style(const Theme &theme, const std::string &detail)
-{
-	Style s;
-	s.skin = normalize_skin(theme.skin);
-	s.user_skin = theme.user_skin;
-	s.detailed = s.user_skin.empty() && detail == "rich";
-	return s;
 }
 
 std::string abgr_hex(uint32_t c)

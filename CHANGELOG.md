@@ -4,6 +4,16 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.28.1 — 2026-11-24
+- Cleanup before the pre-release review. Removed the conversions of settings saved by old versions
+  (the 0.11–0.15 "theme" / "detail" / "skin" settings, pre-0.14.2 source heights, "light" →
+  "silver" from 0.25, the pre-0.7 accent color): the plugin has not been published, so only
+  development scenes had them. A source saved by such a version now opens with default values for
+  those settings.
+- Removed `docs/REVIEW-2026-11.md` (the 0.7.0 review report; the findings are in SECURITY.md and in
+  this changelog) and the unused `build-aux/run-swift-format` from the plugin template.
+- New `docs/FEATURES.md` (feature list) and `docs/REVIEW-PLAN.md` (pre-release review plan).
+
 ## 0.28.0 — 2026-11-22
 - The fire visualizer is reworked into **fire waves**: three smooth filled wave layers, one over the
   other (crimson at the back, magenta in the middle, orange-yellow in front) with a soft glow,

@@ -318,26 +318,6 @@ static void update_skin_css(OverlaySource *ctx, const Style &th)
 	ctx->skin_css = std::move(css);
 }
 
-// 0.11-0.15: "theme" (skin + shape) and a separate "detail"; before 0.11, "skin" and "shape".
-static Theme legacy_theme(obs_data_t *s)
-{
-	if (obs_data_has_user_value(s, "theme") ||
-	    !(obs_data_has_user_value(s, "skin") || obs_data_has_user_value(s, "shape")))
-		return parse_theme(obs_data_get_string(s, "theme"));
-	return parse_theme(theme_id(obs_data_get_string(s, "skin"), obs_data_get_string(s, "shape")));
-}
-
-// Since 0.16: "style" (skin + detail: "nord", "nord+", "user:Neon") and "shape". Older settings
-// are converted once, when the source is created (loaded).
-static void migrate_style(obs_data_t *s)
-{
-	if (obs_data_has_user_value(s, "style"))
-		return;
-	Theme th = legacy_theme(s);
-	obs_data_set_string(s, "style", style_id(legacy_style(th, obs_data_get_string(s, "detail"))).c_str());
-	obs_data_set_string(s, "shape", th.shape.c_str());
-}
-
 static Style source_style(obs_data_t *s)
 {
 	return parse_style(obs_data_get_string(s, "style"));
@@ -349,7 +329,7 @@ static std::string source_shape(obs_data_t *s)
 }
 
 // The page is always rendered at 3x and drawn back at 1/3, so it stays sharp when the source
-// is enlarged in the scene. (0.11-0.14 had a "quality" setting 1x/2x/3x; it is ignored now.)
+// is enlarged in the scene.
 static int source_scale(obs_data_t *)
 {
 	return 3;
@@ -366,9 +346,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.detailed = st.user_skin.empty() ? st.detailed : ctx->skin_detailed;
 	o.shape = source_shape(s);
 	o.scale = ctx->scale;
-	// Up to 0.7 only the accent color existed: keep a changed accent working after the update.
-	o.custom_colors = obs_data_get_bool(s, "custom_colors") ||
-			  (!obs_data_has_user_value(s, "custom_colors") && obs_data_has_user_value(s, "accent"));
+	o.custom_colors = obs_data_get_bool(s, "custom_colors");
 	o.accent_abgr = (uint32_t)obs_data_get_int(s, "accent");
 	o.background_abgr = (uint32_t)obs_data_get_int(s, "bg_color");
 	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
@@ -430,14 +408,6 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	ctx->self = source;
 	ctx->bg_id = next_bg_id++;
 	ctx->scale = source_scale(settings);
-	migrate_style(settings);
-	// 0.25.x "light" is "silver" since 0.26.0
-	if (strcmp(obs_data_get_string(settings, "tint"), "light") == 0)
-		obs_data_set_string(settings, "tint", normalize_tint("light").c_str());
-	int h = (int)obs_data_get_int(settings, "height");
-	int fixed = fix_old_height(source_shape(settings), h);
-	if (fixed != h)
-		obs_data_set_int(settings, "height", fixed);
 	update_background(ctx, settings);
 	update_skin_css(ctx, source_style(settings));
 	update_viz(ctx, settings);
@@ -505,10 +475,7 @@ static void src_defaults(obs_data_t *s)
 	obs_data_set_default_int(s, "height", 170);
 	obs_data_set_default_bool(s, "hide_on_pause", true);
 	obs_data_set_default_bool(s, "show_progress", true);
-	obs_data_set_default_string(s, "skin", "classic");
-	obs_data_set_default_string(s, "detail", "simple");
 	obs_data_set_default_string(s, "shape", "rect");
-	obs_data_set_default_string(s, "theme", "classic");
 	obs_data_set_default_string(s, "style", "classic");
 	obs_data_set_default_bool(s, "custom_colors", false);
 	obs_data_set_default_int(s, "accent", 0xFFF58727);   // #2787f5 as ABGR
