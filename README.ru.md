@@ -124,7 +124,7 @@ ctest --test-dir build-tests -C Release --output-on-failure
 ```
 
 Как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md). Список возможностей —
-[docs/FEATURES.md](docs/FEATURES.md), план ревью перед публикацией — [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
+[docs/FEATURES.md](docs/FEATURES.md), план ревью перед публикацией — [docs/REVIEW-PLAN.md](docs/REVIEW-PLAN.md), итоги AI-ревью — [docs/REVIEW-AI-2026-11-24.md](docs/REVIEW-AI-2026-11-24.md), настройки репозитория — [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
 ### CI
 

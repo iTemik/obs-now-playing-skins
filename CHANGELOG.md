@@ -4,6 +4,23 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.29.1 — 2026-11-24
+Fixes from the AI review (report: `docs/REVIEW-AI-2026-11-24.md`).
+- Security: the dock shows track texts as plain text; a website could put HTML (and remote
+  `file://` images) into the dock through the track title.
+- No crash when the audio source of the visualizer goes away together with the widget source
+  (scene collection switch, exit).
+- OBS no longer hangs on exit when a player app stops responding: Windows media calls time out
+  after 2 s.
+- Covers: a new track never shows the previous track's cover (unique cover URLs; the cover is read
+  again for a few seconds after a track change).
+- If port 8765 is taken by another program, the source stays empty instead of showing that
+  program's page.
+- The background image is read again only when the file changes, not on every property change
+  (the page no longer reloads while you move a slider). `/api/state` field `tabId` is `playerId`.
+- Internal simplifications: shared helpers (`src/core/text.hpp`), fewer copies, page tests check the
+  page's lists against the C++ tables.
+
 ## 0.29.0 — 2026-11-24
 - One name per thing everywhere (UI, docs, code, settings): see the new `docs/GLOSSARY.md`.
   - The dock's "Source" list is now **Player** ("Плеер"), so it is not confused with OBS sources.
