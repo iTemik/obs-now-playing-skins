@@ -12,7 +12,7 @@ using namespace nowplaying;
 TEST(defaults)
 {
 	CHECK_EQ(overlay_url(OverlayOptions{}, 8765),
-		 std::string("http://127.0.0.1:8765/overlay?x=1&skin=classic&opacity=80"));
+		 std::string("http://127.0.0.1:8765/overlay?x=1&skin=classic&opacity=80&palette=blue"));
 }
 
 TEST(lang_ru_only_for_russian_obs)
@@ -144,9 +144,12 @@ TEST(palette_only_for_classic)
 	OverlayOptions o;
 	o.palette = "red";
 	CHECK(overlay_url(o, 8765).find("&palette=red") != std::string::npos);
-	o.palette = "blue"; // the default color needs no parameter
-	CHECK(overlay_url(o, 8765).find("palette") == std::string::npos);
+	o.palette = "blue"; // the default color is sent too: the page applies only the color it gets
+	CHECK(overlay_url(o, 8765).find("&palette=blue") != std::string::npos);
 	o.palette = "red&x";
+	CHECK(overlay_url(o, 8765).find("&palette=blue") != std::string::npos);
+	CHECK(overlay_url(o, 8765).find("red&x") == std::string::npos);
+	o.palette = ""; // own skins: no palette
 	CHECK(overlay_url(o, 8765).find("palette") == std::string::npos);
 	o.palette = "red";
 	o.skin = "nord";
@@ -163,8 +166,8 @@ TEST(palette_and_minimal_skin)
 	CHECK_EQ(normalize_palette("evil"), std::string("blue"));
 	CHECK_EQ(std::string(kSkins[1]), std::string("minimal")); // right after Classic / Classic+
 	OverlayOptions o;
-	o.palette = "light"; // unknown: the default color, no parameter
-	CHECK(overlay_url(o, 8765).find("palette=") == std::string::npos);
+	o.palette = "light"; // unknown: the default color
+	CHECK(overlay_url(o, 8765).find("&palette=blue") != std::string::npos);
 	for (const char *t : {"mint", "gray", "dark", "silver", "lightyellow"}) {
 		o.palette = t;
 		CHECK(overlay_url(o, 8765).find(std::string("&palette=") + t) != std::string::npos);

@@ -4,6 +4,13 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.31.5 — 2026-11-24
+- Own skins no longer get the palette, and the Palette list is hidden for them: a skin sets its own
+  colors, so the palette either did nothing (Neon) or mixed with the skin's colors. This takes back
+  the 0.30.0 change that showed the list for own skins on classic or minimal.
+- The plugin now always sends the palette color for classic and minimal, blue too, and the page
+  applies only the color it gets (replaces the 0.31.3 default on the page).
+
 ## 0.31.4 — 2026-11-24
 - The Palette list is hidden in the source properties while "Own colors" is on: own colors replace
   everything the palette sets (accent, card and text), so the list had no effect.

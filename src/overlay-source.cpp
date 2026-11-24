@@ -421,7 +421,8 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 	o.background_abgr = (uint32_t)obs_data_get_int(s, "bg_color");
 	o.text_abgr = (uint32_t)obs_data_get_int(s, "text_color");
 	o.opacity = (int)obs_data_get_int(s, "opacity");
-	o.palette = obs_data_get_string(s, "palette");
+	// Own skins set their own colors, so the palette is not applied to them.
+	o.palette = source_theme(s).own_skin.empty() ? obs_data_get_string(s, "palette") : "";
 	o.lang = obs_get_locale() ? obs_get_locale() : "";
 	if (obs_data_get_bool(s, "viz")) {
 		o.viz = obs_data_get_string(s, "viz_style");
@@ -582,10 +583,12 @@ static bool viz_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	return true;
 }
 
-// Own colors replace all the palette sets (accent, card and text), so the Palette list is hidden then.
+// The Palette list only where the palette applies: classic and minimal, not own skins (they set
+// their own colors) and not with own colors (they replace the accent, card and text the palette sets).
 static void update_palette_visible(obs_properties_t *p, obs_data_t *s)
 {
-	bool visible = source_caps(s).palette && !obs_data_get_bool(s, "custom_colors");
+	bool visible = source_caps(s).palette && source_theme(s).own_skin.empty() &&
+		       !obs_data_get_bool(s, "custom_colors");
 	obs_property_set_visible(obs_properties_get(p, "palette"), visible);
 }
 
@@ -623,7 +626,7 @@ static bool bg_clear_clicked(obs_properties_t *p, obs_property_t *, void *data)
 static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	// Only the settings the skin (for an own skin: its base) uses: the palette belongs to classic
-	// and minimal (and is hidden with own colors); minimal is one line, no shape or visualizer.
+	// and minimal (hidden for own skins and with own colors); minimal is one line, no shape or visualizer.
 	const SkinCaps caps = source_caps(s);
 	update_palette_visible(p, s);
 	obs_property_set_visible(obs_properties_get(p, "shape"), caps.shape);

@@ -272,12 +272,12 @@ test('palette: classic and minimal only, known colors only', async () => {
   }
   r = await run('?skin=minimal&palette=lightyellow', track());
   assert.equal(r.root.dataset.palette, 'lightyellow');
-  r = await run('?skin=nord&palette=red', track());
-  assert.equal(r.root.dataset.palette, undefined);
-  // The plugin leaves out the default color: classic without ?palette= is blue, not unstyled.
-  for (const q of ['?skin=classic', '?skin=classic&detailed=1', '?skin=minimal', '?skin=classic&palette=RED', '?skin=classic&palette=' + encodeURIComponent('red"]')]) {
+  r = await run('?skin=classic&palette=blue', track());
+  assert.equal(r.root.dataset.palette, 'blue');
+  // No palette without ?palette= (own skins) or with an unknown one.
+  for (const q of ['?skin=classic', '?skin=nord&palette=red', '?skin=classic&palette=RED', '?skin=classic&palette=' + encodeURIComponent('red"]')]) {
     r = await run(q, track());
-    assert.equal(r.root.dataset.palette, 'blue', q);
+    assert.equal(r.root.dataset.palette, undefined, q);
   }
 });
 

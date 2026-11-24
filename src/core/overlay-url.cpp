@@ -135,11 +135,8 @@ std::string overlay_url(const OverlayOptions &o, int port)
 	}
 	if (o.lang.rfind("ru", 0) == 0)
 		url += "&lang=ru";
-	if (caps.palette) {
-		std::string palette = normalize_palette(o.palette);
-		if (palette != "blue") // the default color needs no parameter
-			url += "&palette=" + palette;
-	}
+	if (caps.palette && !o.palette.empty()) // empty: an own skin, which sets its own colors
+		url += "&palette=" + normalize_palette(o.palette);
 	if (!o.viz.empty() && o.viz_id > 0 && caps.viz)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);
 	return url;
