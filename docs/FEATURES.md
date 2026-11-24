@@ -1,8 +1,8 @@
 # Features
 
-Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 and newer.
+Now Playing - Widget (`obs-now-playing-skins`). Windows, OBS 30 and newer.
 
-## Track source
+## Where the track comes from
 
 - Reads the playing track from Windows media sessions (System Media Transport Controls): title,
   artist, album, cover, play/pause state, position and duration. Polled once a second.
@@ -13,30 +13,16 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
   Spotify, Yandex Music, Yandex Browser...); service name shown for Spotify and Yandex Music.
 - Reconnects automatically if the Windows media service fails (for example after an Explorer restart).
 
-## "Music" dock (only the streamer sees it)
-
-- Current track: title, artist and paused state.
-- Previous / Play-Pause / Next buttons that control the selected player.
-- "Player" picker: Auto (a playing player wins; if several play, the one started last) or one pinned
-  app; apps that are not running are marked.
-- "Hide…": players hidden from Auto (for example the browser with YouTube).
-- Choice and hidden list are saved in `settings.json` in the plugin config folder.
-
 ## "Music: now playing" source (viewers see it)
 
-- Wraps the OBS Browser Source showing the plugin's own overlay page; rendered at 3× and scaled down,
-  so it stays sharp when enlarged.
 - Card with cover, artist, title, service label and progress; long text scrolls (marquee).
 - Options: hide when paused, show progress bar, demo card for positioning.
-- Card language follows the OBS UI language (English, Russian).
 
 ### Themes
 
-- Classic, Minimal, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave.
-- Detailed "+" variant for every theme except Minimal: ornaments, drawings and animation
-  (Viking planks, knotwork, runes, shield with axes; police light bar and badge; retrowave sun, hills
-  and moving grid; others with their own ornaments). All drawn in CSS/SVG, no external fonts or images.
-- Minimal: one line "Artist — Title", scrolls when long, progress as a thin line along the bottom.
+- Classic, Minimal, Vikings, Forest, Elven, Glass, Corporate, Police, Retrowave, Neon, Outline.
+- A detailed "+" variant with drawings and animation for all but Minimal, Neon and Outline.
+- Minimal: one line "Artist — Title" with a thin progress line.
 
 ### Shapes
 
@@ -45,11 +31,8 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
 
 ### Colors
 
-- Palette for Classic and Minimal, in hue order: red, orange, gold, light yellow, green, mint, teal,
-  blue, purple, pink, silver, gray, dark (light yellow, mint and silver are light cards with dark
-  text). Color tiles shown next to each item in the properties list.
-- Background opacity 0–100 % (text and cover stay opaque).
-- Own colors: accent, background, text.
+- Palette of 13 colors for Classic, Minimal and Outline, shown as color tiles in the list.
+- Background opacity, and own accent, background and text colors for any skin.
 
 ### Background image
 
@@ -58,26 +41,25 @@ Now Playing - Widget (`obs-now-playing-skins`), version 0.28.x. Windows, OBS 30 
 
 ### Audio visualizer
 
-- On/off per source; styles: spectrum bars, mirrored bars, LED matrix, waveform line, fire waves.
-- Placement follows the shape: right of the text (rectangle), strip above the text (square), rays
-  around the cover (circle).
-- Listens to an OBS audio source: Desktop Audio by default (works even when muted in the mixer), or
-  any source such as Application Audio Capture for music only.
+- Five styles (bars, mirrored bars, LED matrix, waveform, fire) that follow the shape.
+- Listens to Desktop Audio or any OBS audio source.
 
-### Built-in skins
+### Skins
 
-- One folder per skin in `data/skins/<id>/`: `skin.css` with a header (name, order, palette, shapes,
-  visualizer, one line, size) and `art.html` for the "+" variant. The plugin reads them at load,
-  puts them into the overlay page and builds the Theme list from them: a new folder is a new skin.
+- Each built-in skin is a folder in `data/skins`; a new folder is a new skin.
+- Own skins: a `.css` file in the user skins folder shows up as "Own: <name>"; template, "Open own
+  skins folder" and "Rescan skins folder" buttons. Guide: [SKINS.md](SKINS.md).
 
-### Own skins
+## Experimental
 
-- Any `.css` file in the user skins folder (OBS plugin_config) shows up in the Theme list as
-  "Own: <name>"; files starting with `_` are hidden.
-- Template `data/skins/_template.css` (copied into a new user folder); "Open own skins folder" and
-  "Rescan skins folder" buttons. Guide: docs/SKINS.md.
-- An own skin keeps its own colors; with `palette: yes` in its header (base classic or minimal) the
-  Palette list colors it.
+### "Music" dock (only the streamer sees it)
+
+- Current track: title, artist and paused state.
+- Previous / Play-Pause / Next buttons that control the selected player.
+- "Player" picker: Auto (a playing player wins; if several play, the one started last) or one pinned
+  app; apps that are not running are marked.
+- "Hide…": players hidden from Auto (for example the browser with YouTube).
+- Choice and hidden list are saved in `settings.json` in the plugin config folder.
 
 ## Local server and security
 

@@ -1,37 +1,31 @@
 # Skins
 
-There are two kinds of skins, and neither needs a code change:
+A skin is how the card looks. There are two kinds:
 
-- **Own skins:** one `.css` file in a skins folder, drawn over a built-in skin. This is the way for
-  everyone: the plugin finds the files by itself and lists them under **Theme** as "Own: <name>".
-- **Built-in skins:** a folder in the plugin's `data/skins` (Classic, Vikings, ..., Neon, Outline).
-  They can also have drawings (the detailed "+" variant); they ship with the plugin.
+- **Own skins:** one `.css` file in your skins folder. Anyone can make one; it shows up in the
+  **Theme** list as "Own: <name>".
+- **Built-in skins:** Classic, Minimal, Vikings, ..., Neon, Outline. Each is a folder in the plugin's
+  `data/skins`, and can have drawings for a detailed "+" variant.
 
-The shape (rectangle, square, circle) is chosen in its own list for both.
+The shape (rectangle, square, circle) is a separate list and works with both.
 
-# Own skins
+## Make your own skin
 
-## Where skins live
+1. In the source properties click **Open own skins folder**
+   (`%APPDATA%\obs-studio\plugin_config\obs-now-playing-skins\skins`). The template `_template.css`
+   is already there.
+2. Copy `_template.css` under a new name, for example `My skin.css`, and edit it.
+3. Click **Rescan skins folder** and pick "Own: My skin" under **Theme**. Rescan again after each edit.
 
-- **Your own:** `%APPDATA%\obs-studio\plugin_config\obs-now-playing-skins\skins` (Windows). The
-  **Open own skins folder** button in the source properties opens it. The folder is created the first
-  time you open the properties, and the template `_template.css` is put there.
-- **Template:** `data/skins/_template.css` in the plugin, copied into your folder the first time.
+Files starting with `_` or `.` are not listed. `_template.css` lists the card's classes, attributes
+and variables.
 
-Files whose names start with `_` or `.` are not listed (that is how the template stays hidden). The
-file name without `.css` is up to 64 bytes, without `/ \ : + * ? " < > |`.
+To start from a built-in skin instead, copy its `skin.css` (for example `data/skins/nord/skin.css`)
+and set `base: nord+` in the header: your copy then changes Vikings+, drawings included.
 
-## Adding a skin
+## Header
 
-1. Copy `_template.css` under your own name, for example `My neon.css`, or start from a built-in
-   skin (see below).
-2. Put the file into your skins folder.
-3. Click **Rescan skins folder** in the source properties (or reopen the properties) and pick the theme.
-   After editing the file, click **Rescan skins folder** again.
-
-## File header
-
-A comment at the very start of the file sets the name and the base:
+A comment at the very top of the file:
 
 ```css
 /* name: My skin
@@ -39,97 +33,48 @@ A comment at the very start of the file sets the name and the base:
    palette: yes */
 ```
 
-- `name`: the name in the list (the file name by default);
-- `base`: the built-in theme the skin is drawn over: `classic`, `nord`, `forest`, `fantasy`, `glass`,
-  `corporate`, `police`, `retro` or `minimal` (`classic` by default); with "+" at the end (`nord+`) it is
-  drawn over the detailed variant (`minimal` has none). You can take a theme and change only the colors.
-- `palette`: `yes` lets the **Palette** list color the skin (only on a base that has it: `classic`, `minimal` or `outline`).
-  Leave the colors to the palette then: do not set `--accent` or `--fg`, and use `var(--accent)`,
-  `var(--fg)`, `var(--palette-card)` (the card color) and `var(--palette-card-from)` /
-  `var(--palette-card-to)` (the Classic+ gradient ends); `[data-palette="red"]` selects one color.
-  Without it (the default) the skin keeps its own colors and the Palette list is hidden.
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `name` | file name | Name in the Theme list. |
+| `base` | `classic` | Built-in skin it is drawn over; `nord+` = over the detailed variant. |
+| `palette` | `no` | `yes`: the Palette list colors it (base `classic`, `minimal` or `outline`). Then use `var(--accent)`, `var(--fg)`, `var(--palette-card)` instead of your own colors. |
 
-The source properties follow the base: a skin on `minimal` is one line like the built-in minimal (no
-Shape or visualizer settings, the source gets the minimal size when you pick it). The **Palette**
-list is shown only for skins with `palette: yes`; "Own colors" works on top of any skin.
+The source properties follow the base: a skin on `minimal` is one line, without Shape or visualizer.
 
-The card's classes, attributes and variables are described in `data/skins/_template.css`.
+## Good to know
 
-## Limits and security
+- To change one shape, name it like the page does: `:root[data-shape="square"] .card { ... }`.
+- Images only as `data:` URIs (for example `url("data:image/svg+xml,...")`), system fonts only.
+  The page blocks anything from the internet, so a shared skin cannot track viewers.
+- Up to 256 KB. CSS cannot run scripts, and own skins cannot add HTML.
+- To share a skin, send the `.css` file. A good one can become a built-in skin
+  ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 
-- The plugin reads only `.css` files directly in these two folders (not the built-in skin folders),
-  up to 256 KB, with no NUL bytes.
-- The CSS goes into the browser source's CSS field, the standard OBS way to restyle a page.
-  The plugin's HTTP server does not serve files from disk.
-- The page's security policy blocks external resources: images only as `data:` URIs, system fonts only,
-  no outgoing requests. CSS cannot run scripts.
+## Built-in skins
 
-- To change the layout of one shape, name the shape the way the page does: `:root[data-shape="square"]
-  .card { ... }` (a plain `[data-shape="square"] .card` loses to the page's own shape rules).
-
-To share a skin, send one `.css` file. A good skin can be proposed to the repository as a built-in
-skin (see below and [CONTRIBUTING.md](../CONTRIBUTING.md)).
-
-You can start from a built-in skin too: copy `data/skins/nord/skin.css` into your skins folder as
-`My Vikings.css` and put `base: nord+` in its header; its rules (`[data-skin="nord"] ...`) then apply
-over Vikings+, drawings included, and you change what you like.
-
-# Built-in skins
-
-Each built-in skin is a folder in the plugin's `data/skins` (`data/skins/` in the repository):
+Each one is a folder; a new folder is a new skin, no code changes (restart OBS to pick it up):
 
 ```
 data/skins/nord/
-  skin.css    the skin's CSS, with a header
-  art.html    optional: the drawings of the detailed variant ("Vikings+")
+  skin.css    the CSS; every rule starts with [data-skin="nord"]
+  art.html    optional: drawings of the "+" variant
 ```
 
-When the plugin loads, it reads every folder, puts all of them into the overlay page (the
-`<!-- skin:css -->`, `<!-- skin:art -->` and `<!-- skin:ring -->` marks in `data/web/overlay.html`)
-and builds the Theme list from them. A new built-in skin is a new folder: no C++ or page changes.
-The plugin is restarted to pick up a change (built-in skins are not rescanned).
+- The folder name is the skin id (`nord`, `nord+`): `a-z`, `0-9`, `-`, `_`, up to 32 characters.
+  Keep it once released: scene collections store it.
+- `art.html` is one `<div class="art art-nord">` with inline SVG, no scripts. `skin.css` shows it
+  with `[data-detailed="1"][data-skin="nord"] .art-nord { display: block; }`. A part after
+  `<!-- ring -->` is drawn inside the circle shape's ring.
+- The name in the list comes from `Source.Skin.<id>` in `data/locale/*.ini`, or the header `name`.
 
-- **Folder name** = the skin id in theme ids and the URL (`nord`, `nord+`, `?skin=nord`): lowercase
-  `a-z`, digits, `-` and `_`, up to 32 characters, not starting with `_`. Keep the id once released:
-  scene collections store it.
-- **skin.css** selects on its own id: `[data-skin="nord"] .fill { ... }`, so all skins can live in one
-  page. It may not contain `</style`.
-- **art.html** is the `.art` layer of the detailed variant: `<div class="art art-nord" aria-hidden="true">`
-  with inline SVG and elements, no scripts or styles. The skin shows it with
-  `[data-detailed="1"][data-skin="nord"] .art-nord { display: block; }` in its skin.css. A part after
-  `<!-- ring -->` goes inside the circle shape's ring (Vikings+ draws its iron rim there).
-  The folder having art.html is what gives the skin a "+" variant.
-- **Names** in the Theme list come from the locale files (`Source.Skin.<id>` in `data/locale/*.ini`),
-  or from the header `name` when there is none.
-
-The header of a built-in skin.css says what the skin can do; the source properties show only the
-settings that have an effect, and the overlay URL sends only those:
-
-```css
-/* name: Minimal
-   order: 20
-   palette: yes
-   shapes: no
-   visualizer: no
-   one-line: yes
-   size: 312x42 */
-```
+The header says what the skin can do; the properties show only the settings that have an effect:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `name` | folder name | Name in the Theme list without a locale text. |
+| `name` | folder name | Name when the locale files have none. |
 | `order` | 1000 | Place in the Theme list (Classic 10, Minimal 20, Vikings 30, ...). |
-| `palette` | `no` | The Palette list colors it (`--accent`, `--palette-card`, ...). |
-| `shapes` | `yes` | Square and circle shapes; `no`: a fixed-size strip, no Shape list. |
-| `visualizer` | `yes` | The audio visualizer can be turned on. |
-| `one-line` | `no` | "Artist — Title" in one line of text (`?line=1`). |
-| `size` | the rectangle's | Browser source size (`WxH`) of a skin with `shapes: no`. |
-
-The page itself (`data/web/`: overlay.html, overlay.css, overlay.js, viz.js) has only the card, the shapes, the palette and the
-visualizer. Its shape and visualizer rules start with `:root`, so a plain skin rule like
-`[data-skin="nord"] .card` cannot break a shape, and a rule that names the shape too
-(`[data-skin="nord"][data-shape="circle"] .card`) can change it.
-
-Built-in files ship with the plugin and are trusted like the page; still, the plugin refuses a skin
-whose files could end the `<style>` or bring a `<script>`. Own skins cannot add HTML: drawings for
-them are CSS (`background: url("data:image/svg+xml,...")` on `.deco`, `.fill` or `::before`).
+| `palette` | `no` | The Palette list colors it. |
+| `shapes` | `yes` | `no`: a fixed-size strip, no Shape list. |
+| `visualizer` | `yes` | The visualizer can be turned on. |
+| `one-line` | `no` | "Artist — Title" in one line. |
+| `size` | rectangle's | Source size (`312x42`) of a skin with `shapes: no`. |

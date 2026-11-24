@@ -4,6 +4,13 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.36.1 — 2026-11-24
+- docs/SKINS.md rewritten shorter: make an own skin in three steps, one header table, a few notes,
+  then the built-in skin folders.
+- docs/FEATURES.md: the "Music" dock is under a new "Experimental" section; shorter Colors, Themes and
+  visualizer parts; Neon and Outline listed; the out-of-date version line and two implementation
+  notes removed.
+
 ## 0.36.0 — 2026-11-24
 - The overlay page is split into four files in `data/web`: `overlay.html` (only the markup, 35
   lines), `overlay.css` (card, palette, shapes, visualizer layout), `overlay.js` (reads the URL, shows
