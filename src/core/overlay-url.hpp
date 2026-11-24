@@ -45,7 +45,7 @@ constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "gre
 // CardTo: where the Classic+ gradient ends. gold, lightyellow, mint and silver are light cards.
 constexpr const char *kPaletteAccents[] = {"#ffc2c5", "#ffd2b0", "#5a3c00", "#7a5f00", "#b9f5c3", "#0d7a5f", "#b8fffb", "#c6dcff", "#e0d2ff", "#ffd0e6", "#4a5260", "#d5d9df", "#d6dae0"};
 constexpr const char *kPaletteCards[] = {"#c0262f", "#c8520f", "#d9a92c", "#fff3a0", "#23843a", "#bff2df", "#138a87", "#1f5fd0", "#6a3fd1", "#d63f86", "#dde1e7", "#4a4f57", "#0b0c0f"};
-constexpr const char *kPaletteCardsTo[] = {"#5a0b16", "#6e1f05", "#9a680c", "#f0d458", "#0b3a1c", "#7fd9bd", "#0b1f4d", "#130b3a", "#24104f", "#5c0f3a", "#a9b1bc", "#23262b", "#000000"};
+constexpr const char *kPaletteCardsTo[] = {"#2a0009", "#4a0c00", "#7a4600", "#d4a015", "#021a0a", "#2a9f7b", "#040b2e", "#070224", "#0c022a", "#2c021b", "#6c7784", "#08090b", "#000000"};
 // A known palette, anything else "blue".
 std::string normalize_palette(const std::string &palette);
 
