@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Tests for the overlay page (data/web/: overlay.html, overlay.css, overlay.js, viz.js) with Node's built-in runner (node --test), no npm packages.
 // The page script runs in a vm context with a tiny fake DOM and a fake fetch. The page is checked
 // as the plugin serves it: with the built-in skins of data/skins/<id>/ put in at its marks

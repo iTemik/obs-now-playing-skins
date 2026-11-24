@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Tiny test harness: no third-party test framework, so tests add no dependencies.
 //   TEST(name) { CHECK(cond); CHECK_EQ(a, b); }
 //   int main() { return run_tests(); }

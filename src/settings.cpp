@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Persists the dock's player choice and the players hidden from "Auto" in the plugin's config folder.
 #include "plugin.hpp"
 

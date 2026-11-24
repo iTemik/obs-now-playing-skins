@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 #include "core/skins.hpp"
 #include "repo-skins.hpp"
 #include "test.hpp"

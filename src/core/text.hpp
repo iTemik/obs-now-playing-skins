@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Small string helpers shared by src/core (no libobs, unit tested).
 #pragma once
 

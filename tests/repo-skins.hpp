@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Loads the built-in skins of this repository (data/skins/<id>/) the way the plugin does
 // (src/skin-files.cpp), so the tests check the real skin headers.
 #pragma once

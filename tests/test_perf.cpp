@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Speed and memory of the hot paths: what runs on every audio block, every overlay frame and every
 // state poll. Budgets are about 10x what an optimized build needs on an ordinary PC, so a test fails
 // only on a real slowdown (an extra copy per sample, a lock held too long), not on a busy machine.

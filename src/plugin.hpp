@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Entry points of the plugin parts that need libobs / Qt / WinRT.
 // The OBS-independent logic lives in src/core (unit tested in tests/).
 #pragma once

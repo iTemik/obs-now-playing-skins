@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Starts the real server on a free port and talks to it with cpp-httplib's client.
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN

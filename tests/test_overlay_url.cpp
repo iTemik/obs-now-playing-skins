@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 #include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"
 #include "core/text.hpp"

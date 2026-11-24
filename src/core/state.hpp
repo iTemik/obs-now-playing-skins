@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Shared state between the Windows media poller, the HTTP server (overlay), and the dock.
 // No libobs / Qt / WinRT here, so it is unit tested on any OS (tests/).
 #pragma once

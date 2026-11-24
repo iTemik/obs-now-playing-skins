@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Audio visualizer data: the plugin taps an OBS audio source (Desktop Audio by default), this
 // analyzer keeps the last samples and turns them into spectrum bands and a short waveform, and the
 // HTTP server streams them to the overlay page (GET /api/audio, server-sent events).

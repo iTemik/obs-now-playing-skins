@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Minimal JSON writer helpers. The plugin only ever writes JSON (the overlay reads it),
 // so there is no parser here.
 #pragma once

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem
+// Copyright (C) 2026 Artem Kleshchev
 // Live heap blocks of the test program (operator new minus operator delete), see alloc-count.cpp.
 #pragma once
 
