@@ -1,0 +1,11 @@
+# Every change needs a review from the maintainer (enforced by branch protection).
+*                 @iTemik
+
+# Security-sensitive parts: the local HTTP server, everything the overlay page receives,
+# build and release automation, vendored code.
+/src/core/        @iTemik
+/data/web/        @iTemik
+/.github/         @iTemik
+/cmake/           @iTemik
+/deps/            @iTemik
+/buildspec.json   @iTemik

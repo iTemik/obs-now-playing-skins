@@ -11,6 +11,12 @@ on:
 permissions:
   contents: write
 jobs:
+  tests:
+    name: Tests 🧪
+    uses: ./.github/workflows/tests.yaml
+    permissions:
+      contents: read
+
   build-project:
     name: Build Project 🧱
     uses: ./.github/workflows/build-project.yaml
@@ -22,7 +28,11 @@ jobs:
     name: Create Release 🛫
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
-    needs: build-project
+    needs: [tests, build-project]
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     defaults:
       run:
         shell: bash
@@ -93,6 +103,28 @@ jobs:
             echo "    ${file##*/}: $(sha256sum "${file}" | cut -d " " -f 1)" >> ${{ github.workspace }}/CHECKSUMS.txt
           done
 
+      - name: Generate SHA256SUMS 🪪
+        if: fromJSON(steps.check.outputs.validTag)
+        run: |
+          : Generate SHA256SUMS 🪪
+          shopt -s extglob nullglob
+          cd ${{ github.workspace }}
+          sha256sum @(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip) > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # Signed build provenance (SLSA): users can check that a file was built by this
+      # repository's workflow from this tag: gh attestation verify <file> --repo <owner>/obs-now-playing-skins
+      - name: Attest Build Provenance 🔏
+        if: fromJSON(steps.check.outputs.validTag)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ${{ github.workspace }}/*.zip
+            ${{ github.workspace }}/*.exe
+            ${{ github.workspace }}/*.pkg
+            ${{ github.workspace }}/*.deb
+            ${{ github.workspace }}/*.tar.xz
+
       - name: Create Release 🛫
         if: fromJSON(steps.check.outputs.validTag)
         id: create_release
@@ -104,6 +136,7 @@ jobs:
           name: ${{ needs.build-project.outputs.pluginName }} ${{ steps.check.outputs.version }}
           body_path: ${{ github.workspace }}/CHECKSUMS.txt
           files: |
+            ${{ github.workspace }}/SHA256SUMS.txt
             ${{ github.workspace }}/*.exe
             ${{ github.workspace }}/*.zip
             ${{ github.workspace }}/*.pkg

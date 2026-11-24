@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problems:** do not open a public issue. See SECURITY.md (Security → Report a vulnerability).
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From the OBS log line "[obs-now-playing-skins] plugin loaded successfully (version …)"
+    validations:
+      required: true
+  - type: input
+    id: obs
+    attributes:
+      label: OBS and Windows versions
+      placeholder: OBS 31.1.1, Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Player
+      placeholder: Chrome + VK Music / Spotify app / Yandex Music app
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: OBS log (lines with obs-vk-music)
+      description: Help → Log Files → Show Current Log. Remove anything personal.
+      render: text

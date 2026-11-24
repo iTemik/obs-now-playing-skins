@@ -58,14 +58,14 @@ function Package {
 
     Remove-Item @RemoveArgs
 
-    Log-Group "Archiving ${ProductName}..."
-    $CompressArgs = @{
-        Path = (Get-ChildItem -Path "${ProjectRoot}/release/${Configuration}" -Exclude "${OutputName}*.*")
-        CompressionLevel = 'Optimal'
-        DestinationPath = "${ProjectRoot}/release/${OutputName}.zip"
-        Verbose = ($Env:CI -ne $null)
-    }
-    Compress-Archive -Force @CompressArgs
+    # CPack (cmake/windows/package.cmake) makes both archives the README describes:
+    # ${OutputName}.zip (OBS 33+ layout) and ${OutputName}-legacy.zip (OBS 30-32), each with the
+    # install guides and license files. A plain zip of release/<Configuration> would have neither.
+    Log-Group "Packaging ${ProductName}..."
+    Push-Location -Stack PackageTemp
+    Ensure-Location $ProjectRoot
+    Invoke-External cmake --build --preset "windows-ci-${Target}" --config $Configuration --target PACKAGE
+    Pop-Location -Stack PackageTemp
     Log-Group
 }
 
