@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 Artem
-// Tests for data/web/overlay.html with Node's built-in runner (node --test), no npm packages.
+// Tests for the overlay page (data/web/: overlay.html, overlay.css, overlay.js, viz.js) with Node's built-in runner (node --test), no npm packages.
 // The page script runs in a vm context with a tiny fake DOM and a fake fetch. The page is checked
 // as the plugin serves it: with the built-in skins of data/skins/<id>/ put in at its marks
-// (compose_overlay in src/core/skins.cpp, tested there against this same page).
+// (include_page_parts and compose_overlay in src/core/skins.cpp, tested there against this same page).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const repo = (rel) => fileURLToPath(new URL('../../' + rel, import.meta.url));
-const page = readFileSync(repo('data/web/overlay.html'), 'utf8');
+// overlay.html with its parts (overlay.css, overlay.js, viz.js) put in, as include_page_parts does
+const page = readFileSync(repo('data/web/overlay.html'), 'utf8')
+  .replace(/<!-- page:([a-z0-9.-]+) -->/g, (m, name) => readFileSync(repo('data/web/' + name), 'utf8'));
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 // Built-in skins: folders with skin.css (header "key: value" lines) and art.html for the "+" variant.
 const skinDirs = readdirSync(repo('data/skins')).filter((d) => statSync(repo('data/skins/' + d)).isDirectory());
@@ -104,7 +106,7 @@ test('palette and visualizer lists match the plugin', () => {
   const viz = list(header('audio-viz.hpp'), 'kVizStyles');
   assert.deepEqual(pageList('VIZ'), viz);
   // one entry per style in the STYLES table, each drawn along a line and around the cover
-  const styles = script.match(/const STYLES = \{([\s\S]*?)\n {4}\};/)[1];
+  const styles = script.match(/const STYLES = \{([\s\S]*?)\n {2}\};/)[1];
   assert.deepEqual([...styles.matchAll(/^\s*(\w+): \{ line: \w+, circle: \w+ \},$/gm)].map((m) => m[1]), viz);
 });
 

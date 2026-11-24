@@ -35,10 +35,16 @@ bool start_server()
 	// Read once, with the built-in skins (load_builtin_skins) put in: the page is the same for
 	// every request until the plugin is loaded again.
 	auto page = std::make_shared<std::string>();
-	if (read_module_file("web/overlay.html", *page))
+	// overlay.html is the markup; its CSS and scripts are files next to it (include_page_parts).
+	auto read_part = [](const std::string &name, std::string &out) {
+		return read_module_file(("web/" + name).c_str(), out);
+	};
+	if (read_module_file("web/overlay.html", *page) && include_page_parts(*page, read_part)) {
 		*page = compose_overlay(*page, *builtin_skins());
-	else
+	} else {
+		obs_log(LOG_ERROR, "the overlay page (data/web) is missing or broken");
 		page.reset(); // /overlay answers 500
+	}
 	server = std::make_unique<HttpServer>(State::get(), [page](std::string &out) {
 		if (!page)
 			return false;

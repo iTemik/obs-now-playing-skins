@@ -157,6 +157,31 @@ TEST(registry_and_compose)
 	load_repo_skins();
 }
 
+TEST(page_parts)
+{
+	auto read = [](const std::string &name, std::string &out) {
+		if (name == "missing.js")
+			return false;
+		out = name == "a.css"     ? ".a{}"
+		      : name == "bad.css" ? "</STYLE>"
+		      : name == "bad.js"  ? "x='</script>'"
+					  : "f();";
+		return true;
+	};
+	std::string page = "<style>\n<!-- page:a.css -->\n</style><script>\n<!-- page:x.js -->\n</script>";
+	CHECK(include_page_parts(page, read));
+	CHECK_EQ(page, std::string("<style>\n.a{}\n</style><script>\nf();\n</script>"));
+	for (const char *bad :
+	     {"<!-- page:missing.js -->", "<!-- page:bad.css -->", "<!-- page:bad.js -->", "<!-- page:../x.js -->",
+	      "<!-- page:x.html -->", "<!-- page:.js -->", "<!-- page:x.js"}) {
+		page = bad;
+		CHECK(!include_page_parts(page, read));
+	}
+	page = "<p>no parts</p>";
+	CHECK(include_page_parts(page, read));
+	CHECK_EQ(page, std::string("<p>no parts</p>"));
+}
+
 TEST(repo_skins)
 {
 	// every folder in data/skins is a usable built-in skin; the template is a file
@@ -173,8 +198,9 @@ TEST(repo_skins)
 		CHECK_EQ(s.caps.detailed, s.art.find("art-" + s.id) != std::string::npos);
 		CHECK(s.caps.shape || s.size.width > 0);
 	}
-	std::string page =
-		read_repo_file(std::filesystem::path(NOWPLAYING_SOURCE_DIR) / "data" / "web" / "overlay.html");
+	std::string page = read_repo_page();
+	CHECK(!page.empty());
+	CHECK(page.find("<!-- page:") == std::string::npos);
 	for (const char *mark : {"<!-- skin:css -->", "<!-- skin:art -->", "<!-- skin:ring -->"})
 		CHECK(page.find(mark) != std::string::npos);
 	std::string out = compose_overlay(page, *now);

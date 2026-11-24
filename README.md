@@ -87,7 +87,8 @@ Guides: [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt) (OBS 33+) and
   choice and the hidden list are stored in `settings.json` in the plugin's settings folder.
 - A browser gives Windows only one tab with media, so keep YouTube and music in different browsers.
 - The source wraps the built-in OBS Browser Source showing `http://127.0.0.1:8765/overlay`.
-  The look is defined in `data/web/overlay.html` (the card) and `data/skins/` (the themes).
+  The look is defined in `data/web/` (the card: overlay.html, overlay.css, overlay.js, viz.js) and
+  `data/skins/` (the themes).
 
 ## Build
 

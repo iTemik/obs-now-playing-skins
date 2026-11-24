@@ -125,7 +125,7 @@ settings that have an effect, and the overlay URL sends only those:
 | `one-line` | `no` | "Artist — Title" in one line of text (`?line=1`). |
 | `size` | the rectangle's | Browser source size (`WxH`) of a skin with `shapes: no`. |
 
-The page itself (`data/web/overlay.html`) has only the card, the shapes, the palette and the
+The page itself (`data/web/`: overlay.html, overlay.css, overlay.js, viz.js) has only the card, the shapes, the palette and the
 visualizer. Its shape and visualizer rules start with `:root`, so a plain skin rule like
 `[data-skin="nord"] .card` cannot break a shape, and a rule that names the shape too
 (`[data-skin="nord"][data-shape="circle"] .card`) can change it.

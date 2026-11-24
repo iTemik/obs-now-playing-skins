@@ -1,0 +1,119 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem.
+   Styles of the overlay card. data/web/overlay.html puts this file in at its page:overlay.css mark. */
+
+/* The skins are not in this file: the plugin reads every built-in skin folder (data/skins/<name>/:
+   skin.css, and art.html for the detailed variant) and puts them in at the skin:css, skin:art
+   and skin:ring marks when it serves the page (see docs/SKINS.md). overlay.css has the card itself.
+   CSS and generated SVG only, no external fonts or images.
+   Card layers: .fill (skin background) and .bgimg (user image) with opacity --alpha,
+   .deco is the skin frame and ornament; cover and text are on top. */
+:root { --accent: #2787f5; --fg: #fff; --alpha: .8; --radius: 16px; --cover-radius: 10px;
+        --font: "Segoe UI", "Inter", system-ui, sans-serif; --title-font: var(--font); }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font-family: var(--font); color: var(--fg); padding: 16px; }
+body.right { display: flex; justify-content: flex-end; }
+.card {
+  position: relative; isolation: isolate;
+  display: flex; align-items: center; gap: 14px;
+  width: 440px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 12px 16px 12px 12px; border-radius: var(--radius);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  opacity: 0; transform: translateY(12px) scale(0.98);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.card.show { opacity: 1; transform: none; }
+.fill, .bgimg, .deco { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.fill { z-index: -3; opacity: var(--alpha); background: rgb(14, 16, 22); }
+.bgimg { z-index: -2; opacity: var(--alpha); display: none; overflow: hidden; }
+.bgimg i { position: absolute; inset: 0; background: no-repeat; background-size: cover;
+  background-position: center;
+  /* ?bgx/?bgy move the image itself (50 = centered, 0 = shifted left/up by half the card), so the
+     sliders always do something, even when "cover" leaves no spare width; ?bgzoom scales it */
+  transform: translate(calc(var(--bgx, 50%) - 50%), calc(var(--bgy, 50%) - 50%)) scale(var(--bgzoom, 1)); }
+[data-bgfit="contain"] .bgimg i { background-size: contain; }
+[data-bgfit="fill"] .bgimg i { background-size: 100% 100%; }
+[data-bgfit="tile"] .bgimg i { background-repeat: repeat; background-size: auto; }
+.has-bgimg .bgimg { display: block; }
+.deco { z-index: -1; }
+.custom .fill { background: var(--custom-bg) !important; }
+.cover {
+  flex: none; width: 72px; height: 72px; border-radius: var(--cover-radius); object-fit: cover;
+  background: linear-gradient(135deg, #3a3f4b, #22252d);
+}
+.meta { flex: 1; min-width: 0; }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+.line { overflow: hidden; white-space: nowrap; position: relative; }
+.line span { display: inline-block; }
+.line.scroll span { animation: marquee var(--dur, 10s) linear infinite; padding-right: 48px; }
+@keyframes marquee { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--shift)); } }
+.title { font-family: var(--title-font); font-size: 19px; font-weight: 700; line-height: 1.25; }
+.artist { font-size: 15px; opacity: .72; line-height: 1.3; margin-top: 1px; }
+.bar { position: relative; height: 4px; border-radius: 2px; margin-top: 9px; overflow: hidden; }
+.bar::before { content: ""; position: absolute; inset: 0; background: var(--fg); opacity: .18; }
+.bar i { position: relative; display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.noprogress .bar { display: none; }
+/* Palette (Classic and Minimal): --accent is the label, progress and art color, --palette-card the
+   card color. Classic and Minimal are one flat color; Classic+ is a gradient from --palette-card-from
+   through --palette-card (the middle half of the card) into --palette-card-to.
+   gold, lightyellow, mint and silver are light cards with dark text.
+   Must match kPaletteAccents / kPaletteCards / kPaletteCardsTo in overlay-url.hpp. */
+[data-palette="red"] { --accent: #ffc2c5; --palette-card-from: #ff5a63; --palette-card: #c0262f; --palette-card-to: #2a0009; }
+[data-palette="orange"] { --accent: #ffd2b0; --palette-card-from: #ff8a3d; --palette-card: #c8520f; --palette-card-to: #4a0c00; }
+[data-palette="gold"] { --accent: #5a3c00; --palette-card-from: #f7d77a; --palette-card: #d9a92c; --palette-card-to: #7a4600; --fg: #2b1d00; }
+[data-palette="lightyellow"] { --accent: #7a5f00; --palette-card-from: #fffbe0; --palette-card: #fff3a0; --palette-card-to: #d4a015; --fg: #3a3000; }
+[data-palette="green"] { --accent: #b9f5c3; --palette-card-from: #4cc466; --palette-card: #23843a; --palette-card-to: #021a0a; }
+[data-palette="mint"] { --accent: #0d7a5f; --palette-card-from: #e8fff5; --palette-card: #bff2df; --palette-card-to: #2a9f7b; --fg: #0c2a22; }
+[data-palette="teal"] { --accent: #b8fffb; --palette-card-from: #2fc9c3; --palette-card: #138a87; --palette-card-to: #040b2e; }
+[data-palette="blue"] { --accent: #c6dcff; --palette-card-from: #4f8dff; --palette-card: #1f5fd0; --palette-card-to: #070224; }
+[data-palette="purple"] { --accent: #e0d2ff; --palette-card-from: #9a74ff; --palette-card: #6a3fd1; --palette-card-to: #0c022a; }
+[data-palette="pink"] { --accent: #ffd0e6; --palette-card-from: #ff7ab5; --palette-card: #d63f86; --palette-card-to: #2c021b; }
+[data-palette="silver"] { --accent: #4a5260; --palette-card-from: #f6f7f9; --palette-card: #dde1e7; --palette-card-to: #6c7784; --fg: #1b1e24; }
+[data-palette="gray"] { --accent: #d5d9df; --palette-card-from: #8a919b; --palette-card: #4a4f57; --palette-card-to: #1e2125; }
+[data-palette="dark"] { --accent: #d6dae0; --palette-card-from: #2a2e36; --palette-card: #0b0c0f; --palette-card-to: #000000; }
+[data-palette] .fill { background: var(--palette-card); }
+[data-palette][data-detailed="1"] .fill { background: linear-gradient(120deg, var(--palette-card-from), var(--palette-card) 25%, var(--palette-card) 75%, var(--palette-card-to)); }
+[data-palette] { --panel: var(--palette-card); }
+/* Detailed variants (?detailed=1): the skin's own .art layer */
+.art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; display: none; }
+.art > * { position: absolute; }
+[data-detailed="1"] .card { min-height: 112px; }
+[data-detailed="1"] .meta { padding-right: 34px; }
+/* Shape (?shape=): rect as is; square - cover fills the square, text on top at the bottom;
+   circle - round cover, progress as a ring, text below. --panel is the text backdrop color. */
+:root { --panel: #0e1016; }
+.custom { --panel: var(--custom-bg); }
+:root[data-shape="square"] .card { width: 260px; height: 260px; min-height: 0; padding: 0 !important; display: block; overflow: hidden; }
+:root[data-shape="square"] .cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; z-index: -2; box-shadow: none; }
+:root[data-shape="square"] .fill, :root[data-shape="square"] .bgimg { display: none; }
+:root[data-shape="square"] .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 16px 14px !important; }
+:root[data-shape="square"] .meta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(180deg, transparent, var(--panel) 42%); opacity: max(var(--alpha), .7); }
+:root[data-shape="circle"] .card { width: 268px; min-height: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: none; border-radius: 0; }
+:root[data-shape="circle"] .fill, :root[data-shape="circle"] .bgimg, :root[data-shape="circle"] .art, :root[data-shape="circle"] .deco { display: none !important; }
+:root[data-shape="circle"] .ring { display: block; }
+.ring { display: none; position: relative; width: 240px; height: 240px; flex: none; border-radius: 50%; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+.ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), rgba(255,255,255,.25) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+.noprogress .ring::after { background: var(--accent); }
+:root[data-shape="circle"] .cover { position: absolute; top: 9px; left: calc(50% - 111px); width: 222px; height: 222px; border-radius: 50%; box-shadow: none; }
+:root[data-shape="circle"] .meta { position: relative; align-self: stretch; text-align: center; padding: 10px 16px 12px !important; }
+:root[data-shape="circle"] .meta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius); background: var(--panel); opacity: var(--alpha); }
+:root[data-shape="circle"] .bar { display: none; }
+:root[data-shape="circle"] .line.scroll span { padding-right: 32px; }
+/* Audio visualizer (?viz=bars|mirror|led|line|fire&vizid=N): a canvas drawn from the plugin's
+   /api/audio stream. Rectangle: right of the text; square: a strip above the text;
+   circle: rays around the cover, like a sun. */
+.viz { display: none; pointer-events: none; }
+:root[data-viz] .viz { display: block; }
+:root[data-viz][data-shape="rect"] .viz { position: relative; flex: none; width: 112px; height: 64px; margin-left: -2px; }
+:root[data-viz][data-shape="rect"] .meta { padding-right: 0 !important; }
+:root[data-viz][data-shape="square"] .viz { position: relative; width: 100%; height: 46px; margin-bottom: 8px;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+:root[data-viz][data-shape="square"] .meta { padding-top: 20px !important; }
+/* circle with a visualizer: a smaller cover (180 px ring) and a 300 px canvas, so the rays get
+   about 50 px around the ring; the card keeps the same total height */
+:root[data-viz][data-shape="circle"] .card { margin-top: 44px; gap: 56px; }
+:root[data-viz][data-shape="circle"] .ring { width: 180px; height: 180px; }
+:root[data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
+:root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2; }

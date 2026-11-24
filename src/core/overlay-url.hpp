@@ -21,7 +21,7 @@ SkinCaps skin_caps(const std::string &skin); // by value: 4 bools
 
 // Palette of the skins with "palette: yes" in their header (classic, minimal, outline; ?palette=), by hue: warm, green, cool, then the neutrals.
 constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "green", "mint", "teal", "blue", "purple", "pink", "silver", "gray", "dark"};
-// Each palette color, same order as kPalette; must match [data-palette] in overlay.html (checked by the
+// Each palette color, same order as kPalette; must match [data-palette] in overlay.css (checked by the
 // page tests). Accent: label, progress and art. Card: the flat Classic / Minimal card color.
 // CardFrom / CardTo: where the Classic+ gradient starts and ends (Card fills the middle half). gold, lightyellow, mint and silver are light cards.
 constexpr const char *kPaletteAccents[] = {"#ffc2c5", "#ffd2b0", "#5a3c00", "#7a5f00", "#b9f5c3", "#0d7a5f", "#b8fffb", "#c6dcff", "#e0d2ff", "#ffd0e6", "#4a5260", "#d5d9df", "#d6dae0"};

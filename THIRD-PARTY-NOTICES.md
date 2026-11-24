@@ -11,7 +11,7 @@ any later version ([LICENSE](LICENSE)). It uses or is built with the following t
 | [Qt 6](https://www.qt.io/) | The dock uses the Qt libraries that come with OBS; Qt is not shipped with the plugin | LGPL-3.0 |
 | C++/WinRT and the Windows SDK | Reading Windows media sessions (`src/smtc.cpp`) | Part of the Windows SDK, used under its license |
 
-The overlay page (`data/web/overlay.html`), its themes and all drawings are original work of this
+The overlay page (`data/web/`), its themes and all drawings are original work of this
 project, under the same GPL-2.0-or-later license. It loads no web fonts, images or scripts from other sites.
 
 "VK", "VK Music", "Yandex Music", "Spotify", "YouTube" and "OBS" are trademarks of their owners.

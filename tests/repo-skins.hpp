@@ -20,6 +20,21 @@ inline std::string read_repo_file(const std::filesystem::path &p)
 	return ss.str();
 }
 
+// data/web/overlay.html with its parts put in (include_page_parts), before the skins.
+inline std::string read_repo_page()
+{
+	namespace fs = std::filesystem;
+	const fs::path web = fs::path(NOWPLAYING_SOURCE_DIR) / "data" / "web";
+	std::string page = read_repo_file(web / "overlay.html");
+	bool ok = nowplaying::include_page_parts(page, [&](const std::string &name, std::string &out) {
+		if (!fs::exists(web / name))
+			return false;
+		out = read_repo_file(web / name);
+		return true;
+	});
+	return ok ? page : "";
+}
+
 // The ids of the built-in skins found (all of them must load), in folder order.
 inline std::vector<std::string> load_repo_skins()
 {

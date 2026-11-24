@@ -249,6 +249,42 @@ static void replace_mark(std::string &page, const std::string &mark, const std::
 		page.replace(at, mark.size(), with);
 }
 
+static bool is_part_name(const std::string &name)
+{
+	if (name.empty() || name.size() > 32 || name[0] == '.')
+		return false;
+	for (char c : name)
+		if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-'))
+			return false;
+	auto ends = [&](const char *ext) {
+		size_t n = std::char_traits<char>::length(ext);
+		return name.size() > n && name.compare(name.size() - n, n, ext) == 0;
+	};
+	return ends(".css") || ends(".js");
+}
+
+bool include_page_parts(std::string &page, const std::function<bool(const std::string &name, std::string &out)> &read)
+{
+	const std::string open = "<!-- page:", close = " -->";
+	size_t at = 0;
+	while ((at = page.find(open, at)) != std::string::npos) {
+		size_t end = page.find(close, at + open.size());
+		if (end == std::string::npos)
+			return false;
+		std::string name = page.substr(at + open.size(), end - at - open.size());
+		std::string text;
+		if (!is_part_name(name) || !read(name, text))
+			return false;
+		bool css = name.compare(name.size() - 4, 4, ".css") == 0; // is_part_name: longer than 4
+		if (contains_nocase(text, css ? "</style" : "</script") ||
+		    text.find("<!-- page:") != std::string::npos || text.find("<!-- skin:") != std::string::npos)
+			return false;
+		page.replace(at, end + close.size() - at, text);
+		at += text.size();
+	}
+	return true;
+}
+
 std::string compose_overlay(const std::string &page, const std::vector<BuiltinSkin> &skins)
 {
 	std::string css = "<style>\n", art, ring;

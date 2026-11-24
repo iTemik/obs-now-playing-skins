@@ -11,7 +11,7 @@ stability and safety come first. The rules below keep it that way.
 - Code, comments, docs and commit messages are in English. Only the README and the install guides
   also have Russian versions (`README.ru.md`, `packaging/INSTALL*.ru.txt`): when you change one, update
   the other (or ask for help with the translation in the pull request). UI texts live in
-  `data/locale/en-US.ini` and `ru-RU.ini`; overlay card texts in the `TEXT` table of `data/web/overlay.html`.
+  `data/locale/en-US.ini` and `ru-RU.ini`; overlay card texts in the `TEXT` table of `data/web/overlay.js`.
 
 ## Project layout
 
@@ -19,7 +19,7 @@ stability and safety come first. The rules below keep it that way.
 | --- | --- |
 | `src/core/` | OBS-independent logic: player state, JSON, HTTP server, audio analysis for the visualizer, helpers. **Unit tested.** |
 | `src/*.cpp` | Glue to OBS (source, dock, settings), Qt, and Windows media sessions (`smtc.cpp`). |
-| `data/web/overlay.html` | The overlay page viewers see. **Tested with Node.** |
+| `data/web/` | The overlay page viewers see: `overlay.html` (markup), `overlay.css`, `overlay.js` (the card) and `viz.js` (the visualizer), joined into one page by the plugin. **Tested with Node.** |
 | `data/skins/<id>/` | Built-in skins, one folder each (skin.css with a header, art.html): a new folder is a new skin. See docs/SKINS.md. |
 | `tests/` | Tests: part of the plugin project (`ENABLE_TESTS`, on by default), also builds standalone without OBS/Qt. |
 | `deps/httplib/` | Vendored cpp-httplib, pinned by hash (see its README). |

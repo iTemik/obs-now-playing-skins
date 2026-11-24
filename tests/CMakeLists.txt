@@ -69,7 +69,7 @@ foreach(name json media_util overlay_url skins state http_server audio_viz perf)
 endforeach()
 set_tests_properties(perf PROPERTIES RUN_SERIAL TRUE)
 
-# Overlay page (data/web/overlay.html): Node's built-in test runner, no npm packages.
+# Overlay page (data/web/): Node's built-in test runner, no npm packages.
 find_program(NODE_EXECUTABLE node)
 if(NODE_EXECUTABLE)
   add_test(NAME overlay_page COMMAND ${NODE_EXECUTABLE} --test "${CMAKE_CURRENT_SOURCE_DIR}/web/overlay.test.mjs")

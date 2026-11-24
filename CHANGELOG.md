@@ -4,6 +4,14 @@ The plugin version lives in one place: `"version"` in `buildspec.json`
 (from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
 Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
+## 0.36.0 — 2026-11-24
+- The overlay page is split into four files in `data/web`: `overlay.html` (only the markup, 35
+  lines), `overlay.css` (card, palette, shapes, visualizer layout), `overlay.js` (reads the URL, shows
+  the track; the list of URL parameters is at its top) and `viz.js` (the visualizer). The plugin joins
+  them into one page when it loads (`include_page_parts`), as it does with the skins, so the page
+  viewers get, the server and the security policy are the same. Checked pixel by pixel against
+  0.35.0 (212 combinations).
+
 ## 0.35.0 — 2026-11-24
 - Neon and Outline are built-in skins now, `data/skins/neon/` and `data/skins/outline/`, listed as
   "Neon" and "Outline" after Retrowave (no "+" variant). Outline takes the Palette list like Classic.

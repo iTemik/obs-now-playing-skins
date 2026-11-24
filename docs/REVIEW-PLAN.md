@@ -8,7 +8,7 @@ pipeline). **P1** should be done (correctness, robustness, docs users read). **P
 (style, simplifications, polish).
 
 Size of the code under review (without vendored `deps/` and the obs-plugintemplate CMake/CI
-scripts): about 2.0k lines of C/C++ in `src/`, 1.0k lines of HTML/CSS/JS in `data/web/overlay.html`,
+scripts): about 2.0k lines of C/C++ in `src/`, 0.8k lines of HTML/CSS/JS in `data/web/`,
 about 1.5k lines of tests.
 
 ## Suggested order
@@ -69,7 +69,7 @@ Code quality (P2):
 
 ## 3. Overlay page (P0/P1)
 
-Files: `data/web/overlay.html` (card CSS + JS) and the built-in skins `data/skins/<id>/` (CSS + inline
+Files: `data/web/` (overlay.html markup, overlay.css, overlay.js, viz.js) and the built-in skins `data/skins/<id>/` (CSS + inline
 SVG), put together by `compose_overlay()`; tests in `tests/web/overlay.test.mjs` and `tests/test_skins.cpp`.
 
 Security (P0):
