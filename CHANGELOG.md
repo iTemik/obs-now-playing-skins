@@ -6,7 +6,7 @@ Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
 
 This list keeps only the changes you can see or have to act on, grouped into batches.
 
-## 0.29.0 – 0.36.9 — 2026-11-24 … 2026-11-25
+## 0.29.0 – 0.37.0 — 2026-11-24 … 2026-11-25
 - New built-in themes **Neon** and **Outline** (Outline takes the Palette list). A source that used the
   old "Own: Neon" or "Own: Outline" needs Neon or Outline picked again.
 - Palette revised: every color has its own saturated card color; Classic+ is a gradient in three
@@ -19,6 +19,9 @@ This list keeps only the changes you can see or have to act on, grouped into bat
   and the blue palette color once, and the dock to Auto with no hidden players.
 - Minimal keeps a fixed size: the card fills the source width instead of growing and shrinking with
   the track title; a long title scrolls.
+- Background image on Minimal: the image always fills the card, zoom goes up to 1000 % and the
+  left/right and top/bottom sliders move across the whole picture, so any part of a large image can
+  be shown. The "Image layout" list is hidden for Minimal.
 - Smoother, lighter visualizer.
 - Fixes: the dock shows track texts as plain text (a website could inject HTML through a title); no
   crash when the visualizer's audio source goes away; OBS no longer hangs on exit when a player stops

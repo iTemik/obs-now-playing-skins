@@ -644,8 +644,10 @@ static bool custom_colors_changed(obs_properties_t *p, obs_property_t *, obs_dat
 static bool bg_image_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 {
 	bool on = *obs_data_get_string(s, "bg_image") != '\0';
-	for (const char *name : {"bg_fit", "bg_x", "bg_y", "bg_zoom", "bg_clear"})
+	for (const char *name : {"bg_x", "bg_y", "bg_zoom", "bg_clear"})
 		obs_property_set_visible(obs_properties_get(p, name), on);
+	// one-line skins (minimal) always fill the card and pan with zoom and the offsets
+	obs_property_set_visible(obs_properties_get(p, "bg_fit"), on && source_caps(s).shape);
 	return true;
 }
 
@@ -676,6 +678,7 @@ static bool theme_changed(obs_properties_t *p, obs_property_t *, obs_data_t *s)
 	// and minimal (own skins only with "palette: yes"; hidden with own colors); minimal is one line, no shape or visualizer.
 	const SkinCaps caps = source_caps(s);
 	update_palette_visible(p, s);
+	bg_image_changed(p, nullptr, s);
 	obs_property_set_visible(obs_properties_get(p, "shape"), caps.shape);
 	obs_property_set_visible(obs_properties_get(p, "viz"), caps.viz);
 	bool viz = obs_data_get_bool(s, "viz");
@@ -805,7 +808,7 @@ static obs_properties_t *src_properties(void *data)
 	add_id_list(p, "bg_fit", "Source.BgFit", kBgFits);
 	obs_properties_add_int_slider(p, "bg_x", obs_module_text("Source.BgX"), 0, 100, 1);
 	obs_properties_add_int_slider(p, "bg_y", obs_module_text("Source.BgY"), 0, 100, 1);
-	obs_properties_add_int_slider(p, "bg_zoom", obs_module_text("Source.BgZoom"), 100, 400, 5);
+	obs_properties_add_int_slider(p, "bg_zoom", obs_module_text("Source.BgZoom"), 100, 1000, 5);
 
 	obs_properties_add_bool(p, "hide_on_pause", obs_module_text("Source.HideOnPause"));
 	obs_properties_add_bool(p, "show_progress", obs_module_text("Source.ShowProgress"));

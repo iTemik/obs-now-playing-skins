@@ -87,7 +87,7 @@ struct OverlayOptions {
 	// OBS UI language ("ru-RU", "en-US", ...): card texts are Russian for "ru*", English otherwise.
 	std::string lang;
 	int bg_x = 50, bg_y = 50;  // focus point of the image, percent
-	int bg_zoom = 100;         // percent, 100..400
+	int bg_zoom = 100;         // percent, 100..1000
 	std::string palette = "blue"; // skins with the palette only; empty: no palette (own skins)
 	// Audio visualizer: style from kVizStyles (audio-viz.hpp), empty = off. `viz_id` is the
 	// source's key in AudioRegistry; the page reads /api/audio?id=<viz_id>.

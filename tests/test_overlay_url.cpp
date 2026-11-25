@@ -146,6 +146,8 @@ TEST(background_layout)
 	u = overlay_url(o, 8765);
 	CHECK(u.find("bgfit") == std::string::npos);
 	CHECK(u.find("bgzoom") == std::string::npos);
+	o.bg_zoom = 5000;
+	CHECK(overlay_url(o, 8765).find("&bgzoom=1000") != std::string::npos);
 	o.background_id = 0; // no image: no layout params
 	CHECK(overlay_url(o, 8765).find("bgx") == std::string::npos);
 }

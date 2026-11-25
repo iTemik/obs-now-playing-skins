@@ -17,7 +17,7 @@
 //   ?bgimg=1&bgv=2   - background image served by the plugin at /background?id=1
 //   ?bgfit=cover     - image layout: cover (fill and crop) | contain | fill | tile
 //   ?bgx=50&bgy=50   - image offset, 0..100: 50 centered, 0 = left/up by half a card, 100 = right/down
-//   ?bgzoom=150      - image zoom, 100..400 %
+//   ?bgzoom=150      - image zoom, 100..1000 %; one-line skins: offsets pan the whole image
 //   ?palette=red     - color of a skin with the palette (classic, minimal, outline): red | orange | gold |
 //                      lightyellow | green | mint | teal | blue | purple | pink | silver | gray | dark
 //   ?service=0       - do not show the service name (Spotify / Yandex Music)
@@ -65,11 +65,35 @@ if (/^[0-9]{1,9}$/.test(bgId) && /^[0-9]{1,9}$/.test(bgVer)) {
   document.getElementById('bgimg').style.setProperty('background-image',
     'url("/background?id=' + bgId + '&v=' + bgVer + '")');
   body.classList.add('has-bgimg');
-  root.dataset.bgfit = ['contain', 'fill', 'tile'].includes(q.get('bgfit')) ? q.get('bgfit') : 'cover';
-  const pct = (name, lo, hi) => { const v = q.get(name); return /^[0-9]{1,3}$/.test(v || '') && +v >= lo && +v <= hi ? +v : null; };
-  if (pct('bgx', 0, 100) !== null) root.style.setProperty('--bgx', pct('bgx', 0, 100) + '%');
-  if (pct('bgy', 0, 100) !== null) root.style.setProperty('--bgy', pct('bgy', 0, 100) + '%');
-  if (pct('bgzoom', 100, 400) !== null) root.style.setProperty('--bgzoom', String(pct('bgzoom', 100, 400) / 100));
+  const pct = (name, lo, hi) => { const v = q.get(name); return /^[0-9]{1,4}$/.test(v || '') && +v >= lo && +v <= hi ? +v : null; };
+  if (q.get('line') === '1') {
+    // One-line skins (minimal) are a thin strip: the image always fills the card, zoom picks how
+    // much of it shows and the offsets pan across the whole image (0 = left/top edge, 100 = right/bottom).
+    panImage(document.getElementById('bgimg'), '/background?id=' + bgId + '&v=' + bgVer,
+      pct('bgx', 0, 100) ?? 50, pct('bgy', 0, 100) ?? 50, (pct('bgzoom', 100, 1000) ?? 100) / 100);
+  } else {
+    root.dataset.bgfit = ['contain', 'fill', 'tile'].includes(q.get('bgfit')) ? q.get('bgfit') : 'cover';
+    if (pct('bgx', 0, 100) !== null) root.style.setProperty('--bgx', pct('bgx', 0, 100) + '%');
+    if (pct('bgy', 0, 100) !== null) root.style.setProperty('--bgy', pct('bgy', 0, 100) + '%');
+    if (pct('bgzoom', 100, 1000) !== null) root.style.setProperty('--bgzoom', String(pct('bgzoom', 100, 1000) / 100));
+  }
+}
+
+// Lays the image out in pixels: scaled to cover the box, times zoom, with the spare part split by
+// x/y percent, so any part of a large picture can be brought into view.
+function panImage(el, url, x, y, zoom) {
+  const img = new Image();
+  const layout = () => {
+    const box = el.parentElement, w = box.clientWidth, h = box.clientHeight;
+    if (!img.naturalWidth || !w || !h) return;
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
+    const dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+    el.style.backgroundSize = dw + 'px ' + dh + 'px';
+    el.style.backgroundPosition = (w - dw) * x / 100 + 'px ' + (h - dh) * y / 100 + 'px';
+  };
+  el.classList.add('pan');
+  img.onload = () => { layout(); new ResizeObserver(layout).observe(el.parentElement); };
+  img.src = url;
 }
 // Color from the palette, for the skins that use it (own colors, when on, still win). The plugin
 // sends it only for skins with "palette: yes" in their header (classic, minimal).

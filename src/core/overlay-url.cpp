@@ -143,7 +143,7 @@ std::string overlay_url(const OverlayOptions &o, int port)
 			url += "&bgfit=" + fit;
 		url += "&bgx=" + std::to_string(std::clamp(o.bg_x, 0, 100));
 		url += "&bgy=" + std::to_string(std::clamp(o.bg_y, 0, 100));
-		int zoom = std::clamp(o.bg_zoom, 100, 400);
+		int zoom = std::clamp(o.bg_zoom, 100, 1000);
 		if (zoom != 100)
 			url += "&bgzoom=" + std::to_string(zoom);
 	}
