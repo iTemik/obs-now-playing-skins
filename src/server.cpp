@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem Kleshchev
+// Copyright (C) 2026 obs-now-playing-skins contributors
 // Starts the local read-only HTTP server (src/core/http-server.cpp) on 127.0.0.1:8765.
 #include "core/http-server.hpp"
 #include "core/skins.hpp"

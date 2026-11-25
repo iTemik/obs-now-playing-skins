@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem Kleshchev
+// Copyright (C) 2026 obs-now-playing-skins contributors
 #pragma once
 
 #include <cstdint>

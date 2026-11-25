@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem Kleshchev.
+// SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 obs-now-playing-skins contributors.
 // The overlay card: reads the URL, polls /api/state and shows the track. data/web/overlay.html puts
 // this file and viz.js into one function (its page:overlay.js and page:viz.js marks) and calls start().
 //

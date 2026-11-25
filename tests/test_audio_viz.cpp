@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem Kleshchev
+// Copyright (C) 2026 obs-now-playing-skins contributors
 // Audio visualizer analysis (src/core/audio-viz.cpp) and its /api/audio event stream.
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN

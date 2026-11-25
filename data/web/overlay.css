@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 Artem Kleshchev
+/* SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 obs-now-playing-skins contributors
    Styles of the overlay card. data/web/overlay.html puts this file in at its page:overlay.css mark. */
 
 /* The skins are not in this file: the plugin reads every built-in skin folder (data/skins/<name>/:

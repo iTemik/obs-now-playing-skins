@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 Artem Kleshchev
+// Copyright (C) 2026 obs-now-playing-skins contributors
 // "Music: now playing" source (type id "now_playing_widget"). Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
 #include "core/audio-viz.hpp"
