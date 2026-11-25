@@ -207,7 +207,7 @@ TEST(palette_and_minimal_skin)
 	CHECK(!parse_theme("minimal+").detailed);
 	CHECK_EQ(parse_theme("minimal+").skin, std::string("minimal"));
 	const BuiltinSkin *m = find_builtin_skin(*builtin_skins(), "minimal");
-	CHECK(m && m->one_line && m->size.width == 312 && m->size.height == 42);
+	CHECK(m && m->one_line && m->size.width == 320 && m->size.height == 42);
 	CHECK(overlay_url(OverlayOptions{}, 1).find("line=") == std::string::npos);
 }
 

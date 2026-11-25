@@ -17,8 +17,9 @@ This list keeps only the changes you can see or have to act on, grouped into bat
 - Clearer names: the dock's "Source" list is **Player**, the "Color" list is **Palette**
   (docs/GLOSSARY.md). **Saved settings were renamed**: existing sources fall back to the Classic theme
   and the blue palette color once, and the dock to Auto with no hidden players.
-- Minimal keeps a fixed size: the card fills the source width instead of growing and shrinking with
-  the track title; a long title scrolls.
+- Minimal keeps a fixed size, 70 % of the rectangle (308 px card, 320x42 source), instead of
+  growing and shrinking with the track title; a long title scrolls. A source switched to Minimal
+  gets the new size.
 - Background image with "Fill (crop the edges)", on every shape: zoom goes up to 1000 % and the
   left/right and top/bottom sliders move across the whole picture, so any part of a large image can
   be shown. Minimal always uses Fill, its "Image layout" list is hidden.

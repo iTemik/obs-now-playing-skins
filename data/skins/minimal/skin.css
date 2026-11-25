@@ -4,18 +4,18 @@
    shapes: no
    visualizer: no
    one-line: yes
-   size: 312x42
+   size: 320x42
 
    SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 obs-now-playing-skins contributors
    Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
 
-/* Minimal: one line "Artist - Title" (scrolls when too long), the card fills the source width and keeps
-     its size whatever the text length, a bit taller than the text, progress as a
+/* Minimal: one line "Artist - Title" (scrolls when too long), a fixed 308 px wide card (70 % of the
+     rectangle's 440 px) whatever the text length, a bit taller than the text, progress as a
      thin line along the bottom edge (?progress=0 hides it); no cover, label, card animation or detailed variant; colors from
      the classic palette (?palette=). */
 [data-skin="minimal"] { --radius: 7px; }
 [data-skin="minimal"] body { padding: 6px; }
-[data-skin="minimal"] .card { width: calc(100vw - 12px); max-width: none; overflow: hidden;
+[data-skin="minimal"] .card { width: 308px; max-width: calc(100vw - 12px); overflow: hidden;
     padding: 5px 11px 7px; box-shadow: none; transition: none; transform: none; }
 [data-skin="minimal"] .cover, [data-skin="minimal"] .label, [data-skin="minimal"] .artist,
   [data-skin="minimal"] .art, [data-skin="minimal"] .ring, [data-skin="minimal"] .viz { display: none !important; }
