@@ -19,9 +19,9 @@ This list keeps only the changes you can see or have to act on, grouped into bat
   and the blue palette color once, and the dock to Auto with no hidden players.
 - Minimal keeps a fixed size: the card fills the source width instead of growing and shrinking with
   the track title; a long title scrolls.
-- Background image on Minimal: the image always fills the card, zoom goes up to 1000 % and the
+- Background image with "Fill (crop the edges)", on every shape: zoom goes up to 1000 % and the
   left/right and top/bottom sliders move across the whole picture, so any part of a large image can
-  be shown. The "Image layout" list is hidden for Minimal.
+  be shown. Minimal always uses Fill, its "Image layout" list is hidden.
 - Smoother, lighter visualizer.
 - Fixes: the dock shows track texts as plain text (a website could inject HTML through a title); no
   crash when the visualizer's audio source goes away; OBS no longer hangs on exit when a player stops

@@ -37,7 +37,7 @@ Now Playing - Widget (`obs-now-playing-skins`). Windows, OBS 30 and newer.
 ### Background image
 
 - PNG, JPEG, GIF, WebP or BMP up to 10 MB; remove button.
-- Layout: fill (crop), fit, stretch, tile; horizontal and vertical focus; zoom 100–1000 %. Minimal always fills the card; zoom and the offsets pick any part of a large picture.
+- Layout: fill (crop), fit, stretch, tile; horizontal and vertical focus; zoom 100–1000 %. With fill (always on Minimal) zoom and the offsets pick any part of a large picture.
 
 ### Audio visualizer
 

@@ -69,9 +69,15 @@ async function run(query, state, { status = 200 } = {}) {
   els.meta.insertBefore = (child) => moved.push(['meta', child]);
   els.ring.appendChild = (child) => moved.push(['ring', child]);
   const sources = [];
+  els.bgimg.parentElement = { clientWidth: 300, clientHeight: 30 }; // the card box behind the image
   const root = el();
   const body = el();
   const fetches = [];
+  // a 2000x1000 picture that loads at once
+  const Image = function () {
+    Object.defineProperty(this, 'src', { set: (v) => { this.url = v; this.naturalWidth = 2000; this.naturalHeight = 1000; this.onload(); } });
+  };
+  const ResizeObserver = function () { this.observe = () => {}; };
   let resolveDone;
   const done = new Promise((r) => (resolveDone = r));
   const ctx = {
@@ -88,6 +94,8 @@ async function run(query, state, { status = 200 } = {}) {
     EventSource: function (url) { sources.push(url); this.close = () => {}; },
     isFinite,
     Math,
+    Image,
+    ResizeObserver,
   };
   vm.createContext(ctx);
   vm.runInContext(script, ctx);
@@ -379,6 +387,19 @@ test('custom colors are validated', async () => {
   assert.equal(r.body.props['--custom-bg'], undefined);
   assert.equal(r.body.props['--fg'], undefined);
   assert.ok(!r.body.classList.contains('custom'));
+});
+
+test('fill layout pans across the whole picture', async () => {
+  // 2000x1000 on a 300x30 card: cover scale 0.15, zoom 2 -> 600x300, so 300 px and 270 px to pan
+  let r = await run('?bgimg=1&bgv=1&bgx=0&bgy=100&bgzoom=200', track());
+  assert.equal(r.els.bgimg.style.backgroundSize, '600px 300px');
+  assert.equal(r.els.bgimg.style.backgroundPosition, '0px -270px');
+  assert.ok(r.els.bgimg.classList.contains('pan'));
+  r = await run('?bgimg=1&bgv=1&bgx=100&bgy=50&line=1&bgfit=contain', track()); // one-line skins always fill
+  assert.equal(r.els.bgimg.style.backgroundSize, '300px 150px');
+  assert.equal(r.els.bgimg.style.backgroundPosition, '0px -60px');
+  r = await run('?bgimg=1&bgv=1&bgfit=tile', track()); // other layouts keep the CSS layout
+  assert.ok(!r.els.bgimg.classList.contains('pan'));
 });
 
 test('background image only from the plugin, by numeric id', async () => {
