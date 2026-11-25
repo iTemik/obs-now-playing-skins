@@ -37,7 +37,7 @@
 
 ## Установка
 
-Скачайте архив на странице [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) и
+Скачайте архив на странице [Releases](https://github.com/<TBD>/obs-now-playing-skins/releases) и
 распакуйте его:
 
 | Архив | OBS | Куда распаковать |

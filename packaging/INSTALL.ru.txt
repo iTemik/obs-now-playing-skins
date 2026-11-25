@@ -105,4 +105,4 @@ Spotify и любые сайты) и приложения Spotify и Яндек�
 в том числе на платных и коммерческих стримах, без ограничений. Если распространяете изменённую
 версию, откройте и её исходный код.
 Тексты лицензий: LICENSE.txt и THIRD-PARTY-NOTICES.md в папке data плагина.
-Исходный код: https://github.com/iTemik/obs-now-playing-skins
+Исходный код: https://github.com/<TBD>/obs-now-playing-skins

@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report privately through GitHub:
-**Security → Report a vulnerability** (https://github.com/iTemik/obs-now-playing-skins/security/advisories/new).
+**Security → Report a vulnerability** (https://github.com/<TBD>/obs-now-playing-skins/security/advisories/new).
 
 Include the plugin version, what an attacker can do, and steps to reproduce.
 You should get a reply within 7 days. Fixes for confirmed issues are released as a new
@@ -59,7 +59,7 @@ Release builds are made only by GitHub Actions from a version tag. Each release 
 `SHA256SUMS.txt` and a signed build provenance attestation:
 
 ```
-gh attestation verify obs-now-playing-skins-<version>-windows-x64.zip   # or …-windows-x64-legacy.zip --repo iTemik/obs-now-playing-skins
+gh attestation verify obs-now-playing-skins-<version>-windows-x64.zip   # or …-windows-x64-legacy.zip --repo <TBD>/obs-now-playing-skins
 ```
 
 (`certutil -hashfile <file> SHA256` on Windows prints the hash to compare with `SHA256SUMS.txt`.)

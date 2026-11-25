@@ -105,4 +105,4 @@ LICENSE
 Free software under GPL-2.0-or-later: free to use for anyone, including on paid and commercial
 streams, with no limits. If you share a changed version, share its source code too.
 License texts: LICENSE.txt and THIRD-PARTY-NOTICES.md in the plugin's data folder.
-Source code: https://github.com/iTemik/obs-now-playing-skins
+Source code: https://github.com/<TBD>/obs-now-playing-skins

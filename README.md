@@ -35,7 +35,7 @@ Full list: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Install
 
-Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and
+Download an archive from [Releases](https://github.com/<TBD>/obs-now-playing-skins/releases) and
 unpack it:
 
 | Archive | OBS | Unpack into |
