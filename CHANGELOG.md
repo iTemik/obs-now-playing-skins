@@ -6,7 +6,7 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 
 ## Unreleased
 
-## 0.29.0 – 0.37.0 — 2026-11-24 … 2026-11-25
+## 0.29.0 – 0.37.0 — 2026-11-25
 - New built-in themes **Neon** and **Outline** (Outline takes the Palette list). A source that used the
   old "Own: Neon" or "Own: Outline" needs Neon or Outline picked again.
 - Palette revised: every color has its own saturated card color; Classic+ is a gradient in three
@@ -32,7 +32,7 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 - macOS builds are dropped until someone asks for them (the plugin reads Windows media controls, so
   a Mac build showed nothing).
 
-## 0.21.0 – 0.28.1 — 2026-11-21 … 2026-11-24
+## 0.21.0 – 0.28.1 — 2026-11-24
 - **Audio visualizer**: spectrum bars, waveform line, fire waves, mirrored bars and LED matrix. It
   follows the shape (beside the text, a strip in the square, rays around the cover in the circle) and
   listens to Desktop audio or any OBS source with sound ("Visualizer listens to").
@@ -51,7 +51,7 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 - Music dock: "Hide…" keeps chosen apps (for example a browser with YouTube) out of "Auto".
 - License GPL-2.0-or-later; the archives include the license and third-party notices.
 
-## 0.8.0 – 0.18.0 — 2026-11-17 … 2026-11-18
+## 0.8.0 – 0.18.0 — 2026-11-18
 - Themes in the source properties: Classic, Vikings, Forest, Elven, Glass, Corporate, Police,
   Retrowave, each with a detailed "+" variant. All drawn in code, no external images or fonts.
 - Shape: rectangle, square or circle; the source size is set when you pick one.
@@ -70,6 +70,6 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
   server is read-only and accepts only local requests.
 - The plugin reconnects by itself when Windows media sessions come back.
 
-## 0.1.0 – 0.4.0 — 2026-11-15 … 2026-11-17
+## 0.1.0 – 0.4.0 — 2026-11-17
 - First versions: VK Music, Yandex Music and Spotify in the browser through a userscript, the
   "now playing" source, the Music dock and the install archive.
