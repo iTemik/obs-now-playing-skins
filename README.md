@@ -5,6 +5,22 @@
 Shows your viewers the cover, artist and title of the track that is playing, and gives you a "Music"
 dock in OBS: player picker and ⏮ ⏯ ⏭.
 
+**The main goal is an easy start.** Unpack one archive, restart OBS, add one source, and the card
+already looks good. No browser extension, no extra apps, no accounts or tokens. Themes and settings
+are there if you want them, but when easy setup and one more feature pull in different directions,
+easy setup wins.
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/classic-en.gif" width="480" alt="Classic+ · rectangle · visualizer"><br><sub>Classic+ · rectangle · visualizer</sub></td>
+<td align="center"><img src="docs/media/vikings-en.gif" width="300" alt="Vikings+ · square · visualizer"><br><sub>Vikings+ · square · visualizer</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/neon-en.gif" width="300" alt="Neon · circle · visualizer"><br><sub>Neon · circle · visualizer</sub></td>
+<td align="center"><img src="docs/media/minimal.gif" width="400" alt="Minimal · one line"><br><sub>Minimal · one line</sub></td>
+</tr>
+</table>
+
 The track comes from Windows media controls: browsers (Chrome, Edge, Firefox: VK Music, Yandex Music,
 Spotify in any tab) and the Spotify and Yandex Music apps publish music there. Nothing needs to be
 installed in the browser.
@@ -37,6 +53,8 @@ Full list: [docs/FEATURES.md](docs/FEATURES.md).
 
 Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and
 unpack it:
+
+<img src="docs/media/install-en.gif" width="720" alt="Install: unpack the archive into the OBS plugins folder, restart OBS, add the source">
 
 | Archive | OBS | Unpack into |
 |---|---|---|
