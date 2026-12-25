@@ -4,12 +4,12 @@ One name per thing, in the UI, the docs and the code. Use these words when addin
 
 | Term (UI / docs) | Meaning | Code | Stored as |
 | --- | --- | --- | --- |
-| **Plugin** "Now Playing - Widget" | The OBS module (`obs-now-playing-skins`). | `nowplaying` namespace | — |
+| **Plugin** "Now Playing Skins" | The project and its OBS module (`obs-now-playing-skins`). OBS lists it in the Plugin Manager as "Now Playing Widget", like the source. | `nowplaying` namespace | — |
 | **Player** | One app in Windows media controls (a browser, Spotify, Yandex Music). Not a browser tab: a browser shows Windows only one tab. | `State::players()`, id `sys:<AppUserModelId>` | — |
 | **Player choice** ("Player" in the dock) | "Auto" or one pinned player. | `State::player_choice()`, `set_player_choice()` | `settings.json` → `player` (`auto` or a player id) |
 | **Hidden players** ("Hide…" in the dock) | Players that Auto never picks. | `State::hidden()`, `is_hidden()`, `set_hidden()` | `settings.json` → `hidden_players` |
 | **Dock** "Music" | The streamer's panel: player choice, track, ⏮ ⏯ ⏭. | `src/dock.cpp` | — |
-| **Source** "Music: now playing" | The OBS source viewers see; it wraps a private Browser Source. | `OverlaySource`, `source_id` (numeric, per source) | OBS scene collection |
+| **Source** "Now Playing Widget" | The OBS source viewers see; it wraps a private Browser Source. | `OverlaySource`, `source_id` (numeric, per source) | OBS scene collection |
 | **Overlay** | The page the source shows, `http://127.0.0.1:8765/overlay`: `data/web/overlay.html` with its parts (overlay.css, overlay.js, viz.js) and the built-in skins put in. | `data/web/`, `include_page_parts()`, `compose_overlay()`, `overlay_url()` | — |
 | **Card** | The visible box on the overlay (cover, text, progress). | `.card` | — |
 | **Theme** | What the "Theme" list picks: a skin plus "detailed" or not, or an own skin. | `struct Theme`, `parse_theme()`, `theme_id()` | source setting `theme`: `nord`, `nord+`, `own:Neon` |

@@ -1,4 +1,4 @@
-# Now Playing - Widget — плагин OBS (VK Музыка, Яндекс Музыка, Spotify и другие)
+# Now Playing Skins — плагин OBS (VK Музыка, Яндекс Музыка, Spotify и другие)
 
 [English](README.md) | **Русский**
 
@@ -24,7 +24,7 @@
 браузер / Spotify / Яндекс Музыка ──► медиаэлементы Windows ──► плагин в OBS
                     ▲                                              │
                     └──────────── ⏮ ⏯ ⏭ ◄── док-панель «Музыка» ◄───┤ (видите только вы)
-                                                                   └──► источник «Музыка: сейчас играет» (видят зрители)
+                                                                   └──► источник «Now Playing Widget» (видят зрители)
 ```
 
 ## Внимание тут навайбкожено, не заляпайтесь!
@@ -58,9 +58,9 @@
 
 <img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
 
-Затем добавьте его (**Музыка: сейчас играет**) в сцену как источник:
+Затем добавьте его (**Now Playing Widget**) в сцену как источник:
 
-<img src="docs/media/add-source.gif" alt="Добавление источника «Музыка: сейчас играет» в OBS: «Добавить источник», затем OK в свойствах">
+<img src="docs/media/add-source.gif" alt="Добавление источника «Now Playing Widget» в OBS: «Добавить источник», затем OK в свойствах">
 
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).

@@ -1,6 +1,6 @@
 # Features
 
-Now Playing - Widget (`obs-now-playing-skins`). Windows, OBS 30 and newer.
+Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widget**. Windows, OBS 30 and newer.
 
 ## Where the track comes from
 
@@ -13,7 +13,7 @@ Now Playing - Widget (`obs-now-playing-skins`). Windows, OBS 30 and newer.
   Spotify, Yandex Music, Yandex Browser...); service name shown for Spotify and Yandex Music.
 - Reconnects automatically if the Windows media service fails (for example after an Explorer restart).
 
-## "Music: now playing" source (viewers see it)
+## "Now Playing Widget" source (viewers see it)
 
 - Card with cover, artist, title, service label and progress; long text scrolls (marquee).
 - Options: hide when paused, show progress bar, demo card for positioning.

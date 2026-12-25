@@ -5,6 +5,9 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 [CONTRIBUTING.md](CONTRIBUTING.md#version-and-changelog).
 
 ## Unreleased
+- One name in OBS: the plugin (was "Now Playing - Widget") and its source (was "Music: now playing")
+  are both called **Now Playing Widget**, in every OBS language. The project itself is
+  **Now Playing Skins**. Sources already in your scenes keep working and keep their names.
 
 ## 0.37.0 — 2026-11-25
 - New built-in themes **Neon** and **Outline** (Outline takes the Palette list). A source that used the
