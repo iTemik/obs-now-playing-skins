@@ -88,7 +88,7 @@ in `deps/httplib` (version and SHA-256 in its README).
 The version is `"version"` in `buildspec.json`. CMake puts it into `PLUGIN_VERSION` (the OBS log), the DLL
 properties and the archive names.
 
-- **After a merge** GitHub Actions raises PATCH and commits it to `main` ("Version 0.37.3"). Only changes to
+- **After a merge** GitHub Actions raises PATCH and commits it to `main`. Only changes to
   the plugin count (`src/`, `data/`, `cmake/`, `deps/`, `packaging/`, the CMake files, `buildspec.json`);
   docs, tests and CI keep the version. Pull requests merged at almost the same time can share one version.
 - **To force a version** (a new MINOR or MAJOR, for example), change it in your pull request:
