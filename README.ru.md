@@ -12,11 +12,11 @@
 
 <table>
 <tr>
-<td align="center"><img src="docs/media/classic-ru.gif" width="480" alt="«Классика+» · прямоугольник · визуализатор"><br><sub>«Классика+» · прямоугольник · визуализатор</sub></td>
-<td align="center"><img src="docs/media/vikings-ru.gif" width="300" alt="«Викинги+» · квадрат · визуализатор"><br><sub>«Викинги+» · квадрат · визуализатор</sub></td>
+<td align="center"><img src="docs/media/classic.gif" width="480" alt="«Классика+» · прямоугольник · визуализатор"><br><sub>«Классика+» · прямоугольник · визуализатор</sub></td>
+<td align="center"><img src="docs/media/vikings.gif" width="300" alt="«Викинги+» · квадрат · визуализатор"><br><sub>«Викинги+» · квадрат · визуализатор</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/neon-ru.gif" width="300" alt="«Неон» · круг · визуализатор"><br><sub>«Неон» · круг · визуализатор</sub></td>
+<td align="center"><img src="docs/media/neon.gif" width="300" alt="«Неон» · круг · визуализатор"><br><sub>«Неон» · круг · визуализатор</sub></td>
 <td align="center"><img src="docs/media/minimal.gif" width="400" alt="«Минимал» · одна строка"><br><sub>«Минимал» · одна строка</sub></td>
 </tr>
 </table>

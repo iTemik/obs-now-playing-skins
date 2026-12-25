@@ -12,11 +12,11 @@ easy setup wins.
 
 <table>
 <tr>
-<td align="center"><img src="docs/media/classic-en.gif" width="480" alt="Classic+ · rectangle · visualizer"><br><sub>Classic+ · rectangle · visualizer</sub></td>
-<td align="center"><img src="docs/media/vikings-en.gif" width="300" alt="Vikings+ · square · visualizer"><br><sub>Vikings+ · square · visualizer</sub></td>
+<td align="center"><img src="docs/media/classic.gif" width="480" alt="Classic+ · rectangle · visualizer"><br><sub>Classic+ · rectangle · visualizer</sub></td>
+<td align="center"><img src="docs/media/vikings.gif" width="300" alt="Vikings+ · square · visualizer"><br><sub>Vikings+ · square · visualizer</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/neon-en.gif" width="300" alt="Neon · circle · visualizer"><br><sub>Neon · circle · visualizer</sub></td>
+<td align="center"><img src="docs/media/neon.gif" width="300" alt="Neon · circle · visualizer"><br><sub>Neon · circle · visualizer</sub></td>
 <td align="center"><img src="docs/media/minimal.gif" width="400" alt="Minimal · one line"><br><sub>Minimal · one line</sub></td>
 </tr>
 </table>
