@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// "Music: now playing" source (type id "now_playing_widget"). Wraps a private browser source that shows
+// "Now Playing Widget" source (type id "now_playing_widget"). Wraps a private browser source that shows
 // http://127.0.0.1:8765/overlay with options taken from the source properties.
 #include "core/audio-viz.hpp"
 #include "core/overlay-url.hpp"

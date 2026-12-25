@@ -1,5 +1,5 @@
-﻿Now Playing - Widget - OBS plugin
-=================================
+﻿Now Playing Skins - OBS plugin
+==============================
 По-русски: obs-now-playing-skins-INSTALL-ru.txt
 
 Shows viewers the cover, artist and title of the track that is playing.
@@ -40,7 +40,7 @@ Then start OBS.
 
 SETUP
 -----
-1. Sources → "+" → "Music: now playing". Put the source above your game capture.
+1. Sources → "+" → "Now Playing Widget". Put the source above your game capture.
 2. Docks → Music: the control panel (only you see it).
 3. Start music in a browser or in the Spotify / Yandex Music app.
 4. Appearance: double-click the source. Theme (classic, minimal, vikings, forest, elven, glass,

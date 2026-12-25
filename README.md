@@ -1,4 +1,4 @@
-# Now Playing - Widget: OBS plugin (VK Music, Yandex Music, Spotify and more)
+# Now Playing Skins: OBS plugin (VK Music, Yandex Music, Spotify and more)
 
 **English** | [Русский](README.ru.md)
 
@@ -24,7 +24,7 @@ installed in the browser.
 browser / Spotify / Yandex Music ──► Windows media controls ──► plugin in OBS
                     ▲                                              │
                     └──────────── ⏮ ⏯ ⏭ ◄──── "Music" dock ◄──────┤ (only you see it)
-                                                                   └──► "Music: now playing" source (viewers see it)
+                                                                   └──► "Now Playing Widget" source (viewers see it)
 ```
 
 ## Heads-up: this is vibe-coded
@@ -56,9 +56,9 @@ unpack it:
 
 <img src="docs/media/install.gif" alt="Copying the obs-now-playing-skins folder from the archive into C:\ProgramData\obs-studio\plugins">
 
-Then add it (**Music: now playing**) to your scene as a source:
+Then add it (**Now Playing Widget**) to your scene as a source:
 
-<img src="docs/media/add-source.gif" alt="Adding the Music: now playing source in OBS: Add Source, then OK in its properties">
+<img src="docs/media/add-source.gif" alt="Adding the Now Playing Widget source in OBS: Add Source, then OK in its properties">
 
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).
