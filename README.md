@@ -10,7 +10,7 @@ already looks good. No browser extension, no extra apps, no accounts or tokens. 
 are there if you want them, but when easy setup and one more feature pull in different directions,
 easy setup wins.
 
-A few examples out of many: 11 themes, 3 shapes, 5 visualizer styles and your own colors.
+A few examples out of many: themes, shapes, visualizer styles and your own colors.
 
 <p>
 <img src="docs/media/classic.gif" width="300" alt="Classic+ · rectangle · visualizer"><br>
