@@ -49,7 +49,10 @@ if(MSVC)
 else()
   target_compile_options(nowplaying_core PUBLIC -Wall -Wextra -Werror)
   if(NOWPLAYING_SANITIZE)
-    target_compile_options(nowplaying_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    target_compile_options(
+      nowplaying_core
+      PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+    )
     target_link_options(nowplaying_core PUBLIC -fsanitize=address,undefined)
   endif()
 endif()
@@ -62,7 +65,17 @@ target_compile_definitions(
 )
 
 # alloc-count.cpp counts heap blocks in each test program, so every test also checks for leaks.
-foreach(name json media_util overlay_url skins state http_server audio_viz perf)
+foreach(
+  name
+  json
+  media_util
+  overlay_url
+  skins
+  state
+  http_server
+  audio_viz
+  perf
+)
   add_executable(test_${name} test_${name}.cpp alloc-count.cpp)
   target_link_libraries(test_${name} PRIVATE nowplaying_core)
   add_test(NAME ${name} COMMAND test_${name})
