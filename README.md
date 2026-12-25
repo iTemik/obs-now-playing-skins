@@ -5,10 +5,7 @@
 Shows your viewers the cover, artist and title of the track that is playing, and gives you a "Music"
 dock in OBS: player picker and ⏮ ⏯ ⏭.
 
-**The main goal is an easy start.** Unpack one archive, restart OBS, add one source, and the card
-already looks good. No browser extension, no extra apps, no accounts or tokens. Themes and settings
-are there if you want them, but when easy setup and one more feature pull in different directions,
-easy setup wins.
+**Main goal: simple installation.** Unpack the archive and add a source in OBS.
 
 A few examples out of many: themes, shapes, visualizer styles and your own colors.
 
