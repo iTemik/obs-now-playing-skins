@@ -60,7 +60,7 @@
 
 Затем добавьте его (**Музыка: сейчас играет**) в сцену как источник:
 
-<img src="docs/media/add-source.gif" alt="Добавление источника «Music: now playing» в OBS: «Добавить источник», затем OK в свойствах">
+<img src="docs/media/add-source.gif" alt="Добавление источника «Музыка: сейчас играет» в OBS: «Добавить источник», затем OK в свойствах">
 
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).
