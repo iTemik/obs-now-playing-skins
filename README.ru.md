@@ -10,16 +10,14 @@
 Темы и настройки есть, если хочется, но когда простая установка спорит с ещё одной функцией,
 побеждает простая установка.
 
-<table>
-<tr>
-<td align="center"><img src="docs/media/classic.gif" width="480" alt="«Классика+» · прямоугольник · визуализатор"><br><sub>«Классика+» · прямоугольник · визуализатор</sub></td>
-<td align="center"><img src="docs/media/vikings.gif" width="300" alt="«Викинги+» · квадрат · визуализатор"><br><sub>«Викинги+» · квадрат · визуализатор</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/neon.gif" width="300" alt="«Неон» · круг · визуализатор"><br><sub>«Неон» · круг · визуализатор</sub></td>
-<td align="center"><img src="docs/media/minimal.gif" width="400" alt="«Минимал» · одна строка"><br><sub>«Минимал» · одна строка</sub></td>
-</tr>
-</table>
+- «Классика+» · прямоугольник · визуализатор<br>
+  <img src="docs/media/classic.gif" width="480" alt="«Классика+» · прямоугольник · визуализатор">
+- «Викинги+» · квадрат · визуализатор<br>
+  <img src="docs/media/vikings.gif" width="300" alt="«Викинги+» · квадрат · визуализатор">
+- «Неон» · круг · визуализатор<br>
+  <img src="docs/media/neon.gif" width="300" alt="«Неон» · круг · визуализатор">
+- «Минимал» · одна строка<br>
+  <img src="docs/media/minimal.gif" width="400" alt="«Минимал» · одна строка">
 
 Трек берётся из медиаэлементов Windows: туда публикуют музыку браузеры (Chrome, Edge, Firefox — VK
 Музыка, Яндекс Музыка, Spotify в любой вкладке) и приложения Spotify и Яндекс Музыка. В браузер

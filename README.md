@@ -10,16 +10,14 @@ already looks good. No browser extension, no extra apps, no accounts or tokens. 
 are there if you want them, but when easy setup and one more feature pull in different directions,
 easy setup wins.
 
-<table>
-<tr>
-<td align="center"><img src="docs/media/classic.gif" width="480" alt="Classic+ · rectangle · visualizer"><br><sub>Classic+ · rectangle · visualizer</sub></td>
-<td align="center"><img src="docs/media/vikings.gif" width="300" alt="Vikings+ · square · visualizer"><br><sub>Vikings+ · square · visualizer</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/media/neon.gif" width="300" alt="Neon · circle · visualizer"><br><sub>Neon · circle · visualizer</sub></td>
-<td align="center"><img src="docs/media/minimal.gif" width="400" alt="Minimal · one line"><br><sub>Minimal · one line</sub></td>
-</tr>
-</table>
+- Classic+ · rectangle · visualizer<br>
+  <img src="docs/media/classic.gif" width="480" alt="Classic+ · rectangle · visualizer">
+- Vikings+ · square · visualizer<br>
+  <img src="docs/media/vikings.gif" width="300" alt="Vikings+ · square · visualizer">
+- Neon · circle · visualizer<br>
+  <img src="docs/media/neon.gif" width="300" alt="Neon · circle · visualizer">
+- Minimal · one line<br>
+  <img src="docs/media/minimal.gif" width="400" alt="Minimal · one line">
 
 The track comes from Windows media controls: browsers (Chrome, Edge, Firefox: VK Music, Yandex Music,
 Spotify in any tab) and the Spotify and Yandex Music apps publish music there. Nothing needs to be
