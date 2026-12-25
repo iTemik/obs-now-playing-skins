@@ -56,8 +56,6 @@
 Скачайте архив на странице [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) и
 распакуйте его:
 
-<img src="docs/media/install-ru.gif" width="720" alt="Установка: распакуйте архив в папку плагинов OBS, перезапустите OBS, добавьте источник">
-
 | Архив | OBS | Куда распаковать |
 |---|---|---|
 | `obs-now-playing-skins-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` |

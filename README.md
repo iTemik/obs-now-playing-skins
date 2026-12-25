@@ -54,8 +54,6 @@ Full list: [docs/FEATURES.md](docs/FEATURES.md).
 Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and
 unpack it:
 
-<img src="docs/media/install-en.gif" width="720" alt="Install: unpack the archive into the OBS plugins folder, restart OBS, add the source">
-
 | Archive | OBS | Unpack into |
 |---|---|---|
 | `obs-now-playing-skins-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` |
