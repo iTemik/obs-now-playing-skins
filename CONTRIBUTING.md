@@ -69,8 +69,10 @@ in `deps/httplib` (version and SHA-256 in its README).
 
 ## Pull request rules
 
-1. **One topic per pull request.** Keep it small; no drive-by reformatting.
-2. **Tests:** new logic comes with tests; a bug fix comes with a test that fails without it.
+1. **One topic per pull request.** Keep it small; no drive-by reformatting. The description follows the
+   template: what was before, what is after, then only the sections that apply.
+2. **Tests and docs:** new logic comes with tests; a bug fix comes with a test that fails without it. A new
+   feature gets a short description in [docs/FEATURES.md](docs/FEATURES.md) (skins: [docs/SKINS.md](docs/SKINS.md)).
 3. **CI must be green:** formatting (clang-format 19, gersemi), tests (Linux with sanitizers and
    Windows MSVC), plugin builds, CodeQL.
 4. **Version and changelog:** leave the version alone, it goes up by itself after the merge. If users will
@@ -108,6 +110,8 @@ Explain these in the pull request description:
 
 - anything in the HTTP server: new routes, headers, CORS, binding address or port;
   **state-changing routes (POST etc.) are not accepted**: player control stays in the OBS dock;
+- saved settings, skin header keys and CSS variables that are renamed or removed: existing sources and own
+  skins depend on them;
 - anything that makes the plugin connect to the network, start processes, or read files outside
   its own data and config folders;
 - the overlay page: no `innerHTML`, `eval`, or loading scripts, styles or images from other hosts;
