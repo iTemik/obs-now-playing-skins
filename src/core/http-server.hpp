@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Local read-only HTTP server for the overlay: GET /overlay, /api/state, /api/audio, /cover, /background.
 //
-// Security model (see SECURITY.md):
+// Security model (see CONTRIBUTING.md, "Local server protections"):
 // - binds 127.0.0.1 only;
 // - no CORS headers, so other web pages cannot read the responses;
 // - requests are rejected unless Host is 127.0.0.1:<port> or localhost:<port> (DNS rebinding),

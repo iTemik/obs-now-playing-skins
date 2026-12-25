@@ -120,6 +120,23 @@ Explain these in the pull request description:
 - GitHub workflows: least-privilege `permissions:`, no `pull_request_target`, no secrets in pull
   request jobs, third-party actions pinned by commit SHA.
 
+### Local server protections
+
+Changes to the server or the overlay must keep these:
+
+- **Network:** binds `127.0.0.1` only, with an exclusive bind so another program cannot share the port.
+- **Other websites:** no CORS headers; a foreign `Origin` or cross-site `Sec-Fetch-Site` gets 403; a `Host` other
+  than `127.0.0.1:8765` or `localhost:8765` gets 421 (DNS rebinding).
+- **Requests:** GET/HEAD only, 5 s timeouts, 1 KB body limit, bounded storage.
+- **Track texts:** escaped in JSON, written with `textContent` only, strict Content-Security-Policy.
+- **Covers and background:** image type detected from the bytes, `nosniff`, `CSP: sandbox`. The server never
+  takes a file path: the background (≤ 10 MB) is served from memory under a numeric id.
+- **Own skins:** only `*.css` directly in the skins folder, names validated, ≤ 256 KB. The CSP blocks external
+  images, fonts and connections, so a shared skin cannot track viewers.
+- **Built-in skins:** files that could end the `<style>` or bring a `<script>` are refused.
+- **Audio:** `/api/audio` exists only while a source has the visualizer on, and sends spectrum bands or averaged
+  waveform points, never a recording.
+
 ## Code style
 
 - Names: one word per thing, see [docs/GLOSSARY.md](docs/GLOSSARY.md) (theme, skin, detailed, own skin, palette, player choice, hidden players).
