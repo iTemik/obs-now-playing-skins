@@ -55,7 +55,7 @@ outside its own folders, and has no telemetry.
 
 ## Verifying downloads
 
-Release builds are made only by GitHub Actions from a version tag. Each release has
+Release builds are made only by GitHub Actions, by the Release workflow from `main`. Each release has
 `SHA256SUMS.txt` and a signed build provenance attestation:
 
 ```

@@ -1,0 +1,171 @@
+name: Release
+run-name: Release ${{ inputs.version || 'the current version' }} 🛫
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, for example 0.38.0 or 1.0.0. Empty = the version in main (or the next one if it is already released)
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  # Sets the version, moves the "Unreleased" changelog entries under it and commits both to main.
+  prepare:
+    name: Set Version 🔢
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - name: Check Branch ☑️
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo '::error::Releases are made from main: choose it under "Use workflow from".'
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set Version 🔢
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          : Set Version 🔢
+          # Versions already used: tags and releases, drafts included (a draft has no tag yet).
+          releases="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          RELEASED="${releases}"$'\n'"$(git tag)"
+          export RELEASED
+          node .github/scripts/version.mjs release "${VERSION}"
+
+  tests:
+    name: Tests 🧪
+    needs: prepare
+    uses: ./.github/workflows/tests.yaml
+    with:
+      main-commit: ${{ needs.prepare.outputs.sha }}
+    permissions:
+      contents: read
+
+  build-project:
+    name: Build Project 🧱
+    needs: prepare
+    uses: ./.github/workflows/build-project.yaml
+    with:
+      main-commit: ${{ needs.prepare.outputs.sha }}
+      release: true
+    permissions:
+      contents: read
+
+  create-release:
+    name: Create Release 🛫
+    runs-on: ubuntu-24.04
+    needs: [prepare, tests, build-project]
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download Build Artifacts 📥
+        uses: actions/download-artifact@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Rename Files 🏷️
+        env:
+          COMMIT_HASH: ${{ needs.build-project.outputs.commitHash }}
+        run: |
+          : Rename Files 🏷️
+          if [[ "${RUNNER_DEBUG}" ]]; then set -x; fi
+          shopt -s extglob
+          shopt -s nullglob
+
+          root_dir="$(pwd)"
+          commit_hash="${COMMIT_HASH}"
+
+          variants=(
+            'windows-x64;zip|exe'
+            'ubuntu-24.04-x86_64;tar.xz|deb|ddeb'
+            'sources;tar.xz'
+          )
+
+          for variant_data in "${variants[@]}"; do
+            IFS=';' read -r variant suffix <<< "${variant_data}"
+
+            candidates=(*-${variant}-${commit_hash}/@(*|*-dbgsym).@(${suffix}))
+
+            for candidate in "${candidates[@]}"; do
+              mv "${candidate}" "${root_dir}"
+            done
+          done
+
+      - name: Generate Checksums 🪪
+        run: |
+          : Generate Checksums 🪪
+          if [[ "${RUNNER_DEBUG}" ]]; then set -x; fi
+          shopt -s extglob
+
+          echo "### Checksums" > ${{ github.workspace }}/CHECKSUMS.txt
+          for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.tar.xz|*.zip); do
+            echo "    ${file##*/}: $(sha256sum "${file}" | cut -d " " -f 1)" >> ${{ github.workspace }}/CHECKSUMS.txt
+          done
+
+      - name: Generate SHA256SUMS 🪪
+        run: |
+          : Generate SHA256SUMS 🪪
+          shopt -s extglob nullglob
+          cd ${{ github.workspace }}
+          sha256sum @(*.exe|*.deb|*.ddeb|*.tar.xz|*.zip) > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Write Release Notes 📝
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          : Write Release Notes 📝
+          (cd source && node .github/scripts/version.mjs notes "${VERSION}") > NOTES.md
+          printf '\n' >> NOTES.md
+          cat CHECKSUMS.txt >> NOTES.md
+
+      # Signed build provenance (SLSA): users can check that a file was built by this
+      # repository's workflow: gh attestation verify <file> --repo iTemik/obs-now-playing-skins
+      - name: Attest Build Provenance 🔏
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ${{ github.workspace }}/*.zip
+            ${{ github.workspace }}/*.exe
+            ${{ github.workspace }}/*.deb
+            ${{ github.workspace }}/*.tar.xz
+
+      - name: Create Release 🛫
+        uses: softprops/action-gh-release@9d7c94cfd0a1f3ed45544c887983e9fa900f0564
+        with:
+          draft: true
+          tag_name: ${{ needs.prepare.outputs.version }}
+          target_commitish: ${{ needs.prepare.outputs.sha }}
+          name: ${{ needs.build-project.outputs.pluginName }} ${{ needs.prepare.outputs.version }}
+          body_path: ${{ github.workspace }}/NOTES.md
+          files: |
+            ${{ github.workspace }}/SHA256SUMS.txt
+            ${{ github.workspace }}/*.exe
+            ${{ github.workspace }}/*.zip
+            ${{ github.workspace }}/*.deb
+            ${{ github.workspace }}/*.ddeb
+            ${{ github.workspace }}/*.tar.xz

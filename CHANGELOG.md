@@ -1,10 +1,10 @@
 # Changelog
 
-The plugin version lives in one place: `"version"` in `buildspec.json`
-(from there it goes into CMake, `PLUGIN_VERSION`, the OBS log and the `release/*.zip` names).
-Scheme: [SemVer](https://semver.org/), MAJOR.MINOR.PATCH.
+This list keeps only the changes you can see or have to act on, grouped by release.
+Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an entry:
+[CONTRIBUTING.md](CONTRIBUTING.md#version-and-changelog).
 
-This list keeps only the changes you can see or have to act on, grouped into batches.
+## Unreleased
 
 ## 0.29.0 – 0.37.0 — 2026-11-24 … 2026-11-25
 - New built-in themes **Neon** and **Outline** (Outline takes the Palette list). A source that used the

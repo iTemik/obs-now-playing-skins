@@ -33,15 +33,23 @@ Rules for contributors are in [CONTRIBUTING.md](../CONTRIBUTING.md), vulnerabili
 - Restrict deletions, Block force pushes.
 - Require a pull request before merging: 1 approval, *Dismiss stale approvals when new commits are pushed*,
   *Require review from Code Owners*, *Require conversation resolution*.
-- Require status checks to pass (*Require branches to be up to date*):
+- Require status checks to pass:
   `Tests 🧪 / Unit tests (ubuntu-asan) 🧪`, `Tests 🧪 / Unit tests (windows-msvc) 🧪`,
   `Check Formatting 🔍 / clang-format`, `Build Project 🧱 / Build for Windows 🪟`,
   `Analyze (c-cpp) 🔬`, `Analyze (actions) 🔬`.
 - Require signed commits: optional (signing with an SSH key is convenient).
-- Bypass: nobody, the admin included. Your own changes go through PRs too, so CI and review history are public.
+- Leave *Require branches to be up to date* off: `main` gets a version commit after each merge, so every open
+  pull request would need an update each time.
+- **Version commits:** GitHub Actions commits the version to `main` with the built-in token. That works while the
+  ruleset only restricts deletions and force pushes. Once pull requests or status checks are required, the
+  push is refused. Then: create an SSH key, add the public part as a deploy key with write access, add *Deploy
+  keys* to the bypass list, save the private part as the secret `VERSION_DEPLOY_KEY`, and pass it as `ssh-key:`
+  to `actions/checkout` in the `bump-version` job (`push.yaml`) and the `prepare` job (`release.yaml`). A push
+  with this key starts the Push workflow once more; it finds nothing to bump, so there is no loop.
+- Bypass: nobody else, the admin included. Your own changes go through PRs too, so CI and review history are public.
 
-**Rulesets for tags `*`**: Restrict creations/updates/deletions to the owner only. Releases are built
-from tags, so a tag is a release.
+**Rulesets for tags `*`**: Restrict creations/updates/deletions to the owner only. A tag marks a published
+release; it appears when you publish the draft.
 
 **Code security**
 - Private vulnerability reporting: **on** (SECURITY.md points to it).
@@ -61,16 +69,22 @@ from tags, so a tag is a release.
 
 ## Releasing
 
-1. Everything is in `main`, CI is green. The version in `buildspec.json` and the `CHANGELOG.md` entry are ready.
-2. Version tag: `git tag -s 0.7.0 -m "0.7.0" && git push origin 0.7.0` (signed tag).
-3. The `Push` workflow builds Windows and Linux and creates a **draft** release with the files,
-   `SHA256SUMS.txt` and a build provenance attestation (`gh attestation verify …`).
+The version goes up by itself after each merge ([CONTRIBUTING.md](../CONTRIBUTING.md#version-and-changelog)).
+A release is made by hand:
+
+1. Everything is in `main`, CI is green, "Unreleased" in `CHANGELOG.md` reads well.
+2. Actions → **Release** → *Run workflow*, branch `main`. Leave the version empty to release the one in `main`
+   (or the next PATCH if that one is already released), or enter a higher one, for example `0.38.0` or `1.0.0`.
+3. The workflow commits the version and moves the "Unreleased" entries under it with today's date, then builds
+   Windows and Linux and creates a **draft** release with these entries, the files, `SHA256SUMS.txt` and a build
+   provenance attestation (`gh attestation verify …`).
 4. Download the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
-   `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. If the draft has only one Windows
-   archive, fix the file pattern in `.github/workflows/push.yaml` (the `windows-x64;zip|exe` line) so both
-   are included.
+   `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. Publishing creates the tag.
+
+If the draft is no good, delete it, merge the fix and run the workflow again: the entries of the version that
+never came out move into the new one. If the build failed after the version commit, run the workflow again.
 
 **Signing the exe/dll (Authenticode).** Without it Windows SmartScreen and antivirus tools sometimes
 complain about the DLL. Free for open source: [SignPath Foundation](https://signpath.org/); paid:
 Azure Trusted Signing. It is added as a separate step in `build-project.yaml` after the Windows build.
-Keys go only into GitHub Secrets of the `release` environment, available only to the tag workflow.
+Keys go only into GitHub Secrets of the `release` environment, available only to the Release workflow.
