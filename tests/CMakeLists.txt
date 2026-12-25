@@ -73,4 +73,6 @@ set_tests_properties(perf PROPERTIES RUN_SERIAL TRUE)
 find_program(NODE_EXECUTABLE node)
 if(NODE_EXECUTABLE)
   add_test(NAME overlay_page COMMAND ${NODE_EXECUTABLE} --test "${CMAKE_CURRENT_SOURCE_DIR}/web/overlay.test.mjs")
+  # .github/scripts/version.mjs: version numbers and the changelog
+  add_test(NAME version_script COMMAND ${NODE_EXECUTABLE} --test "${CMAKE_CURRENT_SOURCE_DIR}/version.test.mjs")
 endif()

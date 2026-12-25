@@ -1,6 +1,11 @@
 name: Tests
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: Commit to check out (empty = the commit of the event)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -20,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Verify vendored dependencies 🔒

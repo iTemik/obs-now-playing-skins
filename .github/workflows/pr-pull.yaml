@@ -17,6 +17,19 @@ jobs:
     permissions:
       contents: read
 
+  version-and-changelog:
+    name: Version and Changelog 🔢
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Reminders only; it fails only if the version goes down or is not X.Y.Z.
+      # HEAD is the pull request merged into main, HEAD^1 is main.
+      - run: node .github/scripts/version.mjs check HEAD^1
+
   tests:
     name: Tests 🧪
     uses: ./.github/workflows/tests.yaml

@@ -63,7 +63,7 @@ On Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, then
 
 CI (GitHub Actions, based on [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate))
 builds for Windows and Ubuntu, runs the tests and the format check and CodeQL on every pull request
-and push to `main`; a tag like `0.1.0` makes a draft release with `SHA256SUMS.txt` and a provenance
+and push to `main`; the Release workflow makes a draft release with `SHA256SUMS.txt` and a provenance
 attestation. The HTTP server is [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), vendored
 in `deps/httplib` (version and SHA-256 in its README).
 
@@ -73,13 +73,34 @@ in `deps/httplib` (version and SHA-256 in its README).
 2. **Tests:** new logic comes with tests; a bug fix comes with a test that fails without it.
 3. **CI must be green:** formatting (clang-format 19, gersemi), tests (Linux with sanitizers and
    Windows MSVC), plugin builds, CodeQL.
-4. **Version:** bump `"version"` in `buildspec.json` (SemVer: fix → PATCH, feature → MINOR) and note
-   user-visible changes in `CHANGELOG.md` (internal changes need no entry). One bump per pull request.
+4. **Version and changelog:** leave the version alone, it goes up by itself after the merge. If users will
+   see the change, add a line under "Unreleased" in `CHANGELOG.md`. Details: [below](#version-and-changelog).
 5. **Commits:** clear messages in English, signed off (`git commit -s`, the
    [DCO](https://developercertificate.org/)): you confirm you have the right to contribute the code
    under the project license (GPL-2.0-or-later).
 6. **Review:** every pull request needs an approving review from a code owner. Changes to
    `src/core/`, `data/web/`, `.github/`, `cmake/` or `deps/` get a security review.
+
+### Version and changelog
+
+The version is `"version"` in `buildspec.json`. CMake puts it into `PLUGIN_VERSION` (the OBS log), the DLL
+properties and the archive names.
+
+- **After a merge** GitHub Actions raises PATCH and commits it to `main` ("Version 0.37.3"). Only changes to
+  the plugin count (`src/`, `data/`, `cmake/`, `deps/`, `packaging/`, the CMake files, `buildspec.json`);
+  docs, tests and CI keep the version. Pull requests merged at almost the same time can share one version.
+- **To force a version** (a new MINOR or MAJOR, for example), change it in your pull request:
+  `node .github/scripts/version.mjs set 0.38.0`. It stays as it is after the merge. The pull request check
+  shows a warning so that nobody does this by accident, and fails only if the version goes down or is not X.Y.Z.
+- **Conflicts:** if nobody changes the version by hand, git takes the one from `main` and there is nothing to
+  resolve. If you forced a version and `main` moved on, keep the higher of the two.
+- **Changelog:** write entries under "Unreleased", without a version or a date; the Release workflow adds them.
+  Leave out tests, CI, refactors, docs and other internal changes. If two pull requests conflict there, keep
+  both lines.
+- **Local builds:** to tell builds apart, change `"version"` in `buildspec.json`; the next build picks it up. A
+  fourth number works too (`0.37.3.1`). Do not commit it.
+
+`node .github/scripts/version.mjs check` prints what the pull request check will say.
 
 ### Changes that need extra care
 
