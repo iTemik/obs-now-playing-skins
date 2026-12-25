@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  # Merged changes to the plugin get the next PATCH version, committed to main (rules: CONTRIBUTING.md).
+  # Every merge gets the next PATCH version, committed to main (rules: CONTRIBUTING.md).
   # Pushes made with GITHUB_TOKEN start no workflows, so the new commit is tested and built below.
   bump-version:
     name: Bump Version 🔢

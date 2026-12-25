@@ -124,16 +124,12 @@ test('bump and release commit to main', (t) => {
 	git(dir, 'clone', '-q', '-c', 'core.autocrlf=false', remote, ci);
 
 	merge({ 'README.md': 'docs' });
+	assert.match(run(['bump']), /version=0\.37\.3\nsha=[0-9a-f]{40}/);
+	assert.equal(version(), '0.37.3', 'every merge counts, docs too');
 	const before = commits();
 	run(['bump']);
-	assert.equal(version(), '0.37.2', 'docs only: same version');
-	assert.equal(commits(), before);
-
-	merge({ 'src/a.cpp': '1' });
-	assert.match(run(['bump']), /version=0\.37\.3\nsha=[0-9a-f]{40}/);
-	assert.equal(version(), '0.37.3');
-	run(['bump']);
 	assert.equal(version(), '0.37.3', 'a second run finds nothing new');
+	assert.equal(commits(), before);
 
 	merge({ 'buildspec.json': spec('0.37.3', '32.0.0') });
 	run(['bump']);

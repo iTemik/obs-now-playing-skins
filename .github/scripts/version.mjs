@@ -13,8 +13,6 @@ import { pathToFileURL } from 'node:url';
 
 const BUILDSPEC = 'buildspec.json';
 const CHANGELOG = 'CHANGELOG.md';
-// Files that end up in the plugin or its archives: only changes here get a new version.
-const PLUGIN_PATHS = /^(src|data|cmake|deps|packaging)\/|^(CMakeLists\.txt|CMakePresets\.json|buildspec\.json)$/;
 // Files where a change is often visible to users: a pull request gets a changelog reminder.
 const USER_VISIBLE_PATHS = /^(src|data|packaging)\//;
 // The plugin version is the only "version" at this indent; the dependencies' versions are deeper.
@@ -126,8 +124,6 @@ export function checkPullRequest(files, before, after) {
 	return messages;
 }
 
-export const needsBump = (files) => files.some((f) => PLUGIN_PATHS.test(f));
-
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const lines = (s) => s.split('\n').filter(Boolean);
 const read = (file) => readFileSync(file, 'utf8');
@@ -165,7 +161,7 @@ function bump() {
 	// The last commit of main (a merge counts as one) that changed the version: everything up to it has
 	// its number, and a version set by hand in a pull request stays.
 	const last = git('log', '-1', '--first-parent', '-m', '--format=%H', `-G^ {4}"version":`, '--', BUILDSPEC);
-	if (!needsBump(lines(git('diff', '--name-only', last, 'HEAD')))) return version;
+	if (last === git('rev-parse', 'HEAD')) return version;
 	const next = nextPatch(version);
 	writeFileSync(BUILDSPEC, writeVersion(buildspec, next));
 	return next;
