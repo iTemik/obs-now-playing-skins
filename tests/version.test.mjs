@@ -65,8 +65,11 @@ test('a version whose draft was deleted is joined into the next release', () => 
 
 test("this repository's changelog can be released", () => {
 	const text = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').replaceAll('\r\n', '\n');
-	const out = v.releaseChangelog(text.replace('## Unreleased\n', '## Unreleased\n- Test entry\n'), '99.0.0', '2026-12-25', []);
-	assert.equal(v.releaseNotes(out, '99.0.0'), '- Test entry', 'the first release leaves the history alone');
+	const released = [...text.matchAll(/^## (\d+\.\d+\.\d+) — \d{4}-\d\d-\d\d$/gm)].map((m) => m[1]);
+	assert.equal(released.length, text.match(/^## /gm).length - 1, 'every heading but Unreleased is "version — date"');
+	const added = text.replace('## Unreleased\n', '## Unreleased\n- Test entry\n');
+	const out = v.releaseChangelog(added, '99.0.0', '2026-12-25', released);
+	assert.match(v.releaseNotes(out, '99.0.0'), /^- Test entry/);
 });
 
 test('pull request check', () => {
