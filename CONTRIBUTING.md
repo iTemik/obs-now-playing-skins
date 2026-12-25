@@ -89,9 +89,8 @@ server is [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), vendored 
 The version is `"version"` in `buildspec.json`. CMake puts it into `PLUGIN_VERSION` (the OBS log), the DLL
 properties and the archive names.
 
-- **After a merge** GitHub Actions raises PATCH and commits it to `main`. Only changes to
-  the plugin count (`src/`, `data/`, `cmake/`, `deps/`, `packaging/`, the CMake files, `buildspec.json`);
-  docs, tests and CI keep the version. Pull requests merged at almost the same time can share one version.
+- **After every merge** GitHub Actions raises PATCH and commits it to `main`, whatever the pull request changed.
+  Pull requests merged at almost the same time can share one version.
 - **To force a version** (a new MINOR or MAJOR, for example), change it in your pull request:
   `node .github/scripts/version.mjs set 0.38.0`. It stays as it is after the merge. The pull request check
   shows a warning so that nobody does this by accident, and fails only if the version goes down or is not X.Y.Z.
