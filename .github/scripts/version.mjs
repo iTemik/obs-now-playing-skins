@@ -19,6 +19,8 @@ const PLUGIN_PATHS = /^(src|data|cmake|deps|packaging)\/|^(CMakeLists\.txt|CMake
 const USER_VISIBLE_PATHS = /^(src|data|packaging)\//;
 // The plugin version is the only "version" at this indent; the dependencies' versions are deeper.
 const VERSION_LINE = /^( {4}"version": ")([^"]*)(")/m;
+// Versions up to this one came out before releases on GitHub: their changelog sections are history.
+const LAST_BEFORE_RELEASES = '0.37.0';
 
 export function parse(version) {
 	const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
@@ -48,9 +50,11 @@ export function writeVersion(buildspec, version) {
 	return buildspec.replace(VERSION_LINE, `$1${version}$3`);
 }
 
+const highest = (versions) => versions.reduce((max, v) => (compare(max, v) > 0 ? max : v));
+
 // The version to release. `released`: versions that have a tag or a release, drafts included.
 export function pickRelease(current, requested, released) {
-	const last = released.reduce((max, v) => (max && compare(max, v) > 0 ? max : v), null);
+	const last = released.length ? highest(released) : null;
 	if (!requested) return last && compare(current, last) <= 0 ? nextPatch(last) : current;
 	parse(requested);
 	if (released.includes(requested)) {
@@ -79,7 +83,8 @@ export function releaseChangelog(text, version, date, released) {
 	const [unreleased, ...rest] = sections;
 	if (unreleased?.heading !== 'Unreleased') throw new Error(`${CHANGELOG}: the first section must be "## Unreleased"`);
 	const bodies = [unreleased.body];
-	while (rest.length && versionOf(rest[0]) && !released.includes(versionOf(rest[0]))) bodies.push(rest.shift().body);
+	const last = highest([LAST_BEFORE_RELEASES, ...released]);
+	while (rest.length && versionOf(rest[0]) && compare(versionOf(rest[0]), last) > 0) bodies.push(rest.shift().body);
 	const body = bodies.filter(Boolean).join('\n');
 	if (!body) return text;
 	const all = [{ heading: 'Unreleased', body: '' }, { heading: `${version} — ${date}`, body }, ...rest];

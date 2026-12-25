@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(root, '.github/scripts/version.mjs');
 const spec = (version, obs = '31.1.1') =>
 	`{\n    "dependencies": {\n        "obs-studio": {\n            "version": "${obs}"\n        }\n    },\n    "version": "${version}",\n    "author": "a"\n}\n`;
-const log = (unreleased) => `# Changelog\n\nIntro.\n\n## Unreleased\n${unreleased}\n## 0.29.0 – 0.37.0 — 2026-11-24\n- Old\n`;
+const log = (unreleased) => `# Changelog\n\nIntro.\n\n## Unreleased\n${unreleased}\n## 0.37.0 — 2026-11-24\n- Old\n`;
 
 test('versions compare by number and only X.Y.Z is accepted', () => {
 	assert.equal(v.nextPatch('0.37.9'), '0.37.10');
@@ -45,7 +45,7 @@ test('release moves the Unreleased entries under the version', () => {
 	const out = v.releaseChangelog(log('- New\n  two lines\n'), '0.38.0', '2026-12-25', []);
 	assert.equal(
 		out,
-		'# Changelog\n\nIntro.\n\n## Unreleased\n\n## 0.38.0 — 2026-12-25\n- New\n  two lines\n\n## 0.29.0 – 0.37.0 — 2026-11-24\n- Old\n'
+		'# Changelog\n\nIntro.\n\n## Unreleased\n\n## 0.38.0 — 2026-12-25\n- New\n  two lines\n\n## 0.37.0 — 2026-11-24\n- Old\n'
 	);
 	assert.equal(v.releaseNotes(out, '0.38.0'), '- New\n  two lines');
 	// nothing new for users: no empty section
@@ -66,7 +66,7 @@ test('a version whose draft was deleted is joined into the next release', () => 
 test("this repository's changelog can be released", () => {
 	const text = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').replaceAll('\r\n', '\n');
 	const out = v.releaseChangelog(text.replace('## Unreleased\n', '## Unreleased\n- Test entry\n'), '99.0.0', '2026-12-25', []);
-	assert.match(v.releaseNotes(out, '99.0.0'), /^- Test entry/);
+	assert.equal(v.releaseNotes(out, '99.0.0'), '- Test entry', 'the first release leaves the history alone');
 });
 
 test('pull request check', () => {
