@@ -58,7 +58,7 @@
 
 <img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
 
-Затем добавьте его (**Music: now playing**) в сцену как источник:
+Затем добавьте его (**Музыка: сейчас играет**) в сцену как источник:
 
 <img src="docs/media/add-source.gif" alt="Добавление источника «Music: now playing» в OBS: «Добавить источник», затем OK в свойствах">
 
