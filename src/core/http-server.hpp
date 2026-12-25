@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 obs-now-playing-skins contributors
 // Local read-only HTTP server for the overlay: GET /overlay, /api/state, /api/audio, /cover, /background.
 //
 // Security model (see SECURITY.md):

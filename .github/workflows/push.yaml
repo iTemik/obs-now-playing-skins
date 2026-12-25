@@ -112,7 +112,7 @@ jobs:
           cat SHA256SUMS.txt
 
       # Signed build provenance (SLSA): users can check that a file was built by this
-      # repository's workflow from this tag: gh attestation verify <file> --repo <owner>/obs-now-playing-skins
+      # repository's workflow from this tag: gh attestation verify <file> --repo iTemik/obs-now-playing-skins
       - name: Attest Build Provenance 🔏
         if: fromJSON(steps.check.outputs.validTag)
         uses: actions/attest-build-provenance@v2

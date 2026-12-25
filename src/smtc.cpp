@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 obs-now-playing-skins contributors
 // Windows media sessions (System Media Transport Controls).
 //
 // Browsers (Chrome, Edge, Firefox) publish the tab's Media Session there, and so do

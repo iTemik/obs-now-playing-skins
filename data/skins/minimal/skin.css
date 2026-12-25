@@ -6,7 +6,7 @@
    one-line: yes
    size: 320x42
 
-   SPDX-License-Identifier: GPL-2.0-or-later. Copyright (C) 2026 obs-now-playing-skins contributors
+   SPDX-License-Identifier: GPL-2.0-or-later
    Built-in skin of the overlay card; the header and the files are described in docs/SKINS.md. */
 
 /* Minimal: one line "Artist - Title" (scrolls when too long), a fixed 308 px wide card (70 % of the

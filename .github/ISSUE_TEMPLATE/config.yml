@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    # TBD url: https://github.com/.../obs-now-playing-skins/security/advisories/new
+    url: https://github.com/iTemik/obs-now-playing-skins/security/advisories/new
     about: Privately, please. Do not open a public issue for security problems.

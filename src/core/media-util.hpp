@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 obs-now-playing-skins contributors
 // Pure helpers for the Windows media poller (no WinRT, no libobs), so they can be unit tested.
 #pragma once
 

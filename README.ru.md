@@ -37,7 +37,7 @@
 
 ## Установка
 
-Скачайте архив на странице [Releases](https://github.com/<TBD>/obs-now-playing-skins/releases) и
+Скачайте архив на странице [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) и
 распакуйте его:
 
 | Архив | OBS | Куда распаковать |
@@ -73,7 +73,7 @@ cmake --build --preset windows-x64-package
 пользоваться где угодно, в том числе на коммерческих стримах. Если вы распространяете изменённую
 версию, откройте её исходный код под той же лицензией.
 
-Авторы — [AUTHORS](AUTHORS). Сторонние компоненты — [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). «VK», «Яндекс Музыка»,
+Сторонние компоненты — [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). «VK», «Яндекс Музыка»,
 «Spotify» и «OBS» — товарные знаки их владельцев; проект с ними не связан.
 
 ## Поддержка проекта

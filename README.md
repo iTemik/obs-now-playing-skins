@@ -35,7 +35,7 @@ Full list: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Install
 
-Download an archive from [Releases](https://github.com/<TBD>/obs-now-playing-skins/releases) and
+Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and
 unpack it:
 
 | Archive | OBS | Unpack into |
@@ -70,7 +70,7 @@ The plugin is free software: [GNU GPL version 2 or later](LICENSE), like OBS Stu
 it anywhere, including commercial streams. If you distribute a changed version, publish its source
 code under the same license.
 
-Authors: [AUTHORS](AUTHORS). Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). "VK", "Yandex Music",
+Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). "VK", "Yandex Music",
 "Spotify" and "OBS" are trademarks of their owners; this project is not affiliated with them.
 
 ## Support the project

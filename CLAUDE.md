@@ -9,4 +9,4 @@
   and add tests for new logic in `src/core/`. Rules for the HTTP server and overlay: CONTRIBUTING.md, SECURITY.md.
 - Everything is in English (code, comments, docs, CHANGELOG). Only `README.ru.md` and `packaging/INSTALL.ru.txt` are Russian copies of `README.md` and `packaging/INSTALL.en.txt` (UTF-8 BOM, CRLF): change both languages together.
 - Naming: use the terms in `docs/GLOSSARY.md` (UI, docs and code alike).
-- License: GPL-2.0-or-later; new source files start with `SPDX-License-Identifier: GPL-2.0-or-later` and `Copyright (C) 2026 obs-now-playing-skins contributors` (names go in AUTHORS).
+- License: GPL-2.0-or-later; new source files start with `SPDX-License-Identifier: GPL-2.0-or-later` (no copyright line).

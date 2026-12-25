@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2026 obs-now-playing-skins contributors
 // Replaces the global operator new/delete in every test program to count live allocations, so
 // run_tests() (test.hpp) can fail a test that leaks memory on any compiler, MSVC included.
 // Linked into each test executable (tests/CMakeLists.txt), never into the plugin.
