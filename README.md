@@ -59,6 +59,8 @@ unpack it:
 | `obs-now-playing-skins-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` |
 | `obs-now-playing-skins-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
 
+<img src="docs/media/install.gif" alt="Copying the obs-now-playing-skins folder from the archive into C:\ProgramData\obs-studio\plugins">
+
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).
 

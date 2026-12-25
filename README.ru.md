@@ -61,6 +61,8 @@
 | `obs-now-playing-skins-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` |
 | `obs-now-playing-skins-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
 
+<img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
+
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).
 
