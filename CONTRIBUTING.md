@@ -63,9 +63,10 @@ On Ubuntu: `sudo apt install libobs-dev qt6-base-dev cmake ninja-build`, then
 
 CI (GitHub Actions, based on [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate))
 builds for Windows and Ubuntu, runs the tests and the format check and CodeQL on every pull request
-and push to `main`; the Release workflow makes a draft release with `SHA256SUMS.txt` and a provenance
-attestation. The HTTP server is [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), vendored
-in `deps/httplib` (version and SHA-256 in its README).
+and push to `main`. The Ubuntu build only checks that the code compiles; packages are made for Windows.
+The Release workflow makes a draft release with `SHA256SUMS.txt` and a provenance attestation. The HTTP
+server is [cpp-httplib](https://github.com/yhirose/cpp-httplib) (MIT), vendored in `deps/httplib`
+(version and SHA-256 in its README).
 
 ## Pull request rules
 
