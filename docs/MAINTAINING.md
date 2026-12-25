@@ -76,7 +76,7 @@ A release is made by hand:
 2. Actions → **Release** → *Run workflow*, branch `main`. Leave the version empty to release the one in `main`
    (or the next PATCH if that one is already released), or enter a higher one, for example `0.38.0` or `1.0.0`.
 3. The workflow commits the version and moves the "Unreleased" entries under it with today's date, then builds
-   Windows and Linux and creates a **draft** release with these entries, the files, `SHA256SUMS.txt` and a build
+   the plugin and creates a **draft** release with these entries, the Windows archives, `SHA256SUMS.txt` and a build
    provenance attestation (`gh attestation verify …`).
 4. Download the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
    `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. Publishing creates the tag.
