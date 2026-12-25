@@ -83,7 +83,7 @@ in `deps/httplib` (version and SHA-256 in its README).
 
 ### Changes that need extra care
 
-Explain these in the "Security notes" part of the pull request template:
+Explain these in the pull request description:
 
 - anything in the HTTP server: new routes, headers, CORS, binding address or port;
   **state-changing routes (POST etc.) are not accepted**: player control stays in the OBS dock;
