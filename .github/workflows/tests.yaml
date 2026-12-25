@@ -23,7 +23,7 @@ jobs:
             cmake_args: ''
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/use-main-commit
@@ -35,7 +35,7 @@ jobs:
         working-directory: deps/httplib
         run: sha256sum --check --strict SHA256SUMS
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
