@@ -58,7 +58,7 @@ unpack it:
 
 Then add it (**Music: now playing**) to your scene as a source:
 
-<img src="docs/media/add-source.gif" alt="Adding the "Music: now playing" source in OBS: Add Source, then OK in its properties">
+<img src="docs/media/add-source.gif" alt="Adding the Music: now playing source in OBS: Add Source, then OK in its properties">
 
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).
