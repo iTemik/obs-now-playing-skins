@@ -95,7 +95,3 @@ Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). "VK", 
 These days someone who knows how could make a plugin like this for about $20, and there are plenty
 of free alternatives, so it's odd to charge for it. But if the project saved you time or earned you
 money, you can support it with a [donation](https://www.donationalerts.com/r/goshtyt).
-
-## Contact
-
-If you want to work together or collaborate on something, write to me at [temik.party@gmail.com](mailto:temik.party@gmail.com).
