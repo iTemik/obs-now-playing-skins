@@ -5,6 +5,17 @@
 Shows your viewers the cover, artist and title of the track that is playing, and gives you a "Music"
 dock in OBS: player picker and ⏮ ⏯ ⏭.
 
+**Main goal: simple installation.** Unpack the archive and add a source in OBS.
+
+A few examples out of many: themes, shapes, visualizer styles and your own colors.
+
+<p>
+<img src="docs/media/classic.gif" width="300" alt="Classic+ · rectangle · visualizer"><br>
+<img src="docs/media/vikings.gif" width="188" alt="Vikings+ · square · visualizer"><br>
+<img src="docs/media/neon.gif" width="188" alt="Neon · circle · visualizer"><br>
+<img src="docs/media/minimal.gif" width="250" alt="Minimal · one line">
+</p>
+
 The track comes from Windows media controls: browsers (Chrome, Edge, Firefox: VK Music, Yandex Music,
 Spotify in any tab) and the Spotify and Yandex Music apps publish music there. Nothing needs to be
 installed in the browser.
@@ -42,6 +53,12 @@ unpack it:
 |---|---|---|
 | `obs-now-playing-skins-<version>-windows-x64.zip` | 33 and newer | `C:\ProgramData\obs-studio\plugins` |
 | `obs-now-playing-skins-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
+
+<img src="docs/media/install.gif" alt="Copying the obs-now-playing-skins folder from the archive into C:\ProgramData\obs-studio\plugins">
+
+Then add it (**Music: now playing**) to your scene as a source:
+
+<img src="docs/media/add-source.gif" alt="Adding the "Music: now playing" source in OBS: Add Source, then OK in its properties">
 
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).

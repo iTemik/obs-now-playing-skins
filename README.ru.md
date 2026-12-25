@@ -5,6 +5,17 @@
 Показывает зрителям обложку, исполнителя и название трека, который сейчас играет, а вам даёт в OBS
 док-панель «Музыка»: выбор плеера и ⏮ ⏯ ⏭.
 
+**Главная цель — простая установка.** Распакуйте архив и добавьте источник в OBS.
+
+Несколько примеров из многих: темы, формы, стили визуализатора и свои цвета.
+
+<p>
+<img src="docs/media/classic.gif" width="300" alt="«Классика+» · прямоугольник · визуализатор"><br>
+<img src="docs/media/vikings.gif" width="188" alt="«Викинги+» · квадрат · визуализатор"><br>
+<img src="docs/media/neon.gif" width="188" alt="«Неон» · круг · визуализатор"><br>
+<img src="docs/media/minimal.gif" width="250" alt="«Минимал» · одна строка">
+</p>
+
 Трек берётся из медиаэлементов Windows: туда публикуют музыку браузеры (Chrome, Edge, Firefox — VK
 Музыка, Яндекс Музыка, Spotify в любой вкладке) и приложения Spotify и Яндекс Музыка. В браузер
 ничего ставить не нужно.
@@ -44,6 +55,12 @@
 |---|---|---|
 | `obs-now-playing-skins-<версия>-windows-x64.zip` | 33 и новее | `C:\ProgramData\obs-studio\plugins` |
 | `obs-now-playing-skins-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
+
+<img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
+
+Затем добавьте его (**Музыка: сейчас играет**) в сцену как источник:
+
+<img src="docs/media/add-source.gif" alt="Добавление источника «Music: now playing» в OBS: «Добавить источник», затем OK в свойствах">
 
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).
