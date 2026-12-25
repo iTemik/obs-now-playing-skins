@@ -34,7 +34,7 @@ jobs:
     needs: bump-version
     uses: ./.github/workflows/tests.yaml
     with:
-      ref: ${{ needs.bump-version.outputs.sha }}
+      main-commit: ${{ needs.bump-version.outputs.sha }}
     permissions:
       contents: read
 
@@ -43,6 +43,6 @@ jobs:
     needs: bump-version
     uses: ./.github/workflows/build-project.yaml
     with:
-      ref: ${{ needs.bump-version.outputs.sha }}
+      main-commit: ${{ needs.bump-version.outputs.sha }}
     permissions:
       contents: read

@@ -52,7 +52,7 @@ jobs:
     needs: prepare
     uses: ./.github/workflows/tests.yaml
     with:
-      ref: ${{ needs.prepare.outputs.sha }}
+      main-commit: ${{ needs.prepare.outputs.sha }}
     permissions:
       contents: read
 
@@ -61,7 +61,7 @@ jobs:
     needs: prepare
     uses: ./.github/workflows/build-project.yaml
     with:
-      ref: ${{ needs.prepare.outputs.sha }}
+      main-commit: ${{ needs.prepare.outputs.sha }}
       release: true
     permissions:
       contents: read

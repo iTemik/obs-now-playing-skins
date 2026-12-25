@@ -1,0 +1,27 @@
+name: Use a commit of main
+description: Switches the checked out repository to a newer commit of main (the version commit). Any other commit is refused.
+inputs:
+  commit:
+    description: Full commit hash; empty = keep the commit of the event
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Use Main Commit 📌
+      if: inputs.commit != ''
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+      run: |
+        : Use Main Commit 📌
+        if [[ ! "${COMMIT}" =~ ^[0-9a-f]{40}$ ]]; then
+          echo '::error::Not a full commit hash'
+          exit 1
+        fi
+        git fetch --quiet origin main
+        if ! git merge-base --is-ancestor "${COMMIT}" FETCH_HEAD; then
+          echo "::error::${COMMIT} is not in main"
+          exit 1
+        fi
+        git checkout --quiet --detach "${COMMIT}"
