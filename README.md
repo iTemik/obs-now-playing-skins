@@ -56,6 +56,8 @@ unpack it:
 
 <img src="docs/media/install.gif" alt="Copying the obs-now-playing-skins folder from the archive into C:\ProgramData\obs-studio\plugins">
 
+<img src="docs/media/add-source.gif" alt="Adding the "Music: now playing" source in OBS: Add Source, then OK in its properties">
+
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).
 

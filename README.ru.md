@@ -58,6 +58,8 @@
 
 <img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
 
+<img src="docs/media/add-source.gif" alt="Добавление источника «Music: now playing» в OBS: «Добавить источник», затем OK в свойствах">
+
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).
 
