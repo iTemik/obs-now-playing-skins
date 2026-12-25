@@ -10,10 +10,10 @@
 Темы и настройки есть, если хочется, но когда простая установка спорит с ещё одной функцией,
 побеждает простая установка.
 
-- <img src="docs/media/classic.gif" width="240" alt="«Классика+» · прямоугольник · визуализатор">
-- <img src="docs/media/vikings.gif" width="150" alt="«Викинги+» · квадрат · визуализатор">
-- <img src="docs/media/neon.gif" width="150" alt="«Неон» · круг · визуализатор">
-- <img src="docs/media/minimal.gif" width="200" alt="«Минимал» · одна строка">
+- <img src="docs/media/classic.gif" width="300" alt="«Классика+» · прямоугольник · визуализатор">
+- <img src="docs/media/vikings.gif" width="188" alt="«Викинги+» · квадрат · визуализатор">
+- <img src="docs/media/neon.gif" width="188" alt="«Неон» · круг · визуализатор">
+- <img src="docs/media/minimal.gif" width="250" alt="«Минимал» · одна строка">
 
 Трек берётся из медиаэлементов Windows: туда публикуют музыку браузеры (Chrome, Edge, Firefox — VK
 Музыка, Яндекс Музыка, Spotify в любой вкладке) и приложения Spotify и Яндекс Музыка. В браузер
