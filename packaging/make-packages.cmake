@@ -10,7 +10,7 @@ set(_stage "${CPACK_TEMPORARY_INSTALL_DIRECTORY}")
 set(_plugin "${CPACK_NOWPLAYING_PLUGIN}")
 set(_dll "${_stage}/obs-plugins/64bit/${_plugin}.dll")
 set(_data "${_stage}/data/obs-plugins/${_plugin}")
-if(NOT EXISTS "${_dll}" OR NOT IS_DIRECTORY "${_data}")
+if(NOT EXISTS "${_dll}" OR NOT EXISTS "${_data}/manifest.json")
   message(FATAL_ERROR "make-packages: staged files not found in ${_stage}")
 endif()
 
@@ -31,9 +31,12 @@ get_filename_component(_out_dir "${CPACK_NOWPLAYING_MODERN_ZIP}" DIRECTORY)
 file(MAKE_DIRECTORY "${_out_dir}")
 file(REMOVE "${CPACK_NOWPLAYING_MODERN_ZIP}")
 execute_process(
-  COMMAND "${CMAKE_COMMAND}" -E tar cf "${CPACK_NOWPLAYING_MODERN_ZIP}" --format=zip -- "${_plugin}" obs-now-playing-skins-INSTALL.txt obs-now-playing-skins-INSTALL-ru.txt
+  COMMAND
+    "${CMAKE_COMMAND}" -E tar cf "${CPACK_NOWPLAYING_MODERN_ZIP}" --format=zip -- "${_plugin}"
+    obs-now-playing-skins-INSTALL.txt obs-now-playing-skins-INSTALL-ru.txt
   WORKING_DIRECTORY "${_modern}"
-  RESULT_VARIABLE _rc)
+  RESULT_VARIABLE _rc
+)
 if(NOT _rc EQUAL 0)
   message(FATAL_ERROR "make-packages: could not write ${CPACK_NOWPLAYING_MODERN_ZIP}")
 endif()
