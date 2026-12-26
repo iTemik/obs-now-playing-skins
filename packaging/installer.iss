@@ -1,13 +1,14 @@
 ﻿; SPDX-License-Identifier: GPL-2.0-or-later
-; Windows installer (Inno Setup 6). packaging/make-packages.cmake runs it with the folders that also go
-; into the two archives, so all packages carry the same files:
-;   ISCC /DAppVersion=<version> /DModernDir=<dir> /DLegacyDir=<dir> /DOutputDir=<dir> /DOutputName=<name> installer.iss
+; Windows installer (Inno Setup 6). packaging/make-packages.cmake runs it with the folder that also goes
+; into the OBS 33+ archive, so both carry the same files:
+;   ISCC /DAppVersion=<version> /DModernDir=<dir> /DOutputDir=<dir> /DOutputName=<name> installer.iss
 ;
-; Where the files go (the same places as in INSTALL.en.txt):
-;   always      C:\ProgramData\obs-studio\plugins\obs-now-playing-skins   (OBS 33 and newer)
-;   OBS 30-32   the OBS folder too. OBS loads the ProgramData copy first and skips the other one,
-;               so the plugin keeps working after OBS is updated to 33.
-;   OBS 33+     an old copy in the OBS folder is removed.
+; There is always one copy, in C:\ProgramData\obs-studio\plugins\obs-now-playing-skins. Only the place of the
+; DLL in it depends on OBS:
+;   OBS 33+     obs-now-playing-skins.dll
+;   OBS 30-32   bin\64bit\obs-now-playing-skins.dll, the only place they look in. OBS 33 loads it from there
+;               too (marked "Legacy"), so the plugin keeps working after OBS is updated.
+; A copy in the OBS folder (from the -legacy archive) is removed.
 ; Portable OBS is not covered: it only loads plugins from its own folder (use an archive).
 
 #define Plugin "obs-now-playing-skins"
@@ -58,10 +59,15 @@ ru.NoObs=OBS Studio не найден на этом компьютере.%n%nД�
 en.OldObs=The plugin needs OBS Studio 30 or newer. Update OBS and run this installer again.
 ru.OldObs=Плагину нужен OBS Studio 30 или новее. Обновите OBS и запустите установщик ещё раз.
 
+[InstallDelete]
+; The DLL of an earlier install for another OBS version
+Type: files; Name: "{app}\{#Plugin}.dll"; Check: HasOldObs
+Type: filesandordirs; Name: "{app}\bin"; Check: not HasOldObs
+
 [Files]
-Source: "{#ModernDir}\{#Plugin}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#LegacyDir}\obs-plugins\64bit\{#Plugin}.dll"; DestDir: "{code:LegacyObs}\obs-plugins\64bit"; Check: HasLegacyObs; Flags: ignoreversion
-Source: "{#LegacyDir}\data\obs-plugins\{#Plugin}\*"; DestDir: "{code:LegacyObs}\data\obs-plugins\{#Plugin}"; Check: HasLegacyObs; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ModernDir}\{#Plugin}\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ModernDir}\{#Plugin}\{#Plugin}.dll"; DestDir: "{app}"; Check: not HasOldObs; Flags: ignoreversion
+Source: "{#ModernDir}\{#Plugin}\{#Plugin}.dll"; DestDir: "{app}\bin\64bit"; Check: HasOldObs; Flags: ignoreversion
 
 [Code]
 const
@@ -70,8 +76,8 @@ const
 
 var
   NewestObs: Integer;       { major version, 0 = OBS not found }
-  LegacyObsDir: String;     { folder of an OBS 30-32, '' = none }
-  ModernObsDirs: TArrayOfString;
+  OldObs: Boolean;          { there is an OBS 30-32 }
+  ObsDirs: TArrayOfString;
 
 { Looks at one possible OBS folder. }
 procedure CheckObs(Dir: String);
@@ -86,12 +92,11 @@ begin
   Log(Format('OBS %d in %s', [Major, Dir]));
   if Major > NewestObs then
     NewestObs := Major;
-  if Major >= FirstModern then begin
-    N := GetArrayLength(ModernObsDirs);
-    SetArrayLength(ModernObsDirs, N + 1);
-    ModernObsDirs[N] := Dir;
-  end else if (Major >= FirstSupported) and (LegacyObsDir = '') then
-    LegacyObsDir := Dir;
+  if (Major >= FirstSupported) and (Major < FirstModern) then
+    OldObs := True;
+  N := GetArrayLength(ObsDirs);
+  SetArrayLength(ObsDirs, N + 1);
+  ObsDirs[N] := Dir;
 end;
 
 procedure FindObs;
@@ -121,25 +126,20 @@ begin
   end;
 end;
 
-function HasLegacyObs: Boolean;
+function HasOldObs: Boolean;
 begin
-  Result := LegacyObsDir <> '';
+  Result := OldObs;
 end;
 
-function LegacyObs(Param: String): String;
-begin
-  Result := LegacyObsDir;
-end;
-
-{ The copy an earlier version (or the -legacy archive) left in the folder of an OBS 33+. }
+{ The copy that the -legacy archive left in the OBS folder. }
 procedure RemoveOldCopies;
 var
   I: Integer;
   Dll, Data: String;
 begin
-  for I := 0 to GetArrayLength(ModernObsDirs) - 1 do begin
-    Dll := ModernObsDirs[I] + '\obs-plugins\64bit\{#Plugin}.dll';
-    Data := ModernObsDirs[I] + '\data\obs-plugins\{#Plugin}';
+  for I := 0 to GetArrayLength(ObsDirs) - 1 do begin
+    Dll := ObsDirs[I] + '\obs-plugins\64bit\{#Plugin}.dll';
+    Data := ObsDirs[I] + '\data\obs-plugins\{#Plugin}';
     if FileExists(Dll) and not DeleteFile(Dll) then
       Log('Could not delete ' + Dll);
     if DirExists(Data) and not DelTree(Data, True, True, True) then

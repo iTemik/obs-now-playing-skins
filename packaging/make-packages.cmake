@@ -2,7 +2,7 @@
 # Runs inside CPack after the files are staged in the legacy layout
 # (obs-plugins/64bit/<plugin>.dll, data/obs-plugins/<plugin>/...), before the legacy archive is zipped.
 #  1. Writes the new-layout archive (OBS 33+): <plugin>/<plugin>.dll, <plugin>/data/..., install guides.
-#  2. Builds the installer (packaging/installer.iss) from the files of both archives, if Inno Setup 6 is installed.
+#  2. Builds the installer (packaging/installer.iss) from the files of that archive, if Inno Setup 6 is installed.
 #  3. Puts the install guides at the root of the legacy archive (the same guides as in 1: they cover both).
 # Guides: obs-now-playing-skins-INSTALL.txt (English) and obs-now-playing-skins-INSTALL-ru.txt (Russian), named so they
 # are recognizable after extracting into the OBS folder. Sources: packaging/INSTALL.{en,ru}.txt.
@@ -55,13 +55,12 @@ find_program(
 if(ISCC)
   get_filename_component(_modern_full "${_modern}" ABSOLUTE)
   file(TO_NATIVE_PATH "${_modern_full}" _iss_modern)
-  file(TO_NATIVE_PATH "${_stage}" _iss_legacy)
   file(TO_NATIVE_PATH "${_out_dir}" _iss_out)
   string(REGEX REPLACE "^.*/|\\.exe$" "" _installer_name "${CPACK_NOWPLAYING_INSTALLER}")
   execute_process(
     COMMAND
-      "${ISCC}" /Qp "/DAppVersion=${CPACK_PACKAGE_VERSION}" "/DModernDir=${_iss_modern}" "/DLegacyDir=${_iss_legacy}"
-      "/DOutputDir=${_iss_out}" "/DOutputName=${_installer_name}" "${CPACK_NOWPLAYING_PACKAGING}/installer.iss"
+      "${ISCC}" /Qp "/DAppVersion=${CPACK_PACKAGE_VERSION}" "/DModernDir=${_iss_modern}" "/DOutputDir=${_iss_out}"
+      "/DOutputName=${_installer_name}" "${CPACK_NOWPLAYING_PACKAGING}/installer.iss"
     RESULT_VARIABLE _rc
   )
   if(NOT _rc EQUAL 0)

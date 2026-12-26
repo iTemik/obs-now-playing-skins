@@ -14,7 +14,7 @@
 #   Extract into C:\Program Files\obs-studio.
 #
 #   <name>-<version>-windows-x64-setup.exe  (only if Inno Setup 6 is installed; packaging/installer.iss)
-#     The files of both archives; picks the folder from the installed OBS version.
+#     The files of the first archive, installed into ProgramData for OBS 30 and newer.
 #
 # CPack builds the legacy archive from the install rules (cmake/windows/helpers.cmake);
 # packaging/make-packages.cmake runs on the staged files first and also writes the new-layout archive

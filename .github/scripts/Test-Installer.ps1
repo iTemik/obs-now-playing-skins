@@ -54,6 +54,10 @@ Remove-Item $Work -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $Work | Out-Null
 Expand-Archive "${Package}.zip" "$Work\modern"
 Expand-Archive "${Package}-legacy.zip" "$Work\legacy"
+# What OBS 30-32 need: the same files with the DLL in bin\64bit
+Copy-Item "$Work\modern\$Plugin" "$Work\old" -Recurse
+New-Item -ItemType Directory "$Work\old\bin\64bit" | Out-Null
+Move-Item "$Work\old\$Plugin.dll" "$Work\old\bin\64bit"
 New-Item -ItemType File -Force $Settings -Value '{}' | Out-Null
 
 Write-Host 'OBS is running'
@@ -72,21 +76,20 @@ Write-Host 'OBS 32'
 $Obs = New-Obs 'obs' '32.2.2'
 $LegacyDll = "$Obs\obs-plugins\64bit\$Plugin.dll"
 $LegacyData = "$Obs\data\obs-plugins\$Plugin"
+Copy-Item "$Work\legacy\obs-plugins", "$Work\legacy\data" $Obs -Recurse
+Set-Content "$Obs\obs-plugins\64bit\other.dll" 'another plugin'
 Check ((Run $Setup) -eq 0) 'installs'
-Check (Test-SameFiles "$Work\modern\$Plugin" $Modern) 'ProgramData has the files of the archive'
-Check ((Get-FileHash $LegacyDll).Hash -eq (Get-FileHash "$Work\legacy\obs-plugins\64bit\$Plugin.dll").Hash) 'the OBS folder has the DLL'
-Check (Test-SameFiles "$Work\legacy\data\obs-plugins\$Plugin" $LegacyData) 'the OBS folder has the data'
+Check (Test-SameFiles "$Work\old" $Modern) 'ProgramData has the files, the DLL is in bin\64bit'
+Check (! (Test-Path $LegacyDll) -and ! (Test-Path $LegacyData)) 'the copy in the OBS folder is removed'
+Check (Test-Path "$Obs\obs-plugins\64bit\other.dll") 'other plugins stay'
 Check ((Run $Uninstaller) -eq 0) 'uninstalls'
-Check (! (Test-Path $Modern) -and ! (Test-Path $LegacyDll) -and ! (Test-Path $LegacyData)) 'both copies are gone'
+Check (! (Test-Path $Modern)) 'the plugin is gone'
 
 Write-Host 'OBS 32 updated to 33'
 Check ((Run $Setup) -eq 0) 'installs for OBS 32'
-Set-Content "$Obs\obs-plugins\64bit\other.dll" 'another plugin'
 New-Obs 'obs' '33.0.3' | Out-Null
 Check ((Run $Setup) -eq 0) 'installs again for OBS 33'
 Check (Test-SameFiles "$Work\modern\$Plugin" $Modern) 'ProgramData has the files of the archive'
-Check (! (Test-Path $LegacyDll) -and ! (Test-Path $LegacyData)) 'the old copy is removed'
-Check (Test-Path "$Obs\obs-plugins\64bit\other.dll") 'other plugins stay'
 Check ((Run $Uninstaller) -eq 0) 'uninstalls'
 Check (! (Test-Path $Modern)) 'the plugin is gone'
 Check (Test-Path $Settings) 'the settings stay'
