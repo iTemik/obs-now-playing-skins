@@ -25,11 +25,18 @@
 .art-fantasy .vine.top { top: 2px; }
 .art-fantasy .vine.bottom { bottom: 2px; transform: scaleY(-1); }
 [data-detailed="1"][data-skin="fantasy"] .card { padding-top: 20px; padding-bottom: 20px; }
-.art-fantasy .moon { right: 20px; top: 50%; transform: translateY(-50%); opacity: .85; filter: drop-shadow(0 0 8px rgba(243,232,194,.7)); }
+/* The moon crosses the card on an arc behind the cover, the text and the visualizer: it turns around a
+   point 400 px below. Bright at the edges, dim behind the text so the letters stay readable. */
+.art-fantasy .moon { left: calc(50% - 17px); top: 10px; transform-origin: 50% 400px; filter: drop-shadow(0 0 8px rgba(243,232,194,.7));
+    animation: moon-arc 75s linear infinite, moon-dim 75s linear infinite; }
+@keyframes moon-arc { from { transform: rotate(-38deg); } to { transform: rotate(38deg); } }
+@keyframes moon-dim { 0%, 12% { opacity: .85; } 24%, 86% { opacity: .2; } 93%, 100% { opacity: .85; } }
+/* the visualizer reaches further right than the text: stay dim a little longer */
+[data-viz] .art-fantasy .moon { animation-name: moon-arc, moon-dim-viz; }
+@keyframes moon-dim-viz { 0%, 12% { opacity: .85; } 24%, 91% { opacity: .2; } 97%, 100% { opacity: .85; } }
 .art-fantasy .stars { inset: 0; opacity: .9; }
 .art-fantasy .gem.g1 { left: 50%; top: 0; transform: translateX(-50%); }
 .art-fantasy .gem.g2 { left: 50%; bottom: 0; transform: translateX(-50%) rotate(180deg); }
 [data-skin="fantasy"] { --panel: #1d2848; }
 [data-shape="square"] .art .moon { display: none; }
 [data-skin="fantasy"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(234,217,164,.55); }
-[data-viz][data-shape="rect"] .art-fantasy .moon { display: none; }

@@ -272,6 +272,20 @@ test('every skin has a detailed art layer', () => {
   assert.ok(!html.includes('mjolnir') && !html.includes('odin') && !html.includes('raven'));
 });
 
+test('elven+: the moon is dim behind the text, the stars stay off it', () => {
+  const { css, art } = SKIN.fantasy;
+  assert.match(css, /\.art-fantasy \.moon \{[^}]*animation: moon-arc [^}]*moon-dim /);
+  for (const name of ['moon-dim', 'moon-dim-viz']) {
+    const frames = css.match(new RegExp('@keyframes ' + name + ' \\{(.*)\\}'))[1];
+    // from the left edge of the text (24 %) to the right edge of the text or the visualizer
+    assert.match(frames, /24%, (8[6-9]|9\d)% \{ opacity: \.2; \}/, name);
+  }
+  // the text and the visualizer take 25.5 % .. 94.5 % of the 440 px card
+  const stars = [...art.match(/class="stars"[\s\S]*?<\/svg>/)[0].matchAll(/cx="([\d.]+)%"/g)].map((m) => Number(m[1]));
+  assert.ok(stars.length > 0);
+  for (const x of stars) assert.ok(x < 25.5 || x > 94.5, `star at ${x} %`);
+});
+
 test('scale: zoom 2 or 3 only', async () => {
   for (const [q, want] of [['?scale=2', '2'], ['?scale=3', '3']]) {
     const { root } = await run(q, track());
