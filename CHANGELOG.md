@@ -5,6 +5,8 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 [CONTRIBUTING.md](CONTRIBUTING.md#version-and-changelog).
 
 ## Unreleased
+
+## 0.38.0 — 2026-12-26
 - **Installer**: `obs-now-playing-skins-<version>-windows-x64-setup.exe` finds your OBS (30 or newer), puts the
   plugin in the right folder and removes an old copy. Windows may warn that it is not signed. The archives stay,
   portable OBS needs them.
