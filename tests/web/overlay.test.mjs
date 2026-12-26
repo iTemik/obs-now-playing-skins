@@ -494,23 +494,18 @@ async function overScene(query, colors, dark, light, skinVars = {}) {
   const r = await run('?demo=1&scene=4&' + query, track(), { colors, scene: { dark, light }, skinVars });
   await new Promise((done) => setTimeout(done)); // the answer
   r.els.cover.onload();
-  return { fetches: r.fetches, halo: r.body.classList.contains('halo'), pane: Number(r.body.props['--pane']),
-    disc: Number(r.body.props['--disc']), screen: Number(r.body.props['--screen']) };
+  return { fetches: r.fetches, halo: r.body.classList.contains('halo'), pane: Number(r.body.props['--pane']), screen: Number(r.body.props['--screen']) };
 }
 
-test('circle: no pane and no disc over a contrasting game, both over a similar one', async () => {
+test('circle: no pane over a contrasting game, a pane over a similar one', async () => {
   const dark = await overScene('shape=circle&viz=bars', BLUE, 10, 20);
   assert.deepEqual(dark.fetches.map((f) => f.url), ['/api/scene?id=4']);
-  assert.deepEqual([dark.pane, dark.disc, dark.halo], [0, 0, false]);
+  assert.deepEqual([dark.pane, dark.halo], [0, false]);
   const light = await overScene('shape=circle&viz=bars', BLUE, 220, 250);
-  assert.ok(light.pane > 0.5 && light.disc > 0.3 && light.halo, JSON.stringify(light));
+  assert.ok(light.pane > 0.5 && light.halo, JSON.stringify(light));
   // dark text: the other way around
   assert.equal((await overScene('shape=circle&viz=bars', GOLD, 220, 250)).pane, 0);
   assert.ok((await overScene('shape=circle&viz=bars', GOLD, 10, 20)).pane > 0.5);
-  // LED has its own colors, fire its own edge
-  assert.equal((await overScene('shape=circle&viz=led', GOLD, 10, 20)).disc, 0);
-  assert.ok((await overScene('shape=circle&viz=led', GOLD, 220, 250)).disc > 0.3);
-  assert.ok(Number.isNaN((await overScene('shape=circle&viz=fire', GOLD, 220, 250)).disc));
 });
 
 test('glass: clear over a dark game, smoked over a light one, in between when not known', async () => {

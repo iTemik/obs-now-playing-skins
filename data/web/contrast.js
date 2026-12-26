@@ -8,7 +8,7 @@
 // 3. Still too weak: a pane, only as opaque as needed (--pane), over the cover in the square, over the
 //    game in the circle and in skins with "--pane: auto" (Glass).
 // The LED matrix has its own colors: a dark screen behind it, as clear as they allow (--screen). In the
-// circle the rays stand on the game itself: a disc behind them, by the same rule (--disc).
+// circle the rays stand on the game itself: they only have a thin edge (overlay.css).
 //
 // The page cannot see the game. The plugin measures how light it is below the source (?scene=N,
 // /api/scene). When it is not known, the text has to work over black and over white.
@@ -17,7 +17,6 @@ const ENOUGH = 4.5;           // text contrast (WCAG AA) that needs no help
 const ENOUGH_WITH_HALO = 3.6; // the shadow adds the rest
 const ENOUGH_LABEL = 3;       // the small label in the accent color, with the shadow
 const MAX_PANE = 0.9;
-const ENOUGH_RAYS = 2.2;      // the rays have an edge too
 const UNKNOWN_PANE = 0.5;     // "--pane: auto" while the scene is not known
 const SCREEN = [9, 11, 16];
 const LED_NEEDS = [[[60, 220, 90], 3], [[245, 60, 50], 1.8]]; // green and red of LED in viz.js, lit
@@ -127,9 +126,6 @@ function keepReadable() {
   body.classList.toggle('halo', !noHalo && Math.min(weakest(help, text), weakest(help, label)) < ENOUGH);
   set('--halo', luminance(text) > 0.18 ? 'rgba(0, 0, 0, .65)' : 'rgba(255, 255, 255, .65)');
 
-  if (shape === 'circle') {
-    if (viz && viz !== 'fire') set('--disc', !scene ? 0 : lowestPane(game, viz === 'led' ? SCREEN : pane, viz === 'led' ? LED_NEEDS : [[label, ENOUGH_RAYS]]));
-  } else if (viz === 'led') {
+  if (viz === 'led' && shape !== 'circle')
     set('--screen', lowestPane(opacity === undefined ? below : below.map((c) => blend(c, pane, opacity)), SCREEN, LED_NEEDS));
-  }
 }

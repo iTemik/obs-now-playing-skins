@@ -125,10 +125,6 @@ body.right { display: flex; justify-content: flex-end; }
 :root[data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
 :root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2;
   filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
-/* circle: a soft disc behind the rays, only as opaque as they need over the game (contrast.js) */
-:root[data-viz][data-shape="circle"] .ring::before { content: ""; position: absolute; inset: -60px; border-radius: 50%; opacity: var(--disc, 0); transition: opacity .45s ease;
-  background: radial-gradient(closest-side, transparent 60%, var(--panel) 61% 80%, transparent); }
-:root[data-viz="led"][data-shape="circle"] .ring::before { background: radial-gradient(closest-side, transparent 60%, rgb(9, 11, 16) 61% 80%, transparent); }
 :root[data-viz="led"][data-shape="circle"] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .65)) drop-shadow(0 0 1px rgba(0, 0, 0, .65)); }
 /* fire: bright waves with a dark edge, so they stand out from a red or orange card too */
 :root[data-viz="fire"][data-shape] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)) drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }
