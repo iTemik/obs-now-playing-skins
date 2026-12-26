@@ -11,6 +11,7 @@
 
 #include "http-server.hpp"
 #include "audio-viz.hpp"
+#include "scene-light.hpp"
 #include "state.hpp"
 #include "text.hpp"
 
@@ -61,6 +62,13 @@ static void send_image(httplib::Response &res, bool found, std::string &bytes, c
 	}
 	res.set_header("Content-Security-Policy", "default-src 'none'; sandbox");
 	res.set_content(std::move(bytes), type);
+}
+
+// The id of an overlay source in a query: 1..9 digits.
+static bool is_source_id(const std::string &id)
+{
+	return !id.empty() && id.size() <= 9 &&
+	       std::all_of(id.begin(), id.end(), [](unsigned char c) { return std::isdigit(c); });
 }
 
 HttpServer::HttpServer(State &state, PageLoader overlay) : state_(state), overlay_(std::move(overlay)) {}
@@ -122,8 +130,7 @@ bool HttpServer::start(int port)
 	// and, with wave=1, a short waveform snippet per event: not a continuous audio stream.
 	srv.Get("/api/audio", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string id = req.get_param_value("id");
-		bool digits = !id.empty() && id.size() <= 9 &&
-			      std::all_of(id.begin(), id.end(), [](unsigned char c) { return std::isdigit(c); });
+		const bool digits = is_source_id(id);
 		const int viz_id = digits ? std::stoi(id) : 0;
 		std::shared_ptr<AudioAnalyzer> analyzer = digits ? AudioRegistry::get().find(viz_id) : nullptr;
 		if (!analyzer) {
@@ -143,6 +150,16 @@ bool HttpServer::start(int port)
 			return sink.write(msg.data(), msg.size());
 		};
 		res.set_chunked_content_provider("text/event-stream", stream);
+	});
+	// How light the game is below one overlay source: two gray levels, never a picture.
+	srv.Get("/api/scene", [](const httplib::Request &req, httplib::Response &res) {
+		const std::string id = req.get_param_value("id");
+		SceneLight light;
+		if (!is_source_id(id) || !SceneLightRegistry::get().find(std::stoi(id), light)) {
+			res.status = 404;
+			return;
+		}
+		res.set_content(scene_light_json(light), "application/json; charset=utf-8");
 	});
 	srv.Get("/cover", [this](const httplib::Request &req, httplib::Response &res) {
 		std::string bytes, type;

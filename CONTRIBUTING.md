@@ -147,6 +147,7 @@ Changes to the server or the overlay must keep these:
 - **Built-in skins:** files that could end the `<style>` or bring a `<script>` are refused.
 - **Audio:** `/api/audio` exists only while a source has the visualizer on, and sends spectrum bands or averaged
   waveform points, never a recording.
+- **Scene:** `/api/scene` sends two gray levels of the area below one source, never pixels or a picture.
 
 ## Code style
 

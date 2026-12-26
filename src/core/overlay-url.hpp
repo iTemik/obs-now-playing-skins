@@ -98,6 +98,8 @@ struct OverlayOptions {
 	// source's key in AudioRegistry; the page reads /api/audio?id=<viz_id>.
 	std::string viz;
 	int viz_id = 0;
+	// The source's key in SceneLightRegistry (0: none); the page reads /api/scene?id=<scene_id>.
+	int scene_id = 0;
 };
 
 // "rrggbb" from an OBS color (alpha ignored).

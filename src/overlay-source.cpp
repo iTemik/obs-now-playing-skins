@@ -7,6 +7,8 @@
 #include "plugin.hpp"
 
 #include "core/media-util.hpp"
+#include "core/scene-light.hpp"
+#include "scene-sampler.hpp"
 
 #include <obs-module.h>
 #include <plugin-support.h>
@@ -57,6 +59,8 @@ struct OverlaySource {
 	std::string skin = "classic";
 	bool detailed = false;
 	bool palette = true; // the palette applies (see ResolvedSkin)
+
+	SceneSampler scene_sampler; // graphics thread only
 
 	// Audio visualizer. The analyzer lives as long as the source (the audio callback uses it);
 	// it is in AudioRegistry only while the visualizer is on.
@@ -467,6 +471,7 @@ static std::string build_url(OverlaySource *ctx, obs_data_t *s)
 		o.viz = obs_data_get_string(s, "viz_style");
 		o.viz_id = ctx->source_id;
 	}
+	o.scene_id = ctx->source_id;
 	if (ctx->has_bg) {
 		o.background_id = ctx->source_id;
 		o.background_version = ctx->bg_version;
@@ -522,6 +527,7 @@ static void *src_create(obs_data_t *settings, obs_source_t *source)
 	auto *ctx = new OverlaySource;
 	ctx->self = source;
 	ctx->source_id = next_source_id++;
+	SceneLightRegistry::get().set(ctx->source_id, SceneLight{});
 	apply_settings(ctx, settings);
 	obs_data_t *bs = obs_data_create();
 	fill_browser_settings(ctx, bs, settings);
@@ -541,6 +547,7 @@ static void src_destroy(void *data)
 		AudioRegistry::get().remove(ctx->source_id);
 	}
 	obs_source_release(ctx->browser);
+	SceneLightRegistry::get().remove(ctx->source_id);
 	State::get().remove_background(std::to_string(ctx->source_id));
 	delete ctx;
 }
@@ -562,6 +569,7 @@ static void src_render(void *data, gs_effect_t *)
 	auto *ctx = static_cast<OverlaySource *>(data);
 	if (!ctx->browser)
 		return;
+	ctx->scene_sampler.sample(ctx->source_id, src_width(ctx), src_height(ctx));
 	// The page is rendered kRenderScale× larger; drawing it scaled down keeps the detail when the
 	// scene item is enlarged (the GPU samples the bigger texture).
 	gs_matrix_push();

@@ -42,6 +42,12 @@ TEST(visualizer)
 	CHECK(overlay_url(o, 1).find("viz") == std::string::npos); // no analyzer id: off
 	o.viz_id = 7;
 	CHECK(overlay_url(o, 1).find("&viz=fire&vizid=7") != std::string::npos);
+	CHECK(overlay_url(o, 1).find("&scene=") == std::string::npos);
+	o.scene_id = 7;
+	CHECK(overlay_url(o, 1).find("&scene=7") != std::string::npos);
+	o.shape = "square"; // the cover hides the scene
+	CHECK(overlay_url(o, 1).find("&scene=") == std::string::npos);
+	o.shape = "rect";
 	o.viz = "x&evil=1";
 	CHECK(overlay_url(o, 1).find("&viz=bars&vizid=7") != std::string::npos);
 	CHECK(overlay_url(o, 1).find("evil") == std::string::npos);

@@ -30,6 +30,7 @@ add_library(
   ${ROOT}/src/core/json.cpp
   ${ROOT}/src/core/media-util.cpp
   ${ROOT}/src/core/overlay-url.cpp
+  ${ROOT}/src/core/scene-light.cpp
   ${ROOT}/src/core/skins.cpp
   ${ROOT}/src/core/state.cpp
 )
@@ -70,6 +71,7 @@ foreach(
   json
   media_util
   overlay_url
+  scene_light
   skins
   state
   http_server

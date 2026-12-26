@@ -24,6 +24,10 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 - Glass+: a glare slides over the glass, instead of the still highlights and drops.
 - With the visualizer on, the Retrowave+ sun and the Forest+ mushrooms move out from under it, and
   the leaves and the fern of Forest are hidden.
+- Circle and Glass look at the game below them: the pane behind the text and the backdrop behind the
+  rays are clear when the text stands out, and only as dense as needed when it does not. The circle's
+  pane no longer follows Background opacity, except when the game cannot be measured (for example the
+  source is cropped or has a filter).
 
 ## 0.37.4 — 2026-12-25
 - One name in OBS: the plugin (was "Now Playing - Widget") and its source (was "Music: now playing")

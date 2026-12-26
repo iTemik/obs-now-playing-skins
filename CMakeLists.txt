@@ -51,6 +51,7 @@ set(
   src/core/json.cpp
   src/core/media-util.cpp
   src/core/overlay-url.cpp
+  src/core/scene-light.cpp
   src/core/skins.cpp
   src/core/state.cpp
 )
@@ -61,6 +62,7 @@ target_sources(
     src/dock.cpp
     src/overlay-source.cpp
     src/plugin-main.cpp
+    src/scene-sampler.cpp
     src/server.cpp
     src/settings.cpp
     src/smtc.cpp

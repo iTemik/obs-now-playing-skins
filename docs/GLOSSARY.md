@@ -22,6 +22,7 @@ One name per thing, in the UI, the docs and the code. Use these words when addin
 | **Own colors** | Accent, background and text colors set by hand instead of the theme's. | `custom_colors`, `accent`, `bg_color`, `text_color`; `?accent= ?bg= ?fg=` | source settings of the same names |
 | **Background image** | A picture behind the card. | `bg_image`, `/background?id=`, `?bgimg=` | source settings `bg_image`, `bg_fit`, `bg_x`, `bg_y`, `bg_zoom` |
 | **Visualizer** | Moving spectrum/wave drawing. Styles: bars, mirror, led, line, fire (fire waves). | `viz`, `kVizStyles`, `AudioRegistry`, `/api/audio?id=` | source settings `viz`, `viz_style`, `viz_audio` |
+| **Scene light** | How light the game is below a source: the dark and the light gray level, or not known. | `SceneLight`, `SceneSampler`, `SceneLightRegistry`, `/api/scene?id=`, `?scene=` | — |
 
 Words not to use for these: "style" (it is a theme; "style" is only a visualizer style),
 "tint" or "color" for a palette color, "mode" or "source" for the player choice, "excluded" for
