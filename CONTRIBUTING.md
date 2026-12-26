@@ -50,7 +50,9 @@ UndefinedBehaviorSanitizer (CI does this). The overlay tests alone: `node --test
 
 The plugin itself (Windows, Visual Studio 2022 + CMake): see "Build" in [README.md](README.md). The
 package build makes two archives in `release/`: the `-legacy` one is made by CPack from the install
-rules, the other by `packaging/make-packages.cmake` from the same files. In VS Code (CMake Tools) pick
+rules, the other by `packaging/make-packages.cmake` from the same files. That script also builds the installer
+(`packaging/installer.iss`) if [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed; CI installs, updates and
+removes the plugin with it (`.github/scripts/Test-Installer.ps1`). In VS Code (CMake Tools) pick
 the build preset "Windows x64: package". To install straight into OBS in the old layout (OBS closed,
 admin console):
 

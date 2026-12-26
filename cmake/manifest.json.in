@@ -1,0 +1,14 @@
+{
+    "id": "io.github.itemik.obs-now-playing-skins",
+    "name": "@CMAKE_PROJECT_NAME@",
+    "display_name": "Now Playing Widget",
+    "version": "@CMAKE_PROJECT_VERSION@",
+    "description": "Shows the track playing in Windows media controls (browsers, Spotify, Yandex Music) as an OBS source and adds a control dock.",
+    "urls": {
+        "repository": "https://github.com/iTemik/obs-now-playing-skins",
+        "website": "https://github.com/iTemik/obs-now-playing-skins",
+        "support": "https://github.com/iTemik/obs-now-playing-skins/issues"
+    },
+    "has_banner": false,
+    "has_icon": false
+}

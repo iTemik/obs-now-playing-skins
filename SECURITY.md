@@ -29,10 +29,10 @@ How the server is protected: [CONTRIBUTING.md](CONTRIBUTING.md#local-server-prot
 
 Download the plugin only from this repository's
 [Releases page](https://github.com/iTemik/obs-now-playing-skins/releases). To check that GitHub Actions built
-the archive from this repository, use the [GitHub CLI](https://cli.github.com/):
+the file from this repository, use the [GitHub CLI](https://cli.github.com/):
 
 ```
-gh attestation verify <downloaded file>.zip --repo iTemik/obs-now-playing-skins
+gh attestation verify <downloaded file> --repo iTemik/obs-now-playing-skins
 ```
 
-Or compare the output of `certutil -hashfile <downloaded file>.zip SHA256` with `SHA256SUMS.txt` in the release.
+Or compare the output of `certutil -hashfile <downloaded file> SHA256` with `SHA256SUMS.txt` in the release.

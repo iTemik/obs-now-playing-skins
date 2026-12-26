@@ -164,6 +164,9 @@ jobs:
           config: ${{ needs.check-event.outputs.config }}
           package: ${{ fromJSON(needs.check-event.outputs.package) }}
 
+      - name: Test Installer 🧪
+        run: .github/scripts/Test-Installer.ps1
+
       - name: Upload Artifacts 📡
         uses: actions/upload-artifact@v7
         with:

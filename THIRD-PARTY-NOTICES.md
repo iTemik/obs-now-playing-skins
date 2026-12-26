@@ -9,6 +9,7 @@ any later version ([LICENSE](LICENSE)). It uses or is built with the following t
 | [OBS Studio](https://github.com/obsproject/obs-studio) (libobs, obs-frontend-api) | The plugin links to it at run time; it is not shipped with the plugin | GPL-2.0-or-later |
 | [obs-plugintemplate](https://github.com/obsproject/obs-plugintemplate) | Build scripts in `cmake/`, `.github/` and `src/plugin-support.*` started from it | GPL-2.0 |
 | [Qt 6](https://www.qt.io/) | The dock uses the Qt libraries that come with OBS; Qt is not shipped with the plugin | LGPL-3.0 |
+| [Inno Setup](https://jrsoftware.org/isinfo.php) 6 | Builds the Windows installer; its setup program is part of the installer file | [Inno Setup License](https://jrsoftware.org/files/is/license.txt) |
 | C++/WinRT and the Windows SDK | Reading Windows media sessions (`src/smtc.cpp`) | Part of the Windows SDK, used under its license |
 
 The overlay page (`data/web/`), its themes and all drawings are original work of this
