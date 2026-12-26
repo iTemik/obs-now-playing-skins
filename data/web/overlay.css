@@ -8,7 +8,8 @@
    Card layers: .fill (skin background) and .bgimg (user image) with opacity --alpha,
    .deco is the skin frame and ornament; cover and text are on top. */
 :root { --accent: #2787f5; --fg: #fff; --alpha: .8; --radius: 16px; --cover-radius: 10px;
-        --font: "Segoe UI", "Inter", system-ui, sans-serif; --title-font: var(--font); }
+        --font: "Segoe UI", "Inter", system-ui, sans-serif; --title-font: var(--font);
+        --panel: #0e1016; }
 html, body { margin: 0; background: transparent; overflow: hidden; }
 body { font-family: var(--font); color: var(--fg); padding: 16px; }
 body.right { display: flex; justify-content: flex-end; }
@@ -48,7 +49,10 @@ body.right { display: flex; justify-content: flex-end; }
 .line.scroll span { animation: marquee var(--dur, 10s) linear infinite; padding-right: 48px; }
 @keyframes marquee { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--shift)); } }
 .title { font-family: var(--title-font); font-size: 19px; font-weight: 700; line-height: 1.25; }
-.artist { font-size: 15px; opacity: .72; line-height: 1.3; margin-top: 1px; }
+.artist { font-size: 15px; opacity: .92; line-height: 1.3; margin-top: 1px; }
+/* contrast.js: the text does not stand out from what is below it. A filter, not text-shadow, so it
+   also works for skins that paint the letters with a gradient. */
+.halo .label, .halo .title, .halo .artist { filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 1px 1.5px var(--halo)); }
 .bar { position: relative; height: 4px; border-radius: 2px; margin-top: 9px; overflow: hidden; }
 .bar::before { content: ""; position: absolute; inset: 0; background: var(--fg); opacity: .18; }
 .bar i { position: relative; display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
@@ -60,15 +64,15 @@ body.right { display: flex; justify-content: flex-end; }
    Must match kPaletteAccents / kPaletteCards / kPaletteCardsTo in overlay-url.hpp. */
 [data-palette="red"] { --accent: #ffc2c5; --palette-card-from: #ff5a63; --palette-card: #c0262f; --palette-card-to: #2a0009; }
 [data-palette="orange"] { --accent: #ffd2b0; --palette-card-from: #ff8a3d; --palette-card: #c8520f; --palette-card-to: #4a0c00; }
-[data-palette="gold"] { --accent: #5a3c00; --palette-card-from: #f7d77a; --palette-card: #d9a92c; --palette-card-to: #7a4600; --fg: #2b1d00; }
-[data-palette="lightyellow"] { --accent: #7a5f00; --palette-card-from: #fffbe0; --palette-card: #fff3a0; --palette-card-to: #d4a015; --fg: #3a3000; }
+[data-palette="gold"] { --accent: #4a3000; --palette-card-from: #f7d77a; --palette-card: #d9a92c; --palette-card-to: #7a4600; --fg: #2b1d00; }
+[data-palette="lightyellow"] { --accent: #5f4a00; --palette-card-from: #fffbe0; --palette-card: #fff3a0; --palette-card-to: #d4a015; --fg: #3a3000; }
 [data-palette="green"] { --accent: #b9f5c3; --palette-card-from: #4cc466; --palette-card: #23843a; --palette-card-to: #021a0a; }
-[data-palette="mint"] { --accent: #0d7a5f; --palette-card-from: #e8fff5; --palette-card: #bff2df; --palette-card-to: #2a9f7b; --fg: #0c2a22; }
+[data-palette="mint"] { --accent: #075643; --palette-card-from: #e8fff5; --palette-card: #bff2df; --palette-card-to: #2a9f7b; --fg: #0c2a22; }
 [data-palette="teal"] { --accent: #b8fffb; --palette-card-from: #2fc9c3; --palette-card: #138a87; --palette-card-to: #040b2e; }
 [data-palette="blue"] { --accent: #c6dcff; --palette-card-from: #4f8dff; --palette-card: #1f5fd0; --palette-card-to: #070224; }
 [data-palette="purple"] { --accent: #e0d2ff; --palette-card-from: #9a74ff; --palette-card: #6a3fd1; --palette-card-to: #0c022a; }
 [data-palette="pink"] { --accent: #ffd0e6; --palette-card-from: #ff7ab5; --palette-card: #d63f86; --palette-card-to: #2c021b; }
-[data-palette="silver"] { --accent: #4a5260; --palette-card-from: #f6f7f9; --palette-card: #dde1e7; --palette-card-to: #6c7784; --fg: #1b1e24; }
+[data-palette="silver"] { --accent: #3a414d; --palette-card-from: #f6f7f9; --palette-card: #dde1e7; --palette-card-to: #6c7784; --fg: #1b1e24; }
 [data-palette="gray"] { --accent: #d5d9df; --palette-card-from: #8a919b; --palette-card: #4a4f57; --palette-card-to: #1e2125; }
 [data-palette="dark"] { --accent: #d6dae0; --palette-card-from: #2a2e36; --palette-card: #0b0c0f; --palette-card-to: #000000; }
 [data-palette] .fill { background: var(--palette-card); }
@@ -80,15 +84,15 @@ body.right { display: flex; justify-content: flex-end; }
 [data-detailed="1"] .card { min-height: 112px; }
 [data-detailed="1"] .meta { padding-right: 34px; }
 /* Shape (?shape=): rect as is; square - cover fills the square, text on top at the bottom;
-   circle - round cover, progress as a ring, text below. --panel is the text backdrop color. */
-:root { --panel: #0e1016; }
+   circle - round cover, progress as a ring, text below. --panel is the color of the pane behind
+   the text; in the square contrast.js picks its opacity (--pane) from the cover. */
 .custom { --panel: var(--custom-bg); }
 :root[data-shape="square"] .card { width: 260px; height: 260px; min-height: 0; padding: 0 !important; display: block; overflow: hidden; }
 :root[data-shape="square"] .cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; z-index: -2; box-shadow: none; }
 :root[data-shape="square"] .fill, :root[data-shape="square"] .bgimg { display: none; }
 :root[data-shape="square"] .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 16px 14px !important; }
 :root[data-shape="square"] .meta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 var(--radius) var(--radius);
-  background: linear-gradient(180deg, transparent, var(--panel) 42%); opacity: max(var(--alpha), .7); }
+  background: linear-gradient(180deg, transparent, var(--panel) 30px); opacity: var(--pane, .85); transition: opacity .45s ease; }
 :root[data-shape="circle"] .card { width: 268px; min-height: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: none; border-radius: 0; }
 :root[data-shape="circle"] .fill, :root[data-shape="circle"] .bgimg, :root[data-shape="circle"] .art, :root[data-shape="circle"] .deco { display: none !important; }
 :root[data-shape="circle"] .ring { display: block; }
@@ -111,10 +115,16 @@ body.right { display: flex; justify-content: flex-end; }
 :root[data-viz][data-shape="rect"] .meta { padding-right: 0 !important; }
 :root[data-viz][data-shape="square"] .viz { position: relative; width: 100%; height: 46px; margin-bottom: 8px;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+/* LED: a dark screen, only as opaque as the lit cells need (contrast.js) */
+:root[data-viz="led"]:not([data-shape="circle"]) .viz { background: rgba(9, 11, 16, var(--screen, 0)); box-shadow: 0 0 0 5px rgba(9, 11, 16, var(--screen, 0)); border-radius: 2px; filter: none; }
 :root[data-viz][data-shape="square"] .meta { padding-top: 20px !important; }
 /* circle with a visualizer: a smaller cover (180 px ring) and a 300 px canvas, so the rays get
    about 50 px around the ring; the card keeps the same total height */
 :root[data-viz][data-shape="circle"] .card { margin-top: 44px; gap: 56px; }
 :root[data-viz][data-shape="circle"] .ring { width: 180px; height: 180px; }
 :root[data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
-:root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2; }
+:root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2;
+  filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
+:root[data-viz="led"][data-shape="circle"] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .65)) drop-shadow(0 0 1px rgba(0, 0, 0, .65)); }
+/* fire: bright waves with a dark edge, so they stand out from a red or orange card too */
+:root[data-viz="fire"][data-shape] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)) drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }

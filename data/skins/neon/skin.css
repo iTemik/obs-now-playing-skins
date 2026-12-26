@@ -22,8 +22,7 @@
     linear-gradient(90deg, transparent, #3df2ff 30%, #3df2ff 70%, transparent) bottom 4px left 16px / calc(100% - 32px) 1px no-repeat !important;
 }
 [data-skin="neon"] .label { color: #3df2ff; text-shadow: 0 0 6px #3df2ff; letter-spacing: .2em; }
-[data-skin="neon"] .title { text-shadow: 0 0 4px #fff, 0 0 12px #ff4fd8; }
-[data-skin="neon"] .artist { opacity: .85; }
+[data-skin="neon"] .title { text-shadow: 0 0 3px #12081f, 0 0 14px #ff4fd8; }
 [data-skin="neon"] .cover { box-shadow: 0 0 0 1.5px #3df2ff, 0 0 14px rgba(61, 242, 255, .6); }
 [data-skin="neon"] .bar::before { background: #3df2ff; opacity: .18; }
 [data-skin="neon"] .bar i { background: linear-gradient(90deg, #3df2ff, #ff4fd8); box-shadow: 0 0 8px #ff4fd8; }

@@ -11,6 +11,19 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 - OBS 33 shows the plugin's version in Tools → Plugin Manager.
 - Elven+: the moon slowly crosses the card on an arc, also with the visualizer on, and dims behind
   the text. The stars no longer land on the title or the visualizer.
+- Easier to read text in every theme: brighter artist name, clearer "Now playing" label on light
+  palettes and Police, less glow and art behind the text in Forest, Neon and Retrowave. A thin shadow
+  appears only when the text does not stand out from the card.
+- Square: the pane behind the text is now as transparent as the cover allows, down to none. The
+  Background opacity setting no longer changes it.
+- Square and circle with a palette: the pane takes the palette color. Gold, Light yellow, Mint and
+  Silver had dark text on a dark pane.
+- Visualizer: the LED matrix gets a dark screen only on cards where its colors do not stand out, bars and
+  the waveform get darker instead of lighter on light cards, fire is brighter with a dark edge, and
+  the rays of the circle have a thin edge.
+- Glass+: a glare slides over the glass, instead of the still highlights and drops.
+- With the visualizer on, the Retrowave+ sun and the Forest+ mushrooms move out from under it, and
+  the leaves and the fern of Forest are hidden.
 
 ## 0.37.4 — 2026-12-25
 - One name in OBS: the plugin (was "Now Playing - Widget") and its source (was "Music: now playing")

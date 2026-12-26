@@ -12,7 +12,7 @@
     --font: "Trebuchet MS", "Segoe UI", sans-serif; }
 [data-skin="forest"] .fill { background: linear-gradient(135deg, #16301e, #2b5634 60%, #46703c); }
 [data-skin="forest"] .deco { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='110' viewBox='0 0 140 110'%3E%3Cg fill='%23cde8a6'%3E%3Cpath d='M70 108 C60 70 70 35 110 8 C118 48 104 86 70 108Z'/%3E%3Cpath d='M62 108 C40 92 22 70 18 40 C46 50 62 76 62 108Z' opacity='.7'/%3E%3Cpath d='M88 108 C104 96 124 92 138 96 C126 108 104 112 88 108Z' opacity='.55'/%3E%3C/g%3E%3Cg fill='none' stroke='%2316301c' stroke-width='1.4' opacity='.6'%3E%3Cpath d='M72 104 C78 70 90 40 108 14'/%3E%3Cpath d='M60 104 C50 84 36 64 22 46'/%3E%3C/g%3E%3C/svg%3E") right -6px bottom -18px / 120px 94px no-repeat;
-    opacity: .28; }
+    opacity: .16; }
 [data-skin="forest"] .card { box-shadow: 0 10px 30px rgba(10,30,15,.5); }
 [data-skin="forest"] .label { letter-spacing: .12em; }
 .art-forest .treeline { left: 0; bottom: 0; opacity: .55; }
@@ -25,6 +25,9 @@
 .art-forest .f4 { right: 6%; top: 16%; animation-delay: -3s; }
 @keyframes fly { from { transform: translate(0, 0); opacity: .35; } to { transform: translate(-8px, -6px); opacity: 1; } }
 [data-skin="forest"] { --panel: #1f3f27; }
+/* with the visualizer: nothing under it, the mushrooms move to its left */
+[data-viz][data-shape="rect"][data-skin="forest"] .deco, [data-viz][data-shape="rect"] .art-forest .fern { display: none; }
+[data-viz][data-shape="rect"] .art-forest .shrooms { right: 156px; }
 [data-shape="square"] .art .fern, [data-shape="square"] .art .treeline { display: none; }
 /* Forest+ circle: only the fireflies, over the cover */
 [data-detailed="1"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }

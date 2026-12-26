@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The overlay card: reads the URL, polls /api/state and shows the track. data/web/overlay.html puts
-// this file and viz.js into one function (its page:overlay.js and page:viz.js marks) and calls start().
+// this file, contrast.js and viz.js into one function (its page:... marks) and calls start().
 //
 // Served by the plugin at http://127.0.0.1:8765/overlay. Data comes only from the same origin.
 // URL parameters:
@@ -12,7 +12,7 @@
 //   ?line=1          - one-line skin (minimal): "artist - title" in one line
 //   ?scale=2         - render 2 or 3 times larger for sharpness (the plugin scales it back)
 //   ?shape=square    - shape: rect (default) | square | circle
-//   ?opacity=80      - card background opacity, 0..100
+//   ?opacity=80      - card background opacity, 0..100 (the square's pane sets its own, see contrast.js)
 //   ?accent=ff3b5c, ?bg=0e1016, ?fg=ffffff - own accent, background and text colors (6 hex digits, no #)
 //   ?bgimg=1&bgv=2   - background image served by the plugin at /background?id=1
 //   ?bgfit=cover     - image layout: cover (fill and crop) | contain | fill | tile
@@ -110,7 +110,7 @@ const safeCover = (v) => (/^\/cover\?[A-Za-z0-9%._~&=-]*$/.test(str(v)) ? v : ''
 let shownKey = '';
 // Cover for ?demo=1 (positioning): drawn right here, no external files.
 const DEMO_COVER = 'data:image/svg+xml,' + encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+  "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
   "<stop offset='0' stop-color='#ff7a59'/><stop offset='.5' stop-color='#a33ea8'/><stop offset='1' stop-color='#2b3fae'/></linearGradient></defs>" +
   "<rect width='200' height='200' fill='url(#g)'/><g fill='none' stroke='#fff' stroke-opacity='.25'><circle cx='100' cy='100' r='70'/><circle cx='100' cy='100' r='52'/><circle cx='100' cy='100' r='34'/></g>" +
   "<path fill='#fff' fill-opacity='.9' d='M112 62 V122 A14 14 0 1 1 104 110 V78 L84 84 V128 A14 14 0 1 1 76 116 V72 Z'/></svg>");
@@ -146,6 +146,7 @@ function render(t) {
   }
 }
 cover.onerror = () => { if (cover.src !== BLANK) cover.src = BLANK; };
+cover.onload = keepReadable; // every new track sets the cover, a blank one too
 
 async function fetchState() {
   const r = await fetch('/api/state', { cache: 'no-store', credentials: 'omit' });
