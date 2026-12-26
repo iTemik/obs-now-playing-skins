@@ -11,7 +11,7 @@ set(_stage "${CPACK_TEMPORARY_INSTALL_DIRECTORY}")
 set(_plugin "${CPACK_NOWPLAYING_PLUGIN}")
 set(_dll "${_stage}/obs-plugins/64bit/${_plugin}.dll")
 set(_data "${_stage}/data/obs-plugins/${_plugin}")
-if(NOT EXISTS "${_dll}" OR NOT IS_DIRECTORY "${_data}")
+if(NOT EXISTS "${_dll}" OR NOT EXISTS "${_data}/manifest.json")
   message(FATAL_ERROR "make-packages: staged files not found in ${_stage}")
 endif()
 

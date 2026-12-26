@@ -90,6 +90,7 @@ Check ((Run $Setup) -eq 0) 'installs for OBS 32'
 New-Obs 'obs' '33.0.3' | Out-Null
 Check ((Run $Setup) -eq 0) 'installs again for OBS 33'
 Check (Test-SameFiles "$Work\modern\$Plugin" $Modern) 'ProgramData has the files of the archive'
+Check ((Get-Content "$Modern\data\manifest.json" -Raw | ConvertFrom-Json).version -eq $BuildSpec.version) 'the manifest has the version'
 Check ((Run $Uninstaller) -eq 0) 'uninstalls'
 Check (! (Test-Path $Modern)) 'the plugin is gone'
 Check (Test-Path $Settings) 'the settings stay'
