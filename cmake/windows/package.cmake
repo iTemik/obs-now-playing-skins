@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Windows: "package" target builds two archives in release/:
+# Windows: "package" target builds two archives and an installer in release/:
 #
 #   <name>-<version>-windows-x64.zip  (OBS 33 and newer; the layout OBS recommends now)
 #     obs-now-playing-skins/obs-now-playing-skins.dll
@@ -13,8 +13,12 @@
 #     obs-now-playing-skins-INSTALL.txt, obs-now-playing-skins-INSTALL-ru.txt
 #   Extract into C:\Program Files\obs-studio.
 #
+#   <name>-<version>-windows-x64-setup.exe  (only if Inno Setup 6 is installed; packaging/installer.iss)
+#     The files of both archives; picks the folder from the installed OBS version.
+#
 # CPack builds the legacy archive from the install rules (cmake/windows/helpers.cmake);
-# packaging/make-packages.cmake runs on the staged files first and also writes the new-layout archive.
+# packaging/make-packages.cmake runs on the staged files first and also writes the new-layout archive
+# and the installer.
 
 include_guard(GLOBAL)
 
@@ -33,7 +37,14 @@ set(CPACK_NOWPLAYING_PACKAGING "${CMAKE_CURRENT_SOURCE_DIR}/packaging")
 set(CPACK_NOWPLAYING_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 set(CPACK_NOWPLAYING_NOTICES "${CMAKE_CURRENT_SOURCE_DIR}/THIRD-PARTY-NOTICES.md")
 set(CPACK_NOWPLAYING_HTTPLIB_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/deps/httplib/LICENSE")
-set(CPACK_NOWPLAYING_MODERN_ZIP "${CMAKE_CURRENT_SOURCE_DIR}/release/${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64.zip")
+set(
+  CPACK_NOWPLAYING_MODERN_ZIP
+  "${CMAKE_CURRENT_SOURCE_DIR}/release/${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64.zip"
+)
+set(
+  CPACK_NOWPLAYING_INSTALLER
+  "${CMAKE_CURRENT_SOURCE_DIR}/release/${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}-windows-x64-setup.exe"
+)
 set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/make-packages.cmake")
 
 include(CPack)

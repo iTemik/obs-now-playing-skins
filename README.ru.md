@@ -5,7 +5,7 @@
 Показывает зрителям обложку, исполнителя и название трека, который сейчас играет, а вам даёт в OBS
 док-панель «Музыка»: выбор плеера и ⏮ ⏯ ⏭.
 
-**Главная цель — простая установка.** Распакуйте архив и добавьте источник в OBS.
+**Главная цель — простая установка.** Запустите установщик и добавьте источник в OBS.
 
 Несколько примеров из многих: темы, формы, стили визуализатора и свои цвета.
 
@@ -48,8 +48,22 @@
 
 ## Установка
 
-Скачайте архив на странице [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) и
-распакуйте его:
+Закройте OBS, скачайте `obs-now-playing-skins-<версия>-windows-x64-setup.exe` на странице
+[Releases](https://github.com/iTemik/obs-now-playing-skins/releases) и запустите. Установщик сам найдёт
+OBS (30 или новее) и положит плагин в нужную папку; чтобы обновить плагин, запустите установщик новой версии.
+Удалить плагин можно в «Параметры» → «Приложения» Windows.
+
+Установщик пока не подписан, поэтому Windows может показать окно «Система Windows защитила ваш компьютер»:
+нажмите **Подробнее** → **Выполнить в любом случае**. [Как проверить файл](SECURITY.md#verifying-downloads)
+(на английском).
+
+Затем добавьте источник (**Now Playing Widget**) в сцену:
+
+<img src="docs/media/add-source.gif" alt="Добавление источника «Now Playing Widget» в OBS: «Добавить источник», затем OK в свойствах">
+
+### Без установщика
+
+Для портативного OBS или если вам удобнее архив: закройте OBS и распакуйте один из них:
 
 | Архив | OBS | Куда распаковать |
 |---|---|---|
@@ -57,10 +71,6 @@
 | `obs-now-playing-skins-<версия>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
 
 <img src="docs/media/install.gif" alt="Копирование папки obs-now-playing-skins из архива в C:\ProgramData\obs-studio\plugins">
-
-Затем добавьте его (**Now Playing Widget**) в сцену как источник:
-
-<img src="docs/media/add-source.gif" alt="Добавление источника «Now Playing Widget» в OBS: «Добавить источник», затем OK в свойствах">
 
 Портативный OBS: папка `plugins` в его папке (или сама папка OBS для legacy-архива). Пошаговая
 инструкция лежит в архиве и в [`packaging/INSTALL.ru.txt`](packaging/INSTALL.ru.txt).
@@ -81,7 +91,7 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Оба архива появятся в `release/`. Тесты: `ctest --preset windows-x64`. Как собрать тесты без OBS и
+Оба архива появятся в `release/`, а если стоит [Inno Setup 6](https://jrsoftware.org/isinfo.php), то и установщик. Тесты: `ctest --preset windows-x64`. Как собрать тесты без OBS и
 как предлагать изменения — [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Лицензия

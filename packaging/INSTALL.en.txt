@@ -14,6 +14,10 @@ Requires: Windows 10/11, OBS Studio 30 or newer. There are two archives:
 
 INSTALL
 -------
+Easier: the installer (obs-now-playing-skins-<version>-windows-x64-setup.exe) from
+https://github.com/iTemik/obs-now-playing-skins/releases does all of this itself. The steps below are for
+the archives and for portable OBS.
+
 Close OBS first.
 
 A. OBS 33 and newer
@@ -53,6 +57,7 @@ SETUP
 
 UPDATE AND REMOVE
 -----------------
+Installed with the installer: run the new one to update; remove the plugin in Windows Settings → Apps.
 Close OBS first. Own skins and settings are kept separately, in the OBS settings folder
 (plugin_config\obs-now-playing-skins), and stay when you update or remove the plugin.
 

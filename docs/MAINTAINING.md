@@ -76,15 +76,15 @@ A release is made by hand:
 2. Actions → **Release** → *Run workflow*, branch `main`. Leave the version empty to release the one in `main`
    (or the next PATCH if that one is already released), or enter a higher one, for example `0.38.0` or `1.0.0`.
 3. The workflow commits the version and moves the "Unreleased" entries under it with today's date, then builds
-   the plugin and creates a **draft** release with these entries, the Windows archives, `SHA256SUMS.txt` and a build
+   the plugin and creates a **draft** release with these entries, the Windows installer and archives, `SHA256SUMS.txt` and a build
    provenance attestation (`gh attestation verify …`).
-4. Download the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
+4. Download the installer (`…-windows-x64-setup.exe`) and the Windows archives from the draft (`…-windows-x64.zip` for OBS 33+ and
    `…-windows-x64-legacy.zip`), test them in OBS, publish the draft. Publishing creates the tag.
 
 If the draft is no good, delete it, merge the fix and run the workflow again: the entries of the version that
 never came out move into the new one. If the build failed after the version commit, run the workflow again.
 
 **Signing the exe/dll (Authenticode).** Without it Windows SmartScreen and antivirus tools sometimes
-complain about the DLL. Free for open source: [SignPath Foundation](https://signpath.org/); paid:
+complain about the installer and the DLL. Free for open source: [SignPath Foundation](https://signpath.org/); paid:
 Azure Trusted Signing. It is added as a separate step in `build-project.yaml` after the Windows build.
 Keys go only into GitHub Secrets of the `release` environment, available only to the Release workflow.

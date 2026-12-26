@@ -72,7 +72,9 @@ Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widge
 
 ## Packaging and development
 
-- Two Windows packages: OBS 33+ plugin layout (`ProgramData\obs-studio\plugins`) and legacy layout
+- Windows installer (English and Russian): picks the folder from the installed OBS version, removes an old
+  copy, updates and uninstalls; settings and own skins stay.
+- Two Windows archives, also for portable OBS: OBS 33+ plugin layout (`ProgramData\obs-studio\plugins`) and legacy layout
   for OBS 30–32; English and Russian install guides inside.
 - Unit tests for the OBS-independent core (state, JSON, HTTP server, audio analysis, URL building,
   skins) with a memory-leak check in every test and perf tests; overlay page tests with Node.

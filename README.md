@@ -5,7 +5,7 @@
 Shows your viewers the cover, artist and title of the track that is playing, and gives you a "Music"
 dock in OBS: player picker and ⏮ ⏯ ⏭.
 
-**Main goal: simple installation.** Unpack the archive and add a source in OBS.
+**Main goal: simple installation.** Run the installer and add a source in OBS.
 
 A few examples out of many: themes, shapes, visualizer styles and your own colors.
 
@@ -46,8 +46,21 @@ Full list: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Install
 
-Download an archive from [Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and
-unpack it:
+Close OBS, download `obs-now-playing-skins-<version>-windows-x64-setup.exe` from
+[Releases](https://github.com/iTemik/obs-now-playing-skins/releases) and run it. It finds your OBS
+(30 or newer) and puts the plugin in the right folder; run a newer one to update. To remove the plugin, use
+Windows Settings → Apps.
+
+The installer is not signed yet, so Windows may show "Windows protected your PC": click **More info** →
+**Run anyway**. [How to check the file](SECURITY.md#verifying-downloads).
+
+Then add the source (**Now Playing Widget**) to your scene:
+
+<img src="docs/media/add-source.gif" alt="Adding the Now Playing Widget source in OBS: Add Source, then OK in its properties">
+
+### Without the installer
+
+For portable OBS, or if you prefer an archive, unpack one of these with OBS closed:
 
 | Archive | OBS | Unpack into |
 |---|---|---|
@@ -55,10 +68,6 @@ unpack it:
 | `obs-now-playing-skins-<version>-windows-x64-legacy.zip` | 30–32 | `C:\Program Files\obs-studio` |
 
 <img src="docs/media/install.gif" alt="Copying the obs-now-playing-skins folder from the archive into C:\ProgramData\obs-studio\plugins">
-
-Then add it (**Now Playing Widget**) to your scene as a source:
-
-<img src="docs/media/add-source.gif" alt="Adding the Now Playing Widget source in OBS: Add Source, then OK in its properties">
 
 Portable OBS: the `plugins` folder in its folder (or the OBS folder itself for the legacy archive).
 Step-by-step guide: in the archive and in [`packaging/INSTALL.en.txt`](packaging/INSTALL.en.txt).
@@ -78,7 +87,7 @@ cmake --preset windows-x64
 cmake --build --preset windows-x64-package
 ```
 
-Both archives land in `release/`. Tests: `ctest --preset windows-x64`. How to build the tests without
+Both archives land in `release/`, and the installer too if [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed. Tests: `ctest --preset windows-x64`. How to build the tests without
 OBS and how to propose changes: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

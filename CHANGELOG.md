@@ -5,6 +5,9 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
 [CONTRIBUTING.md](CONTRIBUTING.md#version-and-changelog).
 
 ## Unreleased
+- **Installer**: `obs-now-playing-skins-<version>-windows-x64-setup.exe` finds your OBS (30 or newer), puts the
+  plugin in the right folder and removes an old copy. Windows may warn that it is not signed. The archives stay,
+  portable OBS needs them.
 
 ## 0.37.4 — 2026-12-25
 - One name in OBS: the plugin (was "Now Playing - Widget") and its source (was "Music: now playing")

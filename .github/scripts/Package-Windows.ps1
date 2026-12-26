@@ -53,6 +53,7 @@ function Package {
         ErrorAction = 'SilentlyContinue'
         Path = @(
             "${ProjectRoot}/release/${ProductName}-*-windows-*.zip"
+            "${ProjectRoot}/release/${ProductName}-*-windows-*.exe"
         )
     }
 
@@ -60,11 +61,16 @@ function Package {
 
     # CPack (cmake/windows/package.cmake) makes both archives the README describes:
     # ${OutputName}.zip (OBS 33+ layout) and ${OutputName}-legacy.zip (OBS 30-32), each with the
-    # install guides and license files. A plain zip of release/<Configuration> would have neither.
+    # install guides and license files, and the installer
+    # ${OutputName}-setup.exe. A plain zip of release/<Configuration> would have none of this.
     Log-Group "Packaging ${ProductName}..."
     Push-Location -Stack PackageTemp
     Ensure-Location $ProjectRoot
     Invoke-External cmake --build --preset "windows-ci-${Target}" --config $Configuration --target PACKAGE
+
+    if ( ! ( Test-Path "${ProjectRoot}/release/${OutputName}-setup.exe" ) ) {
+        throw 'The installer was not built: is Inno Setup 6 installed?'
+    }
     Pop-Location -Stack PackageTemp
     Log-Group
 }
