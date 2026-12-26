@@ -84,7 +84,7 @@ std::shared_ptr<const std::vector<BuiltinSkin>> builtin_skins();
 const BuiltinSkin *find_builtin_skin(const std::vector<BuiltinSkin> &skins, const std::string &id);
 
 // The overlay page is data/web/overlay.html (markup) with its parts put in at "<!-- page:NAME -->"
-// marks: overlay.css (in a <style>), overlay.js and viz.js (in the one <script>). `read` gets a
+// marks: overlay.css (in a <style>), overlay.js, contrast.js and viz.js (in the one <script>). `read` gets a
 // part by NAME. False when a part is missing, the name is not a plain .css / .js file name, or the
 // text could end its <style> / <script> or holds a mark.
 bool include_page_parts(std::string &page, const std::function<bool(const std::string &name, std::string &out)> &read);

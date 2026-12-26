@@ -8,7 +8,7 @@
 [data-detailed="1"][data-skin="retro"] .art-retro { display: block; }
 
 /* Retrowave / synthwave / outrun: sunset, neon grid, chrome text */
-[data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --radius: 6px; --cover-radius: 4px;
+[data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --panel: #3f0e58; --radius: 6px; --cover-radius: 4px;
     --font: "Segoe UI", "Bahnschrift", "Arial", sans-serif; }
 [data-skin="retro"] .fill { background:
       linear-gradient(180deg, transparent 62%, rgba(255, 60, 172, .35) 62.5%, transparent 64%),
@@ -19,8 +19,8 @@
 [data-skin="retro"] .card { box-shadow: 0 10px 30px rgba(20, 0, 40, .6); }
 [data-skin="retro"] .label { letter-spacing: .3em; color: #2de2ff; text-shadow: 0 0 6px #2de2ff, 0 0 14px rgba(45, 226, 255, .6); }
 [data-skin="retro"] .title { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
-    filter: drop-shadow(0 0 4px rgba(255, 60, 172, .9)); }
-[data-skin="retro"] .title span { background: linear-gradient(180deg, #ffffff 0%, #ffe2fb 42%, #ff9bd9 50%, #ffd36b 58%, #ff7a3d 100%);
+    filter: drop-shadow(0 0 1px #12031f) drop-shadow(0 0 5px rgba(255, 60, 172, .6)); }
+[data-skin="retro"] .title span { background: linear-gradient(180deg, #ffffff 0%, #ffe2fb 42%, #ffb9e4 50%, #ffe09a 58%, #ffab7a 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-skin="retro"] .artist { color: #ffc4f0; text-shadow: 0 1px 3px #12031f, 0 0 6px #12031f; }
 [data-skin="retro"] .cover { box-shadow: 0 0 0 1.5px #2de2ff, 0 0 12px rgba(45, 226, 255, .7); }
@@ -28,7 +28,6 @@
 [data-skin="retro"] .bar i { border-radius: 0; background: linear-gradient(90deg, #2de2ff, #ff3cac 60%, #ffd36b); box-shadow: 0 0 8px #ff3cac; }
 [data-skin="retro"][data-shape="circle"] .ring { box-shadow: 0 0 0 2px #ff3cac, 0 0 26px rgba(255, 60, 172, .75), 0 0 60px rgba(45, 226, 255, .25); }
 [data-skin="retro"][data-shape="circle"] .meta::before { background: linear-gradient(180deg, #2b0b4f, #6a1466); box-shadow: inset 0 0 0 1.5px #ff3cac, 0 0 16px rgba(255, 60, 172, .55); }
-[data-skin="retro"][data-shape="square"] .meta::before { background: linear-gradient(180deg, transparent, rgba(43, 11, 79, .92) 40%, rgba(106, 20, 102, .95)); }
 [data-detailed="1"][data-skin="retro"] .fill { background: linear-gradient(180deg, #0d0322 0%, #24093f 40%, #5a1160 70%, #a51f6c 100%); }
 .art-retro .stars { inset: 0 0 40% 0; opacity: .9; }
 .art-retro .sun { right: 34px; bottom: 30%; width: 84px; height: 84px; border-radius: 50%;

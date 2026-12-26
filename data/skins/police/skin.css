@@ -8,7 +8,7 @@
 [data-detailed="1"][data-skin="police"] .art-police { display: block; }
 
 /* Police: dark blue uniform, light bar on top, checkered band at the bottom */
-[data-skin="police"] { --accent: #5aa2ff; --fg: #f2f6ff; --radius: 10px; --cover-radius: 6px;
+[data-skin="police"] { --accent: #8fc0ff; --fg: #f2f6ff; --radius: 10px; --cover-radius: 6px;
     --font: "Segoe UI", "Arial Narrow", Arial, sans-serif; }
 [data-skin="police"] .fill { background: linear-gradient(160deg, #13284d, #0a1428 70%); }
 [data-skin="police"] .deco { border: 1px solid rgba(160,190,255,.35);

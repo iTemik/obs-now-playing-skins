@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Tests for the overlay page (data/web/: overlay.html, overlay.css, overlay.js, viz.js) with Node's built-in runner (node --test), no npm packages.
+// Tests for the overlay page (data/web/: overlay.html, overlay.css, overlay.js, contrast.js, viz.js) with Node's built-in runner (node --test), no npm packages.
 // The page script runs in a vm context with a tiny fake DOM and a fake fetch. The page is checked
 // as the plugin serves it: with the built-in skins of data/skins/<id>/ put in at its marks
 // (include_page_parts and compose_overlay in src/core/skins.cpp, tested there against this same page).
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const repo = (rel) => fileURLToPath(new URL('../../' + rel, import.meta.url));
-// overlay.html with its parts (overlay.css, overlay.js, viz.js) put in, as include_page_parts does
+// overlay.html with its parts (overlay.css, overlay.js, contrast.js, viz.js) put in, as include_page_parts does
 const page = readFileSync(repo('data/web/overlay.html'), 'utf8')
   .replace(/<!-- page:([a-z0-9.-]+) -->/g, (m, name) => readFileSync(repo('data/web/' + name), 'utf8'));
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -60,7 +60,8 @@ function el() {
 }
 
 // Runs the page with ?query and a /api/state response; returns the fake DOM after one poll.
-async function run(query, state, { status = 200 } = {}) {
+// colors: the computed CSS variables of the card; coverColor: a cover of one color, [r, g, b].
+async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0, 0] } = {}) {
   const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg', 'meta', 'ring', 'viz'];
   const els = Object.fromEntries(ids.map((id) => [id, el()]));
   for (const id of ['title', 'artist']) els[id].firstElementChild = el();
@@ -77,12 +78,28 @@ async function run(query, state, { status = 200 } = {}) {
     Object.defineProperty(this, 'src', { set: (v) => { this.url = v; this.naturalWidth = 2000; this.naturalHeight = 1000; this.onload(); } });
   };
   const ResizeObserver = function () { this.observe = () => {}; };
+  // a canvas whose pixels all have the last color painted: #rrggbb, rgba() or the cover
+  const canvas = () => {
+    let color = [0, 0, 0, 1];
+    return { getContext: () => ({
+      set fillStyle(css) {
+        color = css[0] === '#' ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)).concat(1) : css.match(/[\d.]+/g).map(Number);
+      },
+      fillRect() {},
+      drawImage() { color = [...coverColor, 1]; },
+      getImageData: (x, y, w, h) => ({ data: Array.from({ length: w * h }, () => [...color.slice(0, 3), color[3] * 255]).flat() }),
+    }) };
+  };
+  Object.assign(els.cover, { naturalWidth: 300, naturalHeight: 300 });
+  Object.assign(els.card, { clientHeight: 260 });
+  Object.assign(els.meta, { offsetTop: 150 });
   let resolveDone;
   const done = new Promise((r) => (resolveDone = r));
   const ctx = {
     location: { search: query },
     URLSearchParams,
-    document: { getElementById: (id) => els[id], documentElement: root, body },
+    document: { getElementById: (id) => els[id], documentElement: root, body, createElement: canvas },
+    getComputedStyle: () => ({ getPropertyValue: (name) => colors[name] }),
     performance: { now: () => 1000 },
     requestAnimationFrame: () => {},
     setTimeout: () => resolveDone(),
@@ -413,6 +430,52 @@ test('fill layout pans across the whole picture', async () => {
   assert.equal(r.els.bgimg.style.backgroundPosition, '0px -60px');
   r = await run('?bgimg=1&bgv=1&bgfit=tile', track()); // other layouts keep the CSS layout
   assert.ok(!r.els.bgimg.classList.contains('pan'));
+});
+
+// Computed colors of a card with white text (or dark text on gold), at the default opacity.
+const BLUE = { '--panel': '#1f5fd0', '--fg': '#ffffff', '--accent': '#c6dcff', '--alpha': '.8' };
+const DARK = { ...BLUE, '--panel': '#0b0c0f' };
+const GOLD = { '--panel': '#d9a92c', '--fg': '#2b1d00', '--accent': '#4a3000', '--alpha': '.8' };
+
+test('square: the pane over the cover is only as opaque as the text needs', async () => {
+  const pane = async (colors, coverColor) => {
+    const { els, body } = await run('?shape=square', track(), { colors, coverColor });
+    els.cover.onload();
+    return { opacity: Number(body.props['--pane']), halo: body.classList.contains('halo'), color: body.props['--halo'] };
+  };
+  // the text stands out from the cover: fully transparent, no shadow
+  assert.deepEqual(await pane(BLUE, [0, 0, 0]), { opacity: 0, halo: false, color: 'rgba(0, 0, 0, .65)' });
+  assert.deepEqual(await pane(GOLD, [255, 255, 255]), { opacity: 0, halo: false, color: 'rgba(255, 255, 255, .65)' });
+  // a little too light for white text: the shadow is enough
+  assert.deepEqual(await pane(DARK, [120, 120, 120]), { opacity: 0, halo: true, color: 'rgba(0, 0, 0, .65)' });
+  // no contrast at all: the pane too, never fully opaque
+  for (const [colors, cover] of [[BLUE, [255, 255, 255]], [DARK, [255, 255, 255]], [GOLD, [0, 0, 0]]]) {
+    const r = await pane(colors, cover);
+    assert.ok(r.halo && r.opacity >= 0.4 && r.opacity <= 0.9, JSON.stringify(r));
+  }
+  // both texts have to be readable at once: blue reads on black, but not on the gray in between
+  const corporate = { '--panel': '#ffffff', '--fg': '#18202b', '--accent': '#0b5bd3', '--alpha': '.8' };
+  assert.ok((await pane(corporate, [0, 0, 0])).opacity > 0.6);
+});
+
+test('rectangle and circle: a shadow only when the card alone does not carry the text', async () => {
+  const halo = async (query, colors) => {
+    const { els, body } = await run(query, track(), { colors });
+    els.cover.onload();
+    assert.equal(body.props['--pane'], undefined);
+    return body.classList.contains('halo');
+  };
+  for (const shape of ['rect', 'circle']) {
+    assert.equal(await halo('?shape=' + shape, DARK), false, shape);
+    assert.equal(await halo('?shape=' + shape, { ...DARK, '--alpha': '0.2' }), true, shape);
+  }
+  // own background image: its colors are not known
+  assert.equal(await halo('?bgimg=1&bgv=1', DARK), true);
+});
+
+test('the pane has the palette color in every shape', () => {
+  // the default comes first: [data-palette] has the same specificity
+  assert.ok(html.indexOf('--panel: #0e1016') < html.indexOf('[data-palette] { --panel: var(--palette-card); }'));
 });
 
 test('background image only from the plugin, by numeric id', async () => {

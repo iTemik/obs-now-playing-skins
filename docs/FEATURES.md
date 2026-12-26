@@ -32,6 +32,8 @@ Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widge
 ### Colors
 
 - Palette of 13 colors for Classic, Minimal and Outline, shown as color tiles in the list.
+- Readable text: a thin shadow appears only when the text does not stand out. In the square the pane
+  over the cover is as transparent as the cover allows, whatever the background opacity is.
 - Background opacity, and own accent, background and text colors for any skin.
 
 ### Background image

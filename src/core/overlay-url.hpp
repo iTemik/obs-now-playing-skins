@@ -23,7 +23,7 @@ constexpr const char *kPalette[] = {"red", "orange", "gold", "lightyellow", "gre
 // Each palette color, same order as kPalette; must match [data-palette] in overlay.css (checked by the
 // page tests). Accent: label, progress and art. Card: the flat Classic / Minimal card color.
 // CardFrom / CardTo: where the Classic+ gradient starts and ends (Card fills the middle half). gold, lightyellow, mint and silver are light cards.
-constexpr const char *kPaletteAccents[] = {"#ffc2c5", "#ffd2b0", "#5a3c00", "#7a5f00", "#b9f5c3", "#0d7a5f", "#b8fffb", "#c6dcff", "#e0d2ff", "#ffd0e6", "#4a5260", "#d5d9df", "#d6dae0"};
+constexpr const char *kPaletteAccents[] = {"#ffc2c5", "#ffd2b0", "#4a3000", "#5f4a00", "#b9f5c3", "#075643", "#b8fffb", "#c6dcff", "#e0d2ff", "#ffd0e6", "#3a414d", "#d5d9df", "#d6dae0"};
 constexpr const char *kPaletteCardsFrom[] = {"#ff5a63", "#ff8a3d", "#f7d77a", "#fffbe0", "#4cc466", "#e8fff5", "#2fc9c3", "#4f8dff", "#9a74ff", "#ff7ab5", "#f6f7f9", "#8a919b", "#2a2e36"};
 constexpr const char *kPaletteCards[] = {"#c0262f", "#c8520f", "#d9a92c", "#fff3a0", "#23843a", "#bff2df", "#138a87", "#1f5fd0", "#6a3fd1", "#d63f86", "#dde1e7", "#4a4f57", "#0b0c0f"};
 constexpr const char *kPaletteCardsTo[] = {"#2a0009", "#4a0c00", "#7a4600", "#d4a015", "#021a0a", "#2a9f7b", "#040b2e", "#070224", "#0c022a", "#2c021b", "#6c7784", "#1e2125", "#000000"};
