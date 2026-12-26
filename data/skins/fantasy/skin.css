@@ -37,6 +37,6 @@
 .art-fantasy .stars { inset: 0; opacity: .9; }
 .art-fantasy .gem.g1 { left: 50%; top: 0; transform: translateX(-50%); }
 .art-fantasy .gem.g2 { left: 50%; bottom: 0; transform: translateX(-50%) rotate(180deg); }
-[data-skin="fantasy"] { --panel: #1d2848; }
+[data-skin="fantasy"] { --panel: #1d2848; --halo: none; }
 [data-shape="square"] .art .moon { display: none; }
 [data-skin="fantasy"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(234,217,164,.55); }

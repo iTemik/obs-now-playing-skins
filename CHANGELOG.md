@@ -18,6 +18,12 @@ Versions follow [SemVer](https://semver.org/), MAJOR.MINOR.PATCH. How to add an 
   Background opacity setting no longer changes it.
 - Square and circle with a palette: the pane takes the palette color. Gold, Light yellow, Mint and
   Silver had dark text on a dark pane.
+- Visualizer: the LED matrix gets a dark screen only on cards where its colors do not stand out, bars and
+  the waveform get darker instead of lighter on light cards, fire is brighter with a dark edge, and
+  the rays of the circle have a thin edge.
+- Glass+: a glare slides over the glass, instead of the still highlights and drops.
+- With the visualizer on, the Retrowave+ sun and the Forest+ mushrooms move out from under it, and
+  the leaves and the fern of Forest are hidden.
 
 ## 0.37.4 — 2026-12-25
 - One name in OBS: the plugin (was "Now Playing - Widget") and its source (was "Music: now playing")

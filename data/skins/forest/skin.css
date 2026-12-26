@@ -25,6 +25,9 @@
 .art-forest .f4 { right: 6%; top: 16%; animation-delay: -3s; }
 @keyframes fly { from { transform: translate(0, 0); opacity: .35; } to { transform: translate(-8px, -6px); opacity: 1; } }
 [data-skin="forest"] { --panel: #1f3f27; }
+/* with the visualizer: nothing under it, the mushrooms move to its left */
+[data-viz][data-shape="rect"][data-skin="forest"] .deco, [data-viz][data-shape="rect"] .art-forest .fern { display: none; }
+[data-viz][data-shape="rect"] .art-forest .shrooms { right: 156px; }
 [data-shape="square"] .art .fern, [data-shape="square"] .art .treeline { display: none; }
 /* Forest+ circle: only the fireflies, over the cover */
 [data-detailed="1"][data-skin="forest"][data-shape="circle"] .art-forest { display: block !important; z-index: 3; overflow: visible; }

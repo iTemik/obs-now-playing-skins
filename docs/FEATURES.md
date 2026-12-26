@@ -44,6 +44,7 @@ Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widge
 ### Audio visualizer
 
 - Five styles (bars, mirrored bars, LED matrix, waveform, fire) that follow the shape.
+- LED gets a dark screen only as opaque as the card color needs; none on dark cards.
 - Listens to Desktop Audio or any OBS audio source.
 
 ### Skins

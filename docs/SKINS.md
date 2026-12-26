@@ -47,6 +47,7 @@ The source properties follow the base: a skin on `minimal` is one line, without 
 - Set `--panel` to the color of your card: it is the pane behind the text in the square and circle.
   The page picks the square's opacity (`--pane`) and adds a shadow (`filter` on `.label`, `.title`,
   `.artist`) when the text does not stand out; your own rules win over both.
+  `--halo: none` in the skin's `[data-skin]` rule turns the shadow off, then the pane is denser.
 - Images only as `data:` URIs (for example `url("data:image/svg+xml,...")`), system fonts only.
   The page blocks anything from the internet, so a shared skin cannot track viewers.
 - Up to 256 KB. CSS cannot run scripts, and own skins cannot add HTML.

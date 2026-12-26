@@ -115,10 +115,16 @@ body.right { display: flex; justify-content: flex-end; }
 :root[data-viz][data-shape="rect"] .meta { padding-right: 0 !important; }
 :root[data-viz][data-shape="square"] .viz { position: relative; width: 100%; height: 46px; margin-bottom: 8px;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
+/* LED: a dark screen, only as opaque as the lit cells need (contrast.js) */
+:root[data-viz="led"]:not([data-shape="circle"]) .viz { background: rgba(9, 11, 16, var(--screen, 0)); box-shadow: 0 0 0 5px rgba(9, 11, 16, var(--screen, 0)); border-radius: 2px; filter: none; }
 :root[data-viz][data-shape="square"] .meta { padding-top: 20px !important; }
 /* circle with a visualizer: a smaller cover (180 px ring) and a 300 px canvas, so the rays get
    about 50 px around the ring; the card keeps the same total height */
 :root[data-viz][data-shape="circle"] .card { margin-top: 44px; gap: 56px; }
 :root[data-viz][data-shape="circle"] .ring { width: 180px; height: 180px; }
 :root[data-viz][data-shape="circle"] .cover { top: 9px; left: calc(50% - 81px); width: 162px; height: 162px; }
-:root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2; }
+:root[data-viz][data-shape="circle"] .viz { position: absolute; left: -60px; top: -60px; width: 300px; height: 300px; z-index: 2;
+  filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1px var(--halo)); }
+:root[data-viz="led"][data-shape="circle"] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .65)) drop-shadow(0 0 1px rgba(0, 0, 0, .65)); }
+/* fire: bright waves with a dark edge, so they stand out from a red or orange card too */
+:root[data-viz="fire"][data-shape] .viz { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)) drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }

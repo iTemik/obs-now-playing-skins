@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The audio visualizer of the overlay card. It runs in the same function as overlay.js and uses its
-// q, root, $ and card; start() in overlay.js calls startViz().
+// q, root, $ and card, and luminance() of contrast.js; start() in overlay.js calls startViz().
 
 // ---- Audio visualizer (?viz=bars|mirror|led|line|fire&vizid=N) ----
 // The browser source cannot hear the sound: the plugin analyzes an OBS audio source and streams
@@ -72,8 +72,9 @@ function startViz(canvas) {
   function readColors() {
     const st = getComputedStyle(canvas);
     const accent = rgb(st.getPropertyValue('--accent'), '#2787f5');
-    const light = mix(accent, [255, 255, 255], 0.55);
-    colors = { accent, light };
+    // dark text means a light card: the bars get darker toward the tip, not lighter
+    const far = luminance(rgb(st.getPropertyValue('--fg'), '#fff')) < 0.18 ? [0, 0, 0] : [255, 255, 255];
+    colors = { accent: mix(accent, far, 0.2), light: mix(accent, far, 0.6) };
   }
 
   function fit() {
@@ -227,8 +228,8 @@ function startViz(canvas) {
   //      Each layer reads the spectrum a little shifted and sways on its own, so the crests do not
   //      line up; a soft glow of the layer's color makes them look lit. ----
   const FIRE = [ // [base color, top color, height, rise rate, fall rate, band shift, sway speed]
-    [[150, 8, 40], [235, 40, 60], 1.0, 6, 1.6, 0, 0.7],
-    [[200, 30, 120], [255, 90, 170], 0.78, 10, 3, 2, 1.1],
+    [[205, 24, 52], [255, 84, 92], 1.0, 6, 1.6, 0, 0.7],
+    [[226, 50, 140], [255, 120, 190], 0.78, 10, 3, 2, 1.1],
     [[255, 130, 20], [255, 222, 70], 0.55, 16, 5, 1, 1.6]];
   const fireVals = FIRE.map(() => null);
   // smoothed heights (0..1) of `n` points of layer k

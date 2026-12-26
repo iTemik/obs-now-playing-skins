@@ -60,8 +60,9 @@ function el() {
 }
 
 // Runs the page with ?query and a /api/state response; returns the fake DOM after one poll.
-// colors: the computed CSS variables of the card; coverColor: a cover of one color, [r, g, b].
-async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0, 0] } = {}) {
+// colors: the computed CSS variables of the card; skinVars: the ones a skin sets on <html>;
+// coverColor: a cover of one color, [r, g, b].
+async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0, 0], skinVars = {} } = {}) {
   const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg', 'meta', 'ring', 'viz'];
   const els = Object.fromEntries(ids.map((id) => [id, el()]));
   for (const id of ['title', 'artist']) els[id].firstElementChild = el();
@@ -71,6 +72,7 @@ async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0
   const sources = [];
   els.bgimg.parentElement = { clientWidth: 300, clientHeight: 30 }; // the card box behind the image
   const root = el();
+  root.skinVars = skinVars;
   const body = el();
   const fetches = [];
   // a 2000x1000 picture that loads at once
@@ -99,7 +101,7 @@ async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0
     location: { search: query },
     URLSearchParams,
     document: { getElementById: (id) => els[id], documentElement: root, body, createElement: canvas },
-    getComputedStyle: () => ({ getPropertyValue: (name) => colors[name] }),
+    getComputedStyle: (e) => ({ getPropertyValue: (name) => (e === root ? root.skinVars[name] ?? '' : colors[name]) }),
     performance: { now: () => 1000 },
     requestAnimationFrame: () => {},
     setTimeout: () => resolveDone(),
@@ -471,6 +473,33 @@ test('rectangle and circle: a shadow only when the card alone does not carry the
   }
   // own background image: its colors are not known
   assert.equal(await halo('?bgimg=1&bgv=1', DARK), true);
+});
+
+test('a skin with "--halo: none" gets a denser pane instead of the shadow', async () => {
+  const pane = async (skinVars) => {
+    const { els, body } = await run('?shape=square', track(), { colors: BLUE, coverColor: [130, 130, 130], skinVars });
+    els.cover.onload();
+    return [body.classList.contains('halo'), Number(body.props['--pane'])];
+  };
+  const [halo, opacity] = await pane({}), [noHalo, denser] = await pane({ '--halo': ' none' });
+  assert.ok(halo && !noHalo && denser > opacity);
+  for (const s of ['retro', 'fantasy']) assert.match(SKIN[s].css, /--halo: none;/);
+});
+
+test('LED: the dark screen is only as opaque as the card needs, the other styles have none', async () => {
+  const screen = async (colors, style = 'led', shape = 'rect') => {
+    const { els, body } = await run(`?demo=1&viz=${style}&shape=${shape}`, track(), { colors });
+    els.cover.onload();
+    return body.props['--screen'];
+  };
+  assert.equal(await screen(DARK), '0');
+  const blue = Number(await screen(BLUE)), gold = Number(await screen(GOLD));
+  assert.ok(blue > 0 && blue < gold && gold < 0.9, `${blue} ${gold}`);
+  for (const style of ['bars', 'mirror', 'line', 'fire']) assert.equal(await screen(GOLD, style), undefined, style);
+  assert.equal(await screen(GOLD, 'led', 'circle'), undefined);
+  // the colors it is worked out for are the ones viz.js lights the cells with
+  const led = script.match(/const LED = \[(.*)\];/)[1], needs = script.match(/const LED_NEEDS = (.*); /)[1];
+  for (const c of ['[60, 220, 90]', '[245, 60, 50]']) assert.ok(led.includes(c) && needs.includes(c), c);
 });
 
 test('the pane has the palette color in every shape', () => {

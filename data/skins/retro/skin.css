@@ -8,7 +8,7 @@
 [data-detailed="1"][data-skin="retro"] .art-retro { display: block; }
 
 /* Retrowave / synthwave / outrun: sunset, neon grid, chrome text */
-[data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --panel: #3f0e58; --radius: 6px; --cover-radius: 4px;
+[data-skin="retro"] { --accent: #2de2ff; --fg: #fff4fe; --panel: #3f0e58; --halo: none; --radius: 6px; --cover-radius: 4px;
     --font: "Segoe UI", "Bahnschrift", "Arial", sans-serif; }
 [data-skin="retro"] .fill { background:
       linear-gradient(180deg, transparent 62%, rgba(255, 60, 172, .35) 62.5%, transparent 64%),
@@ -19,7 +19,7 @@
 [data-skin="retro"] .card { box-shadow: 0 10px 30px rgba(20, 0, 40, .6); }
 [data-skin="retro"] .label { letter-spacing: .3em; color: #2de2ff; text-shadow: 0 0 6px #2de2ff, 0 0 14px rgba(45, 226, 255, .6); }
 [data-skin="retro"] .title { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
-    filter: drop-shadow(0 0 1px #12031f) drop-shadow(0 0 5px rgba(255, 60, 172, .6)); }
+    filter: drop-shadow(0 0 4px rgba(255, 60, 172, .9)); }
 [data-skin="retro"] .title span { background: linear-gradient(180deg, #ffffff 0%, #ffe2fb 42%, #ffb9e4 50%, #ffe09a 58%, #ffab7a 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-skin="retro"] .artist { color: #ffc4f0; text-shadow: 0 1px 3px #12031f, 0 0 6px #12031f; }
@@ -49,5 +49,7 @@
 .art-retro .scan { inset: 0; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
 [data-detailed="1"][data-skin="retro"] .card { min-height: 124px; }
 [data-detailed="1"][data-skin="retro"] .meta { padding-right: 112px; }
+/* with the visualizer the sun sets next to it, dimmed because long titles cross it */
+[data-viz][data-shape="rect"] .art-retro .sun { right: auto; left: 222px; opacity: .45; }
 [data-shape="square"] .art-retro .sun { top: 22px; bottom: auto; right: 20px; width: 64px; height: 64px; }
 [data-shape="square"] .art-retro .hills, [data-shape="square"] .art-retro .horizon, [data-shape="square"] .art-retro .floor, [data-shape="square"] .art-retro .stars { display: none; }
