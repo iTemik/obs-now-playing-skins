@@ -1,16 +1,23 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Keeps the text and the LED matrix readable with as little backdrop as possible. It runs in the same function as
-// overlay.js and uses its root, body, card and cover; render() and the cover's load event call keepReadable().
+// overlay.js and uses its q, root, body, card and cover. The cover's load event and a change of the
+// scene call keepReadable().
 //
 // 1. The text stands out by itself: nothing is added.
 // 2. It does not: a thin shadow around the text (body.halo). A skin with "--halo: none" goes without it.
-// 3. Square shape, still too weak: the pane over the cover, only as opaque as needed (--pane).
-// The LED matrix has its own colors: a dark screen behind it, as clear as they allow (--screen).
+// 3. Still too weak: a pane, only as opaque as needed (--pane), over the cover in the square, over the
+//    game in the circle and in skins with "--pane: auto" (Glass).
+// The LED matrix has its own colors: a dark screen behind it, as clear as they allow (--screen). In the
+// circle the rays stand on the game itself: they only have a thin edge (overlay.css).
+//
+// The page cannot see the game. The plugin measures how light it is below the source (?scene=N,
+// /api/scene). When it is not known, the text has to work over black and over white.
 
 const ENOUGH = 4.5;           // text contrast (WCAG AA) that needs no help
 const ENOUGH_WITH_HALO = 3.6; // the shadow adds the rest
 const ENOUGH_LABEL = 3;       // the small label in the accent color, with the shadow
 const MAX_PANE = 0.9;
+const UNKNOWN_PANE = 0.5;     // "--pane: auto" while the scene is not known
 const SCREEN = [9, 11, 16];
 const LED_NEEDS = [[[60, 220, 90], 3], [[245, 60, 50], 1.8]]; // green and red of LED in viz.js, lit
 
@@ -62,25 +69,63 @@ function coverBelowText() {
   return [pixels[Math.floor(pixels.length * 0.03)], pixels[Math.floor(pixels.length * 0.97)]];
 }
 
+// [dark, light] gray levels of the scene below the source, null when not known.
+let scene = null;
+const sceneId = /^[0-9]{1,9}$/.test(q.get('scene') || '') ? q.get('scene') : '';
+
+// Follows the scene slowly and in steps, so a flickering game does not make the panes flicker.
+function followScene(seen) {
+  if (!seen || !scene) {
+    if (seen === scene) return;
+    scene = seen;
+  } else {
+    const next = scene.map((v, i) => v + (seen[i] - v) * 0.4);
+    const settled = Math.max(...seen.map((v, i) => Math.abs(v - scene[i]))) < 16;
+    if (settled) return;
+    scene = next;
+  }
+  keepReadable();
+}
+async function pollScene() {
+  let seen = null;
+  try {
+    const r = await fetch('/api/scene?id=' + sceneId, { cache: 'no-store', credentials: 'omit' });
+    const light = r.ok ? await r.json() : null;
+    if (light && Number.isFinite(light.dark) && Number.isFinite(light.light)) seen = [light.dark, light.light];
+  } catch (e) { /* the server restarts: not known */ }
+  followScene(seen);
+  setTimeout(pollScene, 500);
+}
+
 function keepReadable() {
   const style = getComputedStyle(card), color = (name) => parseColor(style.getPropertyValue(name));
   const [panel, fg, accent] = ['--panel', '--fg', '--accent'].map(color);
   const text = fg.slice(0, 3), label = accent.slice(0, 3), pane = panel.slice(0, 3);
-  const noHalo = getComputedStyle(root).getPropertyValue('--halo').trim() === 'none';
-  let below, behindViz;
-  if (root.dataset.shape === 'square') {
+  const skin = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const noHalo = skin('--halo') === 'none', shape = root.dataset.shape, viz = root.dataset.viz;
+  const needs = noHalo ? [[text, ENOUGH], [label, ENOUGH]] : [[text, ENOUGH_WITH_HALO], [label, ENOUGH_LABEL]];
+  const set = (name, value) => body.style.setProperty(name, String(value));
+
+  const game = (scene || [0, 255]).map((v) => [v, v, v]);
+  let below = game, opacity; // what is below the text without help, and the pane that helps
+  if (shape === 'square') {
     below = coverBelowText();
-    const opacity = lowestPane(below, pane, noHalo ? [[text, ENOUGH], [label, ENOUGH]] : [[text, ENOUGH_WITH_HALO], [label, ENOUGH_LABEL]]);
-    body.style.setProperty('--pane', String(opacity));
-    behindViz = below.map((c) => blend(c, pane, opacity));
+    opacity = lowestPane(below, pane, needs);
+  } else if (shape === 'circle' || skin('--pane') === 'auto') {
+    if (scene) opacity = lowestPane(below, pane, needs);
+    else opacity = skin('--pane') === 'auto' ? UNKNOWN_PANE : Number(style.getPropertyValue('--alpha'));
   } else {
-    // The page cannot see the game: the text has to work over a black and over a white scene. The
-    // user's background image is as unknown as the game.
-    const known = body.classList.contains('has-bgimg') && root.dataset.shape === 'rect' ? 0 : panel[3] * Number(style.getPropertyValue('--alpha'));
-    below = behindViz = [[0, 0, 0], [255, 255, 255]].map((c) => blend(c, pane, known));
+    // the rectangle keeps the Background opacity setting; the user's background image is as
+    // unknown as the game
+    const known = body.classList.contains('has-bgimg') ? 0 : panel[3] * Number(style.getPropertyValue('--alpha'));
+    below = game.map((c) => blend(c, pane, known));
   }
-  if (root.dataset.viz === 'led' && root.dataset.shape !== 'circle')
-    body.style.setProperty('--screen', String(lowestPane(behindViz, SCREEN, LED_NEEDS)));
-  body.classList.toggle('halo', !noHalo && Math.min(weakest(below, text), weakest(below, label)) < ENOUGH);
-  body.style.setProperty('--halo', luminance(text) > 0.18 ? 'rgba(0, 0, 0, .65)' : 'rgba(255, 255, 255, .65)');
+  if (opacity !== undefined) set('--pane', opacity);
+  // over an unknown scene the circle's pane is what the text can count on
+  const help = shape === 'circle' && !scene ? below.map((c) => blend(c, pane, opacity)) : below;
+  body.classList.toggle('halo', !noHalo && Math.min(weakest(help, text), weakest(help, label)) < ENOUGH);
+  set('--halo', luminance(text) > 0.18 ? 'rgba(0, 0, 0, .65)' : 'rgba(255, 255, 255, .65)');
+
+  if (viz === 'led' && shape !== 'circle')
+    set('--screen', lowestPane(opacity === undefined ? below : below.map((c) => blend(c, pane, opacity)), SCREEN, LED_NEEDS));
 }

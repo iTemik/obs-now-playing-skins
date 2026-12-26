@@ -34,6 +34,9 @@ Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widge
 - Palette of 13 colors for Classic, Minimal and Outline, shown as color tiles in the list.
 - Readable text: a thin shadow appears only when the text does not stand out. In the square the pane
   over the cover is as transparent as the cover allows, whatever the background opacity is.
+- Circle and Glass follow the game: twice a second the plugin measures how light the picture below the
+  source is, and the page keeps the panes as clear as that allows. Not measured: a source with a crop, a
+  filter or a scale filter, and HDR. Then Glass is half smoked and the circle uses Background opacity.
 - Background opacity, and own accent, background and text colors for any skin.
 
 ### Background image
@@ -67,7 +70,7 @@ Now Playing Skins (`obs-now-playing-skins`), shown in OBS as **Now Playing Widge
 ## Local server and security
 
 - Read-only HTTP server inside OBS on `127.0.0.1:8765`: `/overlay`, `/api/state`, `/api/audio` (SSE),
-  `/cover`, `/background`.
+  `/api/scene` (two gray levels), `/cover`, `/background`.
 - Not reachable from other computers; websites in the streamer's browser cannot read it (no CORS,
   Origin / Sec-Fetch-Site checks, Host check against DNS rebinding); GET/HEAD only; strict CSP;
   covers and images type-checked from their bytes; exclusive port bind.

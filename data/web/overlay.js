@@ -23,6 +23,7 @@
 //   ?service=0       - do not show the service name (Spotify / Yandex Music)
 //   ?lang=ru         - card texts in Russian (English by default)
 //   ?viz=bars&vizid=3 - audio visualizer: bars | mirror | led | line | fire; data from /api/audio?id=3
+//   ?scene=3         - the source whose scene is measured, see contrast.js; data from /api/scene?id=3
 //   ?demo=1          - demo card for positioning
 
 const q = new URLSearchParams(location.search);
@@ -191,6 +192,7 @@ function tick() {
 // Shows the card (the demo track, or the playing one from /api/state) and the visualizer if asked.
 function start() {
   if (vizStyle && (vizId || isDemo) && $('viz')) startViz($('viz'));
+  if (sceneId) pollScene();
 
   if (isDemo) {
     cur = { title: TEXT.demoTitle, artist: TEXT.demoArtist, cover: '', status: 'playing', position: 42, duration: 200, at: performance.now(), demo: true };

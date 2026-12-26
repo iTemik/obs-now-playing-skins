@@ -152,6 +152,9 @@ std::string overlay_url(const OverlayOptions &o, int port)
 		url += "&palette=" + normalize_palette(o.palette);
 	if (!o.viz.empty() && o.viz_id > 0 && caps.viz)
 		url += "&viz=" + normalize_viz_style(o.viz) + "&vizid=" + std::to_string(o.viz_id);
+	// the square covers the scene with the album cover
+	if (o.scene_id > 0 && !(shape == "square" && caps.shape))
+		url += "&scene=" + std::to_string(o.scene_id);
 	return url;
 }
 

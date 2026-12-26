@@ -8,19 +8,20 @@
 [data-detailed="1"][data-skin="glass"] .art-glass { display: block; }
 
 /* Glass: blur of what is under the card, a highlight and a thin light border */
-[data-skin="glass"] { --accent: #a6e0ff; --fg: #ffffff; --radius: 22px; --cover-radius: 14px; }
+[data-skin="glass"] { --accent: #a6e0ff; --fg: #ffffff; --panel: #1a243a; --pane: auto; --radius: 22px; --cover-radius: 14px; }
 [data-skin="glass"] .card { backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 8px 32px rgba(0,0,0,.25); }
-[data-skin="glass"] .fill { background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.12)); }
+/* clear over a dark game, smoked over a light one: ::before is the smoke, contrast.js picks how much */
+[data-skin="glass"][data-shape="rect"] .card::before { content: ""; position: absolute; inset: 0; z-index: -4; border-radius: inherit;
+    background: var(--panel); opacity: var(--pane); transition: opacity .45s ease; }
+[data-skin="glass"] .fill { background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); }
 [data-skin="glass"] .deco { border: 1px solid rgba(255,255,255,.45);
-    background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%); }
+    background: linear-gradient(180deg, rgba(255,255,255,.14), transparent 45%); }
 [data-skin="glass"] .title, [data-skin="glass"] .artist { text-shadow: 0 1px 6px rgba(0,0,0,.35); }
 /* Glass+: a glare slides over the glass every few seconds */
 .art-glass .glare { left: 0; top: -40%; width: 100%; height: 180%; animation: glare 7s ease-in-out infinite; }
 .art-glass .glare::before { content: ""; position: absolute; left: -110px; width: 70px; height: 100%; transform: rotate(24deg);
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.42) 45%, rgba(255,255,255,.12) 60%, transparent); }
 @keyframes glare { 0%, 15% { transform: none; } 75%, 100% { transform: translateX(calc(100% + 150px)); } }
-[data-skin="glass"] { --panel: rgba(40, 55, 80, .55); }
-[data-skin="glass"][data-shape="square"] { --panel: #283750; }
 [data-skin="glass"][data-shape="circle"] .meta::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
 [data-shape="circle"][data-skin="glass"] .card { backdrop-filter: none; }
 [data-shape="circle"][data-skin="glass"] .meta::before { backdrop-filter: blur(18px) saturate(1.6); }

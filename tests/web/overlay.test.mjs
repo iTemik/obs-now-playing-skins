@@ -62,7 +62,8 @@ function el() {
 // Runs the page with ?query and a /api/state response; returns the fake DOM after one poll.
 // colors: the computed CSS variables of the card; skinVars: the ones a skin sets on <html>;
 // coverColor: a cover of one color, [r, g, b].
-async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0, 0], skinVars = {} } = {}) {
+// scene: what /api/scene answers.
+async function run(query, state, { status = 200, scene = null, colors = {}, coverColor = [0, 0, 0], skinVars = {} } = {}) {
   const ids = ['card', 'cover', 'label', 'title', 'artist', 'bar', 'bgimg', 'meta', 'ring', 'viz'];
   const els = Object.fromEntries(ids.map((id) => [id, el()]));
   for (const id of ['title', 'artist']) els[id].firstElementChild = el();
@@ -107,6 +108,7 @@ async function run(query, state, { status = 200, colors = {}, coverColor = [0, 0
     setTimeout: () => resolveDone(),
     fetch: async (url, opts) => {
       fetches.push({ url, opts });
+      if (url.startsWith('/api/scene')) return { ok: scene !== null, json: async () => scene };
       return { ok: status === 200, json: async () => state };
     },
     EventSource: function (url) { sources.push(url); this.close = () => {}; },
@@ -464,7 +466,8 @@ test('rectangle and circle: a shadow only when the card alone does not carry the
   const halo = async (query, colors) => {
     const { els, body } = await run(query, track(), { colors });
     els.cover.onload();
-    assert.equal(body.props['--pane'], undefined);
+    // the scene is not known: the Background opacity setting stays
+    assert.equal(body.props['--pane'], query.includes('circle') ? String(Number(colors['--alpha'])) : undefined);
     return body.classList.contains('halo');
   };
   for (const shape of ['rect', 'circle']) {
@@ -484,6 +487,45 @@ test('a skin with "--halo: none" gets a denser pane instead of the shadow', asyn
   const [halo, opacity] = await pane({}), [noHalo, denser] = await pane({ '--halo': ' none' });
   assert.ok(halo && !noHalo && denser > opacity);
   for (const s of ['retro', 'fantasy']) assert.match(SKIN[s].css, /--halo: none;/);
+});
+
+// The page after one answer of /api/scene.
+async function overScene(query, colors, dark, light, skinVars = {}) {
+  const r = await run('?demo=1&scene=4&' + query, track(), { colors, scene: { dark, light }, skinVars });
+  await new Promise((done) => setTimeout(done)); // the answer
+  r.els.cover.onload();
+  return { fetches: r.fetches, halo: r.body.classList.contains('halo'), pane: Number(r.body.props['--pane']), screen: Number(r.body.props['--screen']) };
+}
+
+test('circle: no pane over a contrasting game, a pane over a similar one', async () => {
+  const dark = await overScene('shape=circle&viz=bars', BLUE, 10, 20);
+  assert.deepEqual(dark.fetches.map((f) => f.url), ['/api/scene?id=4']);
+  assert.deepEqual([dark.pane, dark.halo], [0, false]);
+  const light = await overScene('shape=circle&viz=bars', BLUE, 220, 250);
+  assert.ok(light.pane > 0.5 && light.halo, JSON.stringify(light));
+  // dark text: the other way around
+  assert.equal((await overScene('shape=circle&viz=bars', GOLD, 220, 250)).pane, 0);
+  assert.ok((await overScene('shape=circle&viz=bars', GOLD, 10, 20)).pane > 0.5);
+});
+
+test('glass: clear over a dark game, smoked over a light one, in between when not known', async () => {
+  assert.match(SKIN.glass.css, /--pane: auto;/);
+  const glass = { ...BLUE, '--panel': '#1a243a', '--accent': '#a6e0ff' }, auto = { '--pane': 'auto' };
+  assert.equal((await overScene('skin=glass', glass, 10, 30, auto)).pane, 0);
+  assert.ok((await overScene('skin=glass', glass, 230, 250, auto)).pane > 0.5);
+  assert.equal((await overScene('skin=glass', glass, null, null, auto)).pane, 0.5);
+});
+
+test('rectangle: a known scene can do without the shadow and the LED screen', async () => {
+  assert.deepEqual([(await overScene('viz=led', BLUE, 10, 20)).halo, (await overScene('viz=led', BLUE, 230, 250)).halo], [false, true]);
+  assert.ok((await overScene('viz=led', BLUE, 10, 20)).screen < (await overScene('viz=led', BLUE, 230, 250)).screen);
+});
+
+test('the scene is asked for only with a numeric id', async () => {
+  for (const bad of ['', '&scene=', '&scene=1%26x', '&scene=http://evil.example']) {
+    const { fetches } = await run('?demo=1' + bad, track());
+    assert.equal(fetches.length, 0, bad);
+  }
 });
 
 test('LED: the dark screen is only as opaque as the card needs, the other styles have none', async () => {
